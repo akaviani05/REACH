@@ -1,0 +1,149 @@
+@InProceedings{BplSmallCl,
+  author =	{Pyne, Edward},
+  title =	{{Derandomizing Logspace with a Small Shared Hard Drive}},
+  booktitle =	{39th Computational Complexity Conference (CCC 2024)},
+  pages =	{4:1--4:20},
+  series =	{Leibniz International Proceedings in Informatics (LIPIcs)},
+  ISBN =	{978-3-95977-331-7},
+  ISSN =	{1868-8969},
+  year =	{2024},
+  volume =	{300},
+  editor =	{Santhanam, Rahul},
+  publisher =	{Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+  address =	{Dagstuhl, Germany},
+  URL =		{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2024.4},
+  URN =		{urn:nbn:de:0030-drops-204006},
+  doi =		{10.4230/LIPIcs.CCC.2024.4},
+  annote =	{Keywords: Catalytic computation, space-bounded computation, derandomization}
+}
+@article{CNL,
+  author       = {Michal Kouck{\'{y}} and
+                  Ian Mertz and
+                  Edward Pyne and
+                  Sasha Sami},
+  title        = {Collapsing Catalytic Classes},
+  journal      = {Electron. Colloquium Comput. Complex.},
+  volume       = {{TR25-019}},
+  year         = {2025},
+  url          = {https://eccc.weizmann.ac.il/report/2025/019},
+  eprinttype    = {ECCC},
+  eprint       = {TR25-019},
+  timestamp    = {Fri, 28 Mar 2025 16:35:04 +0100},
+  biburl       = {https://dblp.org/rec/journals/eccc/0001MPS25.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+@article{CBPL,
+author = {James Cook and Jiatu Li and Ian Mertz and Edward Pyne},
+title = {The Structure of Catalytic Space: Capturing Randomness and Time via Compression},
+journal = {Electronic Colloquium on Computational Complexity: {ECCC}},
+year = {2024}
+}
+@article{CH22,
+  author       = {Kuan Cheng and
+                  William M. Hoza},
+  title        = {Hitting Sets Give Two-Sided Derandomization of Small Space},
+  journal      = {Adv. Math. Commun.},
+  volume       = {18},
+  pages        = {1--32},
+  year         = {2022}
+}
+@inproceedings{Wig92,
+  author       = {Avi Wigderson},
+  editorignore       = {Ivan M. Havel and
+                  V{\'{a}}clav Koubek},
+  title        = {The Complexity of Graph Connectivity},
+  booktitle    = {Mathematical Foundations of Computer Science {(MFCS)}},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {629},
+  pages        = {112--132},
+  publisher    = {Springer},
+  year         = {1992}
+}
+@inproceedings{Catalytic,
+author = {Buhrman, Harry and Cleve, Richard and Kouck\'{y}, Michal and Loff, Bruno and Speelman, Florian},
+title = {Computing with a full memory: catalytic space},
+year = {2014},
+isbn = {9781450327107},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/2591796.2591874},
+doi = {10.1145/2591796.2591874},
+abstract = {We define the notion of a catalytic-space computation. This is a computation that has a small amount of clean space available and is equipped with additional auxiliary space, with the caveat that the additional space is initially in an arbitrary, possibly incompressible, state and must be returned to this state when the computation is finished. We show that the extra space can be used in a nontrivial way, to compute uniform TC1-circuits with just a logarithmic amount of clean space. The extra space thus works analogously to a catalyst in a chemical reaction. TC1-circuits can compute for example the determinant of a matrix, which is not known to be computable in logspace.In order to obtain our results we study an algebraic model of computation, a variant of straight-line programs. We employ register machines with input registers x1,..., xn and work registers r1,..., rm. The instructions available are of the form ri ← ri±u\texttimes{}v, with u, v registers (distinct from ri) or constants. We wish to compute a function f(x1,..., xn) through a sequence of such instructions. The working registers have some arbitrary initial value ri = τi, and they may be altered throughout the computation, but by the end all registers must be returned to their initial value τi, except for, say, r1 which must hold τ1 + f(x1,..., xn). We show that all of Valiant's class VP, and more, can be computed in this model. This significantly extends the framework and techniques of Ben-Or and Cleve [6].Upper bounding the power of catalytic computation we show that catalytic logspace is contained in ZPP. We further construct an oracle world where catalytic logpace is equal to PSPACE, and show that under the exponential time hypothesis (ETH), SAT can not be computed in catalytic sub-linear space.},
+booktitle = {Proceedings of the Forty-Sixth Annual ACM Symposium on Theory of Computing},
+pages = {857–866},
+numpages = {10},
+keywords = {arithmetic circuits, reversible computation, space complexity, straight-line programs, transparent computation},
+location = {New York, New York},
+series = {STOC '14}
+}
+@article{MertzSurvey,
+  title={Reusing Space: Techniques and Open Problems},
+  author={Mertz, Ian},
+  journal={Bulletin of EATCS},
+  volume={141},
+  number={3},
+  year={2023}
+}
+@article{ROMultiple,
+title = {On read once vs. multiple access to randomness in logspace},
+journal = {Theoretical Computer Science},
+volume = {107},
+number = {1},
+pages = {135-144},
+year = {1993},
+issn = {0304-3975},
+doi = {https://doi.org/10.1016/0304-3975(93)90258-U},
+url = {https://www.sciencedirect.com/science/article/pii/030439759390258U},
+author = {Noam Nisan},
+abstract = {In the “correct” definition of randomized space-bounded computation, the machine has access to a random coin. The coin can be flipped at will, but outcomes of previous coin flips cannot be recalled unless they are saved in the machine's limited memory. In contrast to this read-once mechanism of accessing the random source, one may consider Turing machines which have access to a random tape. Here, the random bits may be multiply accessed by the machine. In this note we show a very concrete sense in which multiple access to the random bits is better than read-once access to them: Every language accepted with bounded 2-sided error by a read-once-randomized logspace machine, can be accepted with zero error by a randomized logspace machine having multiple access to the random bits. Finally, we characterize the clsss of languates that can be accepted with two-sided error by randomized logspace machines with multiple access to the random bits as exactly the class of languages that are in logspace to almost every oracle.}
+}
+@article{NW,
+title = {Hardness vs randomness},
+journal = {Journal of Computer and System Sciences},
+volume = {49},
+number = {2},
+pages = {149-167},
+year = {1994},
+issn = {0022-0000},
+doi = {https://doi.org/10.1016/S0022-0000(05)80043-1},
+url = {https://www.sciencedirect.com/science/article/pii/S0022000005800431},
+author = {Noam Nisan and Avi Wigderson},
+abstract = {We present a simple new construction of a pseudorandom bit generator. It stretches a short string of truly random bits into a long string that looks random to any algorithm from a complexity class C (e.g., P, NC, PSPACE, …) using an arbitrary function that is hard for C. This construction reveals an equivalence between the problem of proving lower bounds and the problem of generating good pseudorandom sequences. Our construction has many consequences. The most direct one is that efficient deterministic simulation of randomized algorithms is possible under much weaker assumptions than previously known. The efficiency of the simulations depends on the strength of the assumptions, and may achieve P = BPP. We believe that our results are very strong evidence that the gap between randomized and deterministic complexity is not large. Using the known lower bounds for constant depth circuits, our construction yields an unconditionally proven pseudorandom generator for constant depth circuits. As an application of this generator we characterize the power of NP with a random oracle.}
+}
+@inproceedings{OpenDistinguisher,
+author = {Doron, Dean and Pyne, Edward and Tell, Roei},
+title = {Opening Up the Distinguisher: A Hardness to Randomness Approach for {BPL=L} That Uses Properties of {BPL}},
+year = {2024},
+isbn = {9798400703836},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3618260.3649772},
+doi = {10.1145/3618260.3649772},
+abstract = {We provide compelling evidence for the potential of hardness-vs.-randomness approaches to make progress on the long-standing problem of derandomizing space-bounded computation.   Our first contribution is a derandomization of bounded-space machines from hardness assumptions for classes of uniform deterministic algorithms, for which strong (but non-matching) lower bounds can be unconditionally proved. We prove one such result for showing that BPL=L “on average”, and another similar result for showing that BPSPACE[O(n)]=DSPACE[O(n)].   Next, we significantly improve the main results of prior works on hardness-vs.-randomness  for logspace. As one of our results, we relax the assumptions needed for derandomization with minimal memory footprint (i.e., showing BPSPACE[S]⊆ DSPACE[c · S] for a small constant c), by completely eliminating a cryptographic assumption that was needed in prior work.   A key contribution underlying all of our results is non-black-box use of the descriptions of space-bounded Turing machines, when proving hardness-to-randomness results. That is, the crucial point allowing us to prove our results is that we use properties that are specific to space-bounded machines.},
+booktitle = {Proceedings of the 56th Annual ACM Symposium on Theory of Computing},
+pages = {2039–2049},
+numpages = {11},
+keywords = {Branching Programs, Pseudorandomness, Space-Bounded Computation},
+location = {Vancouver, BC, Canada},
+series = {STOC 2024}
+}
+@misc{CookBlog2021,
+title = {How to borrow memory},
+author = {James Cook},
+howpublished = {\url{https://www.falsifian.org/blog/2021/06/04/catalytic/}}
+}
+@article{ECCCWalks,
+  author       = {James Cook},
+  title        = {Another way to show $\mathrm{BPL}\subseteq\mathrm{CL}$ and $\mathrm{BPL}
+                  \subseteq \mathrm{P}$},
+  journal      = {Electron. Colloquium Comput. Complex.},
+  volume       = {{TR25-016}},
+  year         = {2025},
+  url          = {https://eccc.weizmann.ac.il/report/2025/016},
+  eprinttype    = {ECCC},
+  eprint       = {TR25-016},
+  timestamp    = {Fri, 28 Mar 2025 16:35:04 +0100},
+  biburl       = {https://dblp.org/rec/journals/eccc/Cook25.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+

@@ -1,0 +1,243 @@
+\section{Main Result: Catalytic Tree Evaluation from Matching Vectors}
+\label{sec:tep}
+
+Throughout this section we work with the following objects, each presented by its parameters and uniform in the sense of~\cref{rmk:uniformaccess,def:uniformdecoder}:
+\begin{itemize}
+    \item a modulus $m > 1$ and a score set $S \subseteq \ZZ_m$ with $0 \in S$ and $S \cap (-S) = \{0\}$, i.e., $S$ is $2$-noncancelling (\cref{def:sumset});
+    \item an $(S+S)$-decoder $(\varphi_1, \ldots, \varphi_k; b_1, \ldots, b_k)$ over $\ZZ_m$ (\cref{def:sumset,def:adecoderintro});
+    \item an $S$-matching-vector family $\{\uv_x, \vecv_x \in \Z_m^d : x \in \zo^\ell\}$ of size $2^\ell$ (\cref{def:smvfoverview}); and
+    \item an auxiliary \emph{output family} $\{\wv_y \in \Z_m^d : y \in \zo^\ell\}$, needed only by~\cref{thm:TEPonelevel}; the proof of~\cref{thm:algo} provides its own output families, so instantiations need not provide one.
+\end{itemize}
+We write $s$ for a common bound on the space of the access algorithms above, and assume $s \geq \log(dm)$. The noncancellation hypothesis $S \cap (-S) = \{0\}$ ensures that a sum of two scores vanishes only when both do, which is why the decoder is taken for the sumset $S+S$; recall from~\cref{lem:compositedecoder} that the composite construction provides exactly such a decoder for $S = S^*_m$. For the canonical set this hypothesis is automatic: if $s'$ and $-s'$ both lie in $S^*_m$ and $m$ is odd, then $s'$ is $0$ or $1$ and also $0$ or $-1$ modulo each prime factor, hence $s' \equiv 0$ modulo each prime factor, i.e., $s' = 0$.
+
+Our main theorem is stated at the level of ring-valued registers; two corollaries then translate it into the catalytic model and into ordinary space.
+
+\begin{theorem}[Main theorem, register form]\label{thm:algo}\label{thm:tep}
+    In the setting above, there is an algorithm that is given, on its input tape, a \tephl instance (the truth table of a function $f_u: \zo^\ell \times \zo^\ell \to \zo^\ell$ for every $u\in \zo^{<h}$, and a value $v_u\in \zo^{\ell}$ for every $u\in \zo^h$), and, as global state, three registers $\boldtau_0, \boldtau_1, \boldtau \in \Z_m^d$ with arbitrary initial contents. The algorithm writes $v_{\emptyset}$ to its output tape and restores all three registers to their initial contents. It uses $O(\ell + h(\log k + \log m) + s)$ bits of workspace and runs in time $(O(k))^h \cdot \poly(2^{\ell}, k, d, 2^s)$.
+\end{theorem}
+
+\begin{corollary}[Catalytic form]\label{cor:catalytic}
+    In the setting above, we can solve \tephl in $O(\ell + h(\log k + \log m) + s)$ free space, $O(d\log(dm))$ catalytic space, and $(O(k))^h \cdot \poly(2^{\ell}, k, d, 2^s)$ time.
+\end{corollary}
+\begin{proof}
+    Interpret the catalytic tape as the three registers via~\cref{rmk:bitrep}: this costs a catalytic tape of length $O(d\log(dm))$, an additional $O(\log(dm)) = O(s)$ bits of free space for the stored shift, and an additive $\poly(dm)$ term in the runtime. Run the algorithm of~\cref{thm:algo} on the represented registers; it restores them modulo $m$, which by~\cref{rmk:bitrep} restores the tape exactly.
+\end{proof}
+
+\begin{corollary}[Ordinary-space form]\label{cor:ordinary}
+    In the setting above, we can solve \tephl by an ordinary (non-catalytic) algorithm using $O(d\log m + \ell + h(\log k + \log m) + s)$ space and $(O(k))^h \cdot \poly(2^{\ell}, k, d, 2^s)$ time.
+\end{corollary}
+\begin{proof}
+    Allocate the three registers in ordinary workspace, as $3d$ blocks of $\lceil \log m \rceil$ bits initialized to zero; every intermediate state is then a genuine element of $\Z_m^{3d}$, so no representation shift is needed, and~\cref{thm:algo} applies verbatim. In this form the final restoration pass of the algorithm may be skipped, though running it does not affect correctness; the restorations \emph{during} the recursion remain essential to correctness.
+\end{proof}
+
+The instantiations of this framework---the two Grolmusz-based settings behind the introduction's headline results, and a squared-distance setting recovering the Cook--Mertz--Goldreich algorithm~\cite{CM23,Gol25}---are collected in~\cref{sec:instantiations}; the extension of the framework to higher-arity trees, and the blocked bounds it yields, are in~\cref{sec:blocking}.
+
+\subsection{Recursive Step: One Level of Tree Evaluation}
+\label{sec:tep:step}
+
+The main technical workhorse for our results is the following theorem. It is the formal counterpart of the informal one-level gadget $\olg$ of~\cref{def:olginformal}: the two families $y \mapsto \uv_y$ and $y \mapsto \vecv_y$ play the role of $\Enc$ on the input side, selected per query by the $\ctrl$ bit; the output family $\{\wv_y\}$ plays it on the output side; and the interface spells out what the informal definition elides---positional register addressing, and exactly how much state is retained across a query.
+\begin{theorem}[One level]\label{thm:TEPonelevel}
+    In the setting of this section, consider an algorithm given the following resources:
+    \begin{itemize}
+        \item global state comprising three registers $\boldtau_0, \boldtau_1, \boldtau \in \Z_m^d$, held in this fixed order; the oracle below addresses the registers by their position, regardless of how the algorithm may have modified or permuted their contents;
+        \item the truth table of a function $f: \zo^\ell \times \zo^\ell \to \zo^\ell$ on the input tape; and
+        \item access to an oracle $\calO$ that is parameterized by two labels $x_0, x_1 \in \zo^\ell$, which are fixed throughout the algorithm's execution and are not otherwise accessible to the algorithm. On query $(\alpha, \ctrl, \sigma) \in \ZZ_m \times \zo \times \zo$, given in local space, the oracle updates the register in position $\sigma$ as
+        \[
+        \boldtau_\sigma \gets \begin{cases} \boldtau_\sigma + \alpha\, \uv_{x_\sigma} & \text{if } \ctrl = 0,\\ \boldtau_\sigma + \alpha\, \vecv_{x_\sigma} & \text{if } \ctrl = 1,\end{cases}
+        \]
+        and leaves the other two registers unchanged.
+    \end{itemize}
+    Then there is an algorithm that, given $\alpha^* \in \ZZ_m$ in local space, performs the net update
+    \[
+    \boldtau \gets \boldtau + \alpha^* \cdot \wv_{f(x_0, x_1)}
+    \]
+    and leaves $\boldtau_0$ and $\boldtau_1$ unchanged, for \emph{every} initial state of the three registers; moreover, every update it makes to $\boldtau_0$ or $\boldtau_1$ is later undone by the exactly inverse update. It makes $4k + 4$ oracle queries. Between queries it uses $O(\ell + s + \log k)$ bits of local space, of which only $O(\log k + \log m)$ bits are retained across any single query; and it runs in time $\poly(2^{\ell}, k, d, 2^s)$.
+\end{theorem}
+
+\noindent
+Before we prove the theorem, we begin with a preliminary lemma; the underlying compute-and-compare use of inner products is standard in catalytic computing~\cite{BCKLS14,CM23}.
+
+\begin{lemma}\label{lemma:innerproduct}
+    In the setting of~\cref{thm:TEPonelevel}, there is a procedure that computes the scalar
+    \[
+    g := \langle \boldtau_0, \vecv_{x_0}\rangle + \langle \boldtau_1, \vecv_{x_1} \rangle \in \ZZ_m,
+    \]
+    where $\boldtau_0, \boldtau_1$ denote the register contents at the start of the procedure, and stores it in local space. It uses four oracle queries and $O(\log d + \log m)$ local space, of which $O(\log m)$ bits are retained across queries; it leaves all three registers unchanged, undoing each of its updates exactly.
+\end{lemma}
+\begin{proof}
+    The procedure is the following; recall that the oracle addresses registers by position.
+    \begin{enumerate}
+        \item Compute $\mathsf{tmp}_1 = \langle \boldtau_0, \boldtau_1 \rangle$ and write it into local space.
+        \item Swap the contents of the first two registers, coordinate by coordinate. By position, the state is now $(\boldtau_1, \boldtau_0, \boldtau)$.
+        \item Query $\calO(1, 1, 0)$: the oracle adds $\vecv_{x_0}$ to the register in position $0$. The state is now $(\boldtau_1 + \vecv_{x_0}, \boldtau_0, \boldtau)$.
+        \item Compute $\mathsf{tmp}_2 = \langle \boldtau_1 + \vecv_{x_0}, \boldtau_0 \rangle$, the inner product of the first two registers, and write it into local space.
+        \item Query $\calO(-1, 1, 0)$, restoring the state $(\boldtau_1, \boldtau_0, \boldtau)$.
+        \item Query $\calO(1, 1, 1)$: the state is now $(\boldtau_1, \boldtau_0 + \vecv_{x_1}, \boldtau)$.
+        \item Compute $\mathsf{tmp}_3 = \langle \boldtau_1, \boldtau_0 + \vecv_{x_1} \rangle$ and write it into local space.
+        \item Query $\calO(-1, 1, 1)$, and swap the contents of the first two registers back.
+    \end{enumerate}
+    We have $\mathsf{tmp}_2 - \mathsf{tmp}_1 = \langle \vecv_{x_0}, \boldtau_0 \rangle$ and $\mathsf{tmp}_3 - \mathsf{tmp}_1 = \langle \boldtau_1, \vecv_{x_1} \rangle$, so the procedure outputs $g = (\mathsf{tmp}_2 - \mathsf{tmp}_1) + (\mathsf{tmp}_3 - \mathsf{tmp}_1)$. Each swap and each inner product of two registers is performed with a coordinate counter ($O(\log d)$ bits) and, for the inner products, an accumulator ($O(\log m)$ bits); across the oracle queries the procedure retains only the $\mathsf{tmp}$ values and its position in the list above, $O(\log m)$ bits in all. Every update made---the two swaps and the four oracle queries---is undone exactly.
+\end{proof}
+
+\subsection{Proof of~\ts{\cref{thm:TEPonelevel}}{One Level}}
+\label{sec:tep:alg}
+
+We give the algorithm, then its correctness and its efficiency analysis. Except where stated, all arithmetic is carried out modulo $m$.
+
+\paragraph{Algorithm.} The input is a scalar $\alpha^* \in \ZZ_m$ in local space; the truth table of $f$ is on the input tape.
+\begin{enumerate}
+    \item Use~\cref{lemma:innerproduct} to compute and store $g = \langle \boldtau_0, \vecv_{x_0} \rangle + \langle \boldtau_1, \vecv_{x_1} \rangle$.
+    \item Repeat for each term index $j = 1, 2, \ldots, k$:
+    \begin{enumerate}
+        \item Obtain the shift $b_j$ from the decoder's access algorithm, and make the two queries $\calO(b_j, 0, 0)$ and $\calO(b_j, 0, 1)$, i.e., the updates
+        \begin{align*}
+            \boldtau_0 &\gets \boldtau_0 + b_j \cdot \uv_{x_0}, \\
+            \boldtau_1 &\gets \boldtau_1 + b_j \cdot \uv_{x_1}.
+        \end{align*}
+        \item Repeat for all candidate labels $y_0, y_1 \in \zo^\ell$:
+        \begin{enumerate}
+            \item Compute
+            $$c := \varphi_j\left(\langle \boldtau_0, \vecv_{y_0} \rangle+ \langle \boldtau_1, \vecv_{y_1} \rangle -g\right) \in \ZZ_m.$$
+            This is a direct computation involving no oracle query: the candidates $y_0, y_1$ are explicit, so the coordinates of $\vecv_{y_0}$ and $\vecv_{y_1}$ are generated by the family's access algorithm, the inner products with the (readable) register contents are accumulated coordinate by coordinate, and $\varphi_j$ is evaluated by the decoder's access algorithm.
+            \item Read $f(y_0, y_1)$ from the truth table and apply, again directly and coordinate by coordinate, the update
+            $$\boldtau \gets \boldtau + \alpha^* \cdot c \cdot \wv_{f(y_0, y_1)}.$$
+        \end{enumerate}
+        \item Make the two queries $\calO(-b_j, 0, 0)$ and $\calO(-b_j, 0, 1)$, restoring
+        \begin{align*}
+            \boldtau_0 &\gets \boldtau_0 - b_j \cdot \uv_{x_0}, \\
+            \boldtau_1 &\gets \boldtau_1 - b_j \cdot \uv_{x_1}.
+        \end{align*}
+    \end{enumerate}
+\end{enumerate}
+
+\begin{lemma}[One-level correctness]\label{lem:onelevelcorrect}
+    For every initial state of the three registers and every $\alpha^* \in \ZZ_m$, the algorithm above performs the net update $\boldtau \gets \boldtau + \alpha^* \cdot \wv_{f(x_0, x_1)}$ and leaves $\boldtau_0, \boldtau_1$ unchanged, undoing each of its updates to them exactly.
+\end{lemma}
+\begin{proof}
+    The updates to $\boldtau_0$ and $\boldtau_1$ come in exactly inverse pairs: steps (a) and (c) of iteration $j$ add and subtract $b_j \uv_{x_\sigma}$, and the updates inside~\cref{lemma:innerproduct} are undone there. So these registers end unchanged.
+
+    It remains to compute the net change to $\boldtau$. During iteration $j$ of step 2, the first two registers hold $\boldtau_0 + b_j \uv_{x_0}$ and $\boldtau_1 + b_j \uv_{x_1}$, where $\boldtau_0, \boldtau_1$ denote the initial contents, so the net change is
+    \begin{align*}
+        &\sum_{j \in [k]} \sum_{y_0, y_1 \in \zo^\ell} \alpha^* \cdot \varphi_j\left(\langle \boldtau_0 + b_j \uv_{x_0}, \vecv_{y_0} \rangle + \langle \boldtau_1 + b_j \uv_{x_1}, \vecv_{y_1} \rangle - g\right) \cdot \wv_{f(y_0, y_1)} \\
+        = \ &\alpha^* \cdot \sum_{y_0, y_1 \in \zo^\ell} \wv_{f(y_0, y_1)} \cdot \left(\sum_{j \in [k]} \varphi_j\left(\left(\langle \boldtau_0, \vecv_{y_0} \rangle + \langle \boldtau_1, \vecv_{y_1} \rangle - g\right) + b_j\left( \langle \uv_{x_0}, \vecv_{y_0} \rangle + \langle \uv_{x_1}, \vecv_{y_1} \rangle\right)\right)\right),
+    \end{align*}
+    using linearity of the inner product.
+
+    We evaluate the inner sums. By the matching-vector property (\cref{def:smvfoverview}), each score $\langle \uv_{x_\sigma}, \vecv_{y_\sigma}\rangle$ lies in $S$ (here $0 \in S$ covers the diagonal pairs) and vanishes exactly when $y_\sigma = x_\sigma$. Hence $\langle \uv_{x_0}, \vecv_{y_0} \rangle + \langle \uv_{x_1}, \vecv_{y_1} \rangle \in S + S$, and since $S \cap (-S) = \{0\}$, this sum is $0$ exactly when $(y_0, y_1) = (x_0, x_1)$. For $(y_0,y_1) \neq (x_0,x_1)$, then, it lies in $(S+S)\setminus\{0\}$, and the inner sum vanishes by the first condition of~\cref{def:adecoderintro}, which holds for every value of its other argument. For $(y_0,y_1) = (x_0,x_1)$, the quantity $\langle \boldtau_0, \vecv_{x_0} \rangle + \langle \boldtau_1, \vecv_{x_1} \rangle - g$ is $0$ by the definition of $g$, so the inner sum equals $\sum_{j} \varphi_j(0) = 1$ by the second condition. The net change to $\boldtau$ is therefore $\alpha^* \cdot \wv_{f(x_0,x_1)}$, as claimed.
+\end{proof}
+
+\paragraph{Efficiency analysis.} The oracle queries are the four in step 1 and the four per iteration of step 2, i.e., $4k + 4$ in total. The bits retained across a query are: within step 1, the input $\alpha^*$ and the $\mathsf{tmp}$ values and list position ($O(\log m)$, by~\cref{lemma:innerproduct}); within step 2, the term index $j$ ($O(\log k)$), the scalars $g, b_j, \alpha^*$ ($O(\log m)$), and the current position in the loop body ($O(1)$)---in all, $O(\log k + \log m)$. Between queries, step 2(b) additionally uses the candidates $y_0, y_1$ ($2\ell$ bits), a coordinate counter ($O(\log d)$), accumulators and the scalar $c$ ($O(\log m)$), a position on the input tape for the truth-table lookup ($O(\ell)$), and the workspace of the access algorithms ($O(s)$); since $s \geq \log(dm)$, the total is $O(\ell + s)$. For the runtime, step 2(b) dominates: it runs $k \cdot 2^{2\ell}$ times, and each run makes $O(d)$ coordinate steps, each involving access computations that run in time $2^{O(s)}$ (\cref{rmk:uniformaccess}); the total is $\poly(2^{\ell}, k, d, 2^s)$. \qed
+
+\subsection{Proof of~\ts{\cref{thm:algo}}{Multiple Levels}}\label{sec:gadgettofull}
+
+The recursion in this subsection is the one introduced by Cook and Mertz~\cite{CM23} (see also the exposition of Goldreich~\cite{Gol25}): evaluate the root by the one-level procedure, serving each of its oracle queries by recursing on the corresponding child. We prove it in full rather than citing it, because our resource bounds rest on details that differ from~\cite{CM23}: the oracle contract of~\cref{thm:TEPonelevel} (positional registers, two hidden labels), the accounting of input access and of the state retained across queries, and the exact restoration that~\cref{cor:catalytic} extracts via~\cref{rmk:bitrep}.
+
+Throughout, nodes are indexed by $u \in \zo^{\leq h}$ with the root $\emptyset$ at depth $0$ and the leaves $u \in \zo^h$ at depth $h$, and $v_u$ denotes the value of the \tephl instance at node $u$. We assume without loss of generality that $d \geq E := \lceil \ell/\lfloor \log m \rfloor\rceil$, padding every vector of the matching-vector family with zero coordinates otherwise (this preserves all hypotheses---the access algorithms append the zero coordinates with a counter---and increases $d$ by at most $E$). For $y \in \zo^\ell$, let $\enc(y) \in \Z_m^d$ denote the vector whose first $E$ coordinates hold the $\lfloor \log m\rfloor$-bit blocks of $y$, each read as an element of $\ZZ_m$, and whose remaining coordinates are $0$.
+
+The recursion invokes~\cref{thm:TEPonelevel} with three output families: $\{\uv_y\}$ and $\{\vecv_y\}$, whose access algorithms are those of the matching-vector family, and $\{\enc(y)\}$, whose coordinates are computed directly from $y$ in space $O(\ell + \log(dm)) = O(\ell + s)$.
+
+\paragraph{Workspace allocation.} The algorithm maintains:
+\begin{itemize}
+    \item a node register holding the current node $u \in \zo^{\leq h}$ and its depth ($O(h)$ bits);
+    \item for each depth $0 \leq i < h$, a slot of $O(\log k + \log m)$ bits holding the retained state of the depth-$i$ call on the call stack, saved while that call waits for a recursive call to return (the calls on the stack lie along a single root-to-node path, so there is at most one per depth): its term index, scalars, phase, output-family selector, and pending query parameters;
+    \item a single shared block of $O(\ell + h + s)$ bits for the scratch space of the currently active call (the $h$ covers positions on the global input tape; see below); and
+    \item a readout register $\reg$ of $E$ elements of $\ZZ_m$ ($O(\ell + \log m)$ bits).
+\end{itemize}
+The sharing in the third item is the point of~\cref{thm:TEPonelevel}'s guarantee that only $O(\log k + \log m)$ bits are retained across a query: a call uses its scratch space only between its own queries, and while a query is being served---which is when a child call runs---that call's scratch space is dead and the block can be reused by the child. The total is $O(\ell + h(\log k + \log m) + s)$ bits.
+
+\paragraph{Input access.} \Cref{thm:TEPonelevel} speaks of an input tape holding a single truth table; the recursion gives the call at node $u$ the table $f := f_u$ by address translation. The base offset of $f_u$'s truth table within the \tephl input is computed from $u$ with an $O(h + \ell)$-bit counter, counted in the shared scratch block, and each access moves the input head across a tape of length $2^{O(h+\ell)}$; the runtime recurrence below accounts for these seeks. Leaf values $v_{u\sigma}$ are located in the same way.
+
+\paragraph{Handling oracle queries.} Suppose the one-level call at an internal node $u$ makes the query $(\alpha, \ctrl, \sigma)$; the hidden labels of its oracle are the children's values $x_0 = v_{u0}$ and $x_1 = v_{u1}$.
+If $|u| = h-1$, the child $u\sigma$ is a leaf: the algorithm reads $v_{u\sigma}$ directly from the input tape and applies the update $\boldtau_\sigma \gets \boldtau_\sigma + \alpha \cdot \uv_{v_{u\sigma}}$ (or with $\vecv_{v_{u\sigma}}$ if $\ctrl = 1$) coordinate by coordinate, generating the vector with the family's access algorithm, in scratch space $O(\ell + h + s)$.
+Otherwise, the algorithm: saves the call's retained bits in the depth-$|u|$ slot; swaps the contents of the registers in positions $\sigma$ and $2$ (coordinate by coordinate, with an $O(\log d + \log m)$-bit counter); updates the node register to $u\sigma$; and starts a fresh one-level call at $u\sigma$ with input $\alpha^* := \alpha$ and output family $\{\uv_y\}$ if $\ctrl = 0$, $\{\vecv_y\}$ if $\ctrl = 1$. When that call returns, it swaps positions $\sigma$ and $2$ back, restores the node register to $u$, and resumes from the saved slot.
+
+\paragraph{Correctness.} We claim, by induction on the height of the subtree below $u$: a one-level call at an internal node $u$, run with input $\alpha^*$ and any of the three output families $\{\wv_y\}$, changes the register in position $2$ by $+\alpha^* \cdot \wv_{v_u}$ and leaves the other two registers unchanged---for every state of the registers at the start of the call. Indeed, the oracle contract of~\cref{thm:TEPonelevel} with hidden labels $v_{u0}, v_{u1}$ is implemented faithfully: at $|u| = h-1$ directly from the input tape, and at $|u| < h-1$ by the child call, since after swapping positions $\sigma$ and $2$, the child (by the inductive hypothesis, with $v_u$ replaced by $v_{u\sigma}$) adds $\alpha \cdot \uv_{v_{u\sigma}}$ or $\alpha \cdot \vecv_{v_{u\sigma}}$ to position $2$---which at that moment holds the contents of $\boldtau_\sigma$---and leaves the other positions unchanged, so that after swapping back, the net effect is exactly the queried update, and note that $f_u(v_{u0}, v_{u1}) = v_u$. Given the oracle,~\cref{lem:onelevelcorrect} yields the claim at $u$.
+
+\paragraph{Readout and restoration.} At the top level, the algorithm first copies the first $E$ coordinates of the register in position $2$ into $\reg$. It then makes the one-level call at the root with $\alpha^* = 1$ and output family $\{\enc(y)\}$; by the claim above, this adds $\enc(v_\emptyset)$ to position $2$. The algorithm reads the first $E$ coordinates of position $2$ and, in local space, subtracts the stored $\reg$ values modulo $m$, decodes $v_\emptyset$ from the differences, and writes it to the output tape; the registers are not modified by this read. Finally it makes the call at the root once more, with $\alpha^* = -1$ and the same output family, which adds $-\enc(v_\emptyset)$ to position $2$; all three registers now hold their initial contents, as~\cref{thm:algo} requires. (Note that the second run is correct regardless of the first: the claim above holds for every starting state of the registers.)
+
+\paragraph{Runtime.} For $1 \leq \eta \leq h$, let $T(\eta)$ bound the time of a one-level call at a node $u$ with $\eta = h - |u|$. By~\cref{thm:TEPonelevel}, the call's own work is $2^{O(h)} \cdot \poly(2^\ell, k, d, 2^s)$, where the $2^{O(h)}$ factor accounts for the input-tape seeks of the address translation above, and each of its $4k+4$ queries costs $2^{O(h)} \cdot \poly(2^{\ell}, d, 2^s)$ for a leaf update ($\eta = 1$) or two register swaps plus $T(\eta - 1)$ otherwise. Hence
+\[
+T(\eta) \leq (4k+4) \cdot T(\eta-1) + 2^{O(h)} \cdot \poly(2^{\ell}, k, d, 2^s), \qquad T(1) = 2^{O(h)} \cdot \poly(2^{\ell}, k, d, 2^s),
+\]
+so $T(h) = (O(k))^h \cdot \poly(2^{\ell}, k, d, 2^s)$, the $2^{O(h)}$ factors being absorbed into $(O(k))^h$. The two root runs and the readout change this by at most a constant factor plus lower-order additive terms, giving the stated runtime. \qed
+
+\subsection{Instantiations}\label{sec:instantiations}
+
+We instantiate the framework three ways. The first two use Grolmusz's matching vectors with the composite-modulus decoder and give the catalytic results of the introduction; the third uses the squared-distance vectors with the full-residue decoder and recovers the guarantees of Cook and Mertz~\cite{CM23} within the same framework, with no catalytic tape. In each case we specify the matching-vector family, the decoder, the modulus, and the access-space bound $s$, and read off the resources from~\cref{cor:catalytic} or~\cref{cor:ordinary}.
+
+\begin{corollary}\label{cor:eps}
+    For any $\epsilon > 0$, we can solve \tephl in $O(\ell + h)$ free space, $\exp(O(\ell^\epsilon))$ catalytic space, and $\poly(2^{\ell+h})$ time.
+\end{corollary}
+\begin{proof}
+    Let $t = \max(2, \lceil 3/\epsilon \rceil)$, let $p_1, \ldots, p_t$ be the first $t$ odd primes, and let $m = p_1 \cdots p_t$ and $S = S^*_m$, so that $m$ and the decoder sparsity $k \leq 3^t$ (\cref{lem:compositedecoder}) are constants. Instantiate~\cref{cor:catalytic} with the matching-vector family of~\cref{item:grolmusz} of~\cref{cor:mvspecific}, which has size exactly $2^\ell$ and dimension $d = \exp\left(O_m\left(\ell^{1/t}(\log(\ell+2))^{1-1/t}\right)\right) \leq \exp(O(\ell^{\epsilon}))$. All access algorithms run in space $O(\ell + \log d + \log m) = O(\ell)$, so we may take $s = O(\ell)$. The resources are then $O(\ell + h)$ free space, $O(d \log (dm)) \leq \exp(O(\ell^\epsilon))$ catalytic space, and $2^{O(h)} \cdot \poly(2^\ell) = \poly(2^{\ell+h})$ time.
+\end{proof}
+
+\begin{corollary}\label{cor:sqrt}
+    Suppose $\ell$ is larger than a sufficiently large absolute constant. Then we can solve \tephl in $O(\ell+h\sqrt{\log \ell}\log \log \ell)$ free space, $\exp(\exp(O(\sqrt{\log \ell})))$ catalytic space, and $\poly(2^{\ell+h\sqrt{\log \ell}})$ time.
+\end{corollary}
+\begin{proof}
+    Let $t = \lceil \sqrt{\log \ell}\,\rceil$ and let $p_1, \ldots, p_t$ be the first $t$ odd primes. Then $\log m = O(t\log t)$, which is $O(\sqrt{\log \ell}\,\log\log\ell)$, and the decoder of~\cref{lem:compositedecoder} has sparsity $k \leq 3^t = 2^{O(\sqrt{\log \ell})}$. Instantiate~\cref{cor:catalytic} with the family of~\cref{item:manyprimes} of~\cref{cor:mvspecific}, which has $d = \exp(\exp(O(\sqrt{\log\ell})))$; note $\log d = 2^{O(\sqrt{\log \ell})} = O(\ell)$ for $\ell$ large, so all access algorithms run in space $O(\ell)$ and we may take $s = O(\ell)$. The free space is then $O(\ell + h(\log k + \log m) + s) = O(\ell + h\sqrt{\log\ell}\,\log\log\ell)$. The catalytic space is $O(d\log(dm)) = \exp(\exp(O(\sqrt{\log\ell})))$. The time is $2^{O(h\sqrt{\log\ell})} \cdot \poly(2^\ell, d) = \poly(2^{\ell + h\sqrt{\log\ell}})$. (For $\ell$ below the constant, \cref{cor:eps} with $\epsilon = 1$ already gives $O(h)$ free space and $O(1)$ catalytic space.)
+\end{proof}
+
+\begin{corollary}[Cook--Mertz--Goldreich~\cite{CM23,Gol25}]\label{cor:packedCM}
+    We can solve \tephl by an ordinary (non-catalytic) algorithm using $O(\ell + h\log(\ell+2))$ space and $2^{O(\ell + h\log(\ell+2))}$ time. In particular, \tep is solvable in $O(\log n \log\log n)$ space and $n^{O(\log\log n)}$ time, the bounds of~\cite{CM23}.
+\end{corollary}
+\begin{proof}
+    Set the digit range $M := \max(2, \ell)$ and the number of digits $w := \lceil \ell/\lfloor \log M\rfloor\rceil$, so that $M^w \geq 2^{\ell}$, and let $D := wM^2$, which bounds the squared-distance scores. Using~\cref{lem:primeselect}, generate the least prime $m \in (2D, 4D)$; since $m > 2D \geq 8$, the prime $m$ is odd and exceeds $wM^2$, as \cref{s-matching-CM,s-decoding-CM} require. All of $M, w, D, m$ are computed from $\ell$ once, at the start, in space $O(\log D)$ and time $\poly(D)$. We instantiate the setting of this section as follows.
+    \begin{itemize}
+        \item Scores: $S := \{0, 1, \ldots, D\}$, which contains $0$; since $m > 2D$, we have $S \cap (-S) = \{0\}$ (\cref{rmk:squarednoncancel}).
+        \item Family: the squared-distance family of~\cref{s-matching-CM} over $\Z_m^{w+2}$, of size $M^w \geq 2^{\ell}$, restricted to its first $2^{\ell}$ indices; a restriction changes neither the matching property nor the uniformity. Thus $d = w + 2$.
+        \item Decoder: the full-residue decoder of~\cref{s-decoding-CM}, of sparsity $k \leq m$. Its first defining condition holds for every nonzero residue, so in particular for every element of $(S+S)\setminus\{0\}$, and since the second condition does not involve the set $A$, it is therefore an $(S+S)$-decoder. (The score set certified by~\cref{s-matching-CM} is the whole interval $\{0, \ldots, D\}$, so the sumset is all of $\{0, \ldots, 2D\}$; this is why we use the full-residue decoder here.)
+        \item Access space: the family's algorithm runs in space $O(\log(M^w) + \log m) = O(\ell + \log(\ell+2))$ and the decoder's in $O(\log m)$, so we may take $s = O(\ell + \log(\ell+2)) = O(\ell)$, and $s \geq \log(dm)$ holds.
+    \end{itemize}
+    Now apply~\cref{cor:ordinary}. We have $d\log m = O\!\left(\left(\tfrac{\ell}{\log(\ell+2)} + 1\right)\log(\ell+2)\right) = O(\ell + \log(\ell+2))$, since $\lfloor \log M \rfloor = \Theta(\log(\ell+2))$, and $\log k + \log m = O(\log(\ell+2))$, so the space is
+    \begin{align*}
+    O\!\left(d\log m + \ell + h(\log k + \log m) + s\right) &= O(\ell + h\log(\ell+2)). && \text{($h \geq 1$ absorbs the lone $\log(\ell+2)$ terms)}
+    \end{align*}
+    The time is
+    \[
+    (O(k))^h \cdot \poly(2^{\ell}, k, d, 2^s) = 2^{O(h\log(\ell+2))} \cdot 2^{O(\ell)} = 2^{O(\ell + h\log(\ell+2))}.
+    \]
+    For the final sentence, recall that $h, \ell \leq O(\log n)$, so $\log(\ell+2) = O(\log\log n)$: the space is $O(\log n \log\log n)$ and the time is $2^{O(\log n \log\log n)} = n^{O(\log\log n)}$.
+\end{proof}
+
+\paragraph{Better tree evaluation from better ingredients.}
+Improvements to the framework's two combinatorial ingredients enter the bounds only through the parameters $d$, $m$, $k$, and $s$ of~\cref{cor:catalytic,cor:ordinary}. The most consequential case is the composite regime, where the dimension $d$ is the bottleneck.
+
+\begin{corollary}[Tree evaluation from optimal matching vectors]\label{cor:betterMV}
+    Fix $m = p_1 \cdots p_t$, a product of $t \geq 2$ distinct odd primes, and suppose that there is a space-$O(\ell)$-uniform sequence of $S^*_m$-matching-vector families whose $\ell$th member has size $2^\ell$ and lies in $\Z_m^d$ with $d = O(\ell\log(\ell+2))$. Then \tep is solvable in $O(\log n \log\log n)$ ordinary space and polynomial time.
+\end{corollary}
+\begin{proof}
+    Apply~\cref{cor:ordinary} with this family and the decoder of~\cref{lem:compositedecoder}, whose sparsity $k \leq 3^t$ is constant, and take $s = O(\ell)$. The space is $O(d\log m + \ell + h(\log k + \log m) + s) = O(\ell\log(\ell+2) + h)$ and the time is $(O(k))^h \cdot \poly(2^\ell, k, d, 2^s) = 2^{O(h + \ell)}$. Since $h, \ell \leq O(\log n)$, these are $O(\log n\log\log n)$ and $\poly(n)$.
+\end{proof}
+
+\noindent This would match the space bound of~\cite{CM23} with a polynomial running time, and with no catalytic tape at all. The corollary's dimension hypothesis matches, up to a constant factor, the following lower bound. Bhowmick, Dvir, and Lovett~\cite{DBLP:journals/siamcomp/0001DL14} showed that, under the polynomial Freiman--Ruzsa conjecture~\cite{ruzsa1999analog} over $\Z_m^d$ with $m$ constant, every matching-vector family in $\Z_m^d$ has size $2^{O(d/\log d)}$, so a family of size $2^\ell$ requires $d \geq \Omega(\ell\log\ell)$; the conjecture has since been proven by Gowers, Green, Manners, and Tao---over $\F_2^d$ in~\cite{gowers2025conjecture}, and in the bounded-torsion generality needed here in~\cite{gowers2024conjecture}---so this bound is unconditional. Conversely, to the best of our knowledge, no known lower bound~\cite{DBLP:journals/cc/TardosB98,DBLP:journals/siamcomp/0001DL14,DBLP:conf/innovations/AggarwalDLOS25} rules out families meeting the hypothesis, whereas the best known constructions (\cref{cor:mvspecific}) have $d = \exp\big(O(\ell^{1/t}(\log(\ell+2))^{1-1/t})\big)$.
+
+\subsection{Higher Arity and Blocking}\label{sec:blocking}
+
+The framework extends from binary to $r$-ary trees with only local changes, and the extension buys an improvement in space: grouping levels of a binary tree into one higher-arity level rebalances the one-time cost of the registers against the per-level cost of the bookkeeping, an idea of Stoeckl~\cite{Stoeckl} and Goldreich~\cite{Gol24TE}. We state the extension, then relate it to the blocked bounds. We use the $r$-fold sumsets $rS$ and $r$-noncancellation of~\cref{def:sumset}.
+
+\begin{theorem}[Higher arity, register form]\label{thm:rary}
+    Let $r \geq 2$, and modify the setting of this section as follows: the score set $S$ is $r$-noncancelling (\cref{def:sumset}; for $r = 2$ this is $S \cap (-S) = \{0\}$); the decoder is an $rS$-decoder over $\ZZ_m$; and the global state comprises $r+1$ registers $\boldtau_0, \ldots, \boldtau_{r-1}, \boldtau \in \Z_m^d$. Then there is an algorithm that is given, on its input tape, a \tephlr instance, writes the root value to its output tape, and restores all $r+1$ registers to their initial contents. It uses $O(r\ell + h(\log k + \log m + \log r) + s)$ bits of workspace and runs in time $2^{O(h\log r)} \cdot (O(k))^h \cdot \poly(2^{r\ell}, k, d, 2^s)$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+    The binary proof carries over with the following changes; $r = 2$ recovers \cref{thm:TEPonelevel,thm:algo} verbatim.
+
+    \emph{One level.} The oracle of~\cref{thm:TEPonelevel} is now parameterized by $r$ hidden labels $x_0, \ldots, x_{r-1}$, and a query $(\alpha, \ctrl, \sigma)$ with $\sigma \in \{0, \ldots, r-1\}$ updates the register in position $\sigma$. The algorithm first computes $g := \sum_{i} \langle \boldtau_i, \vecv_{x_i}\rangle$ by the swap trick of~\cref{lemma:innerproduct}, pairing the register in position $i$ with the one in position $i+1 \bmod r$ (two queries per child, $2r$ in all). Then, for each term index $j \in [k]$---a single index, shared by all $r$ children---it adds $b_j \uv_{x_i}$ to every child register ($r$ queries), loops over all candidate tuples $(y_0, \ldots, y_{r-1}) \in (\zo^\ell)^r$ performing the direct update
+    \[
+    \boldtau \gets \boldtau + \alpha^* \cdot \varphi_j\Big(\sum\nolimits_i \langle \boldtau_i, \vecv_{y_i}\rangle - g\Big)\cdot \wv_{f(y_0, \ldots, y_{r-1})},
+    \]
+    and undoes the $r$ additions, for $2r(k+1)$ queries in all. In the telescoping computation of~\cref{lem:onelevelcorrect}, the score sum $\sum_i \langle \uv_{x_i}, \vecv_{y_i}\rangle$ lies in $rS$, and it is $0$ exactly when every $y_i = x_i$, by the matching property and $r$-noncancellation; off the diagonal the inner sum vanishes by the first condition of the $rS$-decoder, and on the diagonal $g$ cancels the correction and the inner sum is $1$. The bits retained across a query are $O(\log k + \log m + \log r)$ (term index, scalars, phase, and the pending query's $\sigma$); the scratch space between queries is $O(r\ell + s)$ (the candidate tuple, counters, accumulators, and the truth-table position); the call's own time is $\poly(2^{r\ell}, k, d, 2^s)$.
+
+    \emph{Recursion.} As in~\cref{sec:gadgettofull}: the node register costs $O(h\log r)$ bits, each depth gets a slot of $O(\log k + \log m + \log r)$ bits, the shared scratch block is $O(r\ell + h\log r + s)$ bits (the input tape now has length $2^{O(h\log r + r\ell)}$, with the same address translation), and a query $(\alpha, \ctrl, \sigma)$ at an internal node is served by swapping positions $\sigma$ and $r$ and recursing on child $\sigma$. The readout via $\enc$ and the two root runs are unchanged. The workspace totals as stated, and the recurrence $T(\eta) \leq 2r(k+1)\, T(\eta-1) + 2^{O(h\log r)} \cdot \poly(2^{r\ell}, k, d, 2^s)$ solves to the stated time: the coefficient contributes $(2r(k+1))^h = 2^{O(h\log r)}\cdot(O(k))^h$, and the input-tape seek factors contribute another $2^{O(h\log r)}$---which, unlike the binary case's $2^{O(h)}$, cannot be absorbed into the base of the power, so it stays explicit. Finally, the translations of~\cref{cor:catalytic,cor:ordinary} apply with $r+1$ registers in place of three (the argument of~\cref{rmk:bitrep} is unchanged with $(r+1)d$ blocks); in particular, allocating the registers in initialized ordinary workspace costs $O(rd\log m)$ bits of additional space, the form used below.
+\end{proof}
+
+\begin{theorem}[Stoeckl~\cite{Stoeckl}; {\cite[Theorem 3]{Gol24TE}}]\label{thm:blocked}
+    For every $1 \leq b \leq h$, \tephl can be solved in space $O\big(h + 2^b \ell + \tfrac{h}{b}\log(\ell+2)\big)$.
+\end{theorem}
+\noindent The proof groups each run of $b$ consecutive levels into a single node of fan-in $2^b$, whose gate is evaluated on demand from the original binary gates, and applies the bound $O(r\ell + h\log(r\ell))$ for fan-in-$r$ trees~\cite[Theorem 7]{CM23} (see also~\cite[Theorem 2]{Gol24TE}) with $r = 2^b$. \Cref{thm:rary} recovers that fan-in-$r$ bound within our framework whenever $r \leq \poly(\ell)$: instantiate it as in~\cref{cor:packedCM}, but with the prime $m$ chosen in $(rD, 2rD)$, so that $S$ is $r$-noncancelling: a sum of $r$ scores cannot vanish modulo $m$ unless every score does. The registers then cost $O(r\ell)$ bits, and each level of the recursion retains $O(\log(r\ell))$ bits. Taking $b = \lfloor 0.9 \log\log\ell \rfloor$ in~\cref{thm:blocked} gives the space bound $O(\log n\log\log n/\log\log\log n)$~\cite{Stoeckl,Gol24TE}; since this block size has $2^b \leq \ell$, our framework recovers this bound as well.
+
+\begin{remark}[Sum versus product]\label{rmk:sumproduct}
+    Note that \Cref{thm:rary} decodes the \emph{sum} of the $r$ children's scores; this is what the $rS$-decoder and $r$-noncancellation are for. Applying an $S$-decoder to each child's masked score separately and multiplying the $r$ results, as the one-hot algorithm of~\cite{CM20} does for $r = 2$, would avoid both, and also isolate the diagonal term. But the product of $r$ sums expands into $k^r$ terms, indexed by tuples $(j_1, \ldots, j_r) \in [k]^r$ of \emph{independent} term indices, one per child; as written, the recursion retains $r\log k$ bits per level (the current tuple) and makes $\Theta(rk^r)$ oracle queries per call, against $O(\log k + \log m + \log r)$ bits and $2r(k+1)$ queries for the sumset route. For $r = 2$ the difference is a constant factor in the space bound and in the exponent of the time bound, but for blocking it matters: with $r = 2^b$, grouping $b$ levels divides the number of levels by $b$ while multiplying the per-level bookkeeping by $2^b$, erasing the savings of~\cref{thm:blocked}. The shared term index of the sumset route avoids this, so reducing the tree to $h/b$ levels does save space. (We compare against this natural implementation of the product route, but it is conceivable some other implementation could avoid these overheads.)
+\end{remark}

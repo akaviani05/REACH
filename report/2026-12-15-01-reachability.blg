@@ -1,0 +1,15 @@
+[0] Config.pm:307> INFO - This is Biber 2.17
+[0] Config.pm:310> INFO - Logfile is '2026-12-15-01-reachability.blg'
+[120] biber:340> INFO - === Tue Dec 15, 2026, 04:48:06
+[141] Biber.pm:418> INFO - Reading '2026-12-15-01-reachability.bcf'
+[241] Biber.pm:972> INFO - Found 19 citekeys in bib section 0
+[259] Biber.pm:4383> INFO - Processing section 0
+[275] Biber.pm:4574> INFO - Looking for bibtex file 'references.bib' for section 0
+[277] bibtex.pm:1713> INFO - LaTeX decoding ...
+[305] bibtex.pm:1518> INFO - Found BibTeX data source 'references.bib'
+[551] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[552] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[552] Biber.pm:4203> INFO - Sorting list 'anyt/global//global/global' of type 'entry' with template 'anyt' and locale 'en-US'
+[552] Biber.pm:4209> INFO - No sort tailoring available for locale 'en-US'
+[586] bbl.pm:654> INFO - Writing '2026-12-15-01-reachability.bbl' with encoding 'UTF-8'
+[601] bbl.pm:757> INFO - Output to 2026-12-15-01-reachability.bbl

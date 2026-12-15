@@ -1,0 +1,61 @@
+\begin{thebibliography}{10}
+
+\bibitem{chan13}
+Siu~Man Chan.
+\newblock {\em Pebble Games and Complexity}.
+\newblock Dissertation, University of Berkeley, 2013.
+
+\bibitem{cook12}
+Stephen Cook, Pierre McKenzie, Dustin Wehr, Mark Braverman, and Rahul
+  Santhanam.
+\newblock Pebbles and branching programs for tree evaluation.
+\newblock {\em ACM Trans. Comput. Theory}, 3(2):4:1--4:43, January 2012.
+
+\bibitem{jjuw10}
+Rahul Jain, Zhengfeng Ji, Sarvagya Upadhyay, and John Watrous.
+\newblock Qip = pspace.
+\newblock In {\em Proceedings of the 42nd ACM symposium on Theory of
+  computing}, STOC '10, pages 573--582, New York, NY, USA, 2010. ACM.
+
+\bibitem{juk13}
+Stasys Jukna.
+\newblock {\em Boolean Function Complexity - Advances and Frontiers}, volume~27
+  of {\em Algorithms and combinatorics}.
+\newblock Springer, 2012.
+
+\bibitem{ks13}
+Balagopal Komarath and Jayalal Sarma~M. N.
+\newblock Pebbling, entropy and branching program size lower bounds.
+\newblock {\em CoRR}, abs/1301.1425, 2013.
+\newblock To appear in Symposium on Theoretical Aspects of Computer Science,
+  2013.
+
+\bibitem{rein08}
+Omer Reingold.
+\newblock Undirected connectivity in log-space.
+\newblock {\em J. ACM}, 55(4), 2008.
+
+\bibitem{sethi75}
+Ravi Sethi.
+\newblock Complete register allocation problems.
+\newblock In {\em Proceedings of the fifth annual ACM symposium on Theory of
+  computing}, STOC '73, pages 182--195, New York, NY, USA, 1973. ACM.
+
+\bibitem{van12}
+Frank Vanderzwet.
+\newblock {Fractional Pebbling Game Lower Bounds}.
+\newblock Master's thesis, University of Toronto, 2012.
+
+\bibitem{wehr11}
+Dustin Wehr.
+\newblock Lower bound for deterministic semantic-incremental branching programs
+  solving gen.
+\newblock {\em CoRR}, abs/1101.2705, 2011.
+
+\bibitem{will11}
+Ryan Williams.
+\newblock Non-uniform acc circuit lower bounds.
+\newblock In {\em IEEE Conference on Computational Complexity}, pages 115--125.
+  IEEE Computer Society, 2011.
+
+\end{thebibliography}

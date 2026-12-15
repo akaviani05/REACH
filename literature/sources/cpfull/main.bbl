@@ -1,0 +1,59 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{BCK{\etalchar{+}}14}
+
+\bibitem[BCK{\etalchar{+}}14]{Catalytic}
+Harry Buhrman, Richard Cleve, Michal Kouck\'{y}, Bruno Loff, and Florian Speelman.
+\newblock Computing with a full memory: catalytic space.
+\newblock In {\em Proceedings of the Forty-Sixth Annual ACM Symposium on Theory of Computing}, STOC '14, page 857–866, New York, NY, USA, 2014. Association for Computing Machinery.
+
+\bibitem[CH22]{CH22}
+Kuan Cheng and William~M. Hoza.
+\newblock Hitting sets give two-sided derandomization of small space.
+\newblock {\em Adv. Math. Commun.}, 18:1--32, 2022.
+
+\bibitem[CLMP24]{CBPL}
+James Cook, Jiatu Li, Ian Mertz, and Edward Pyne.
+\newblock The structure of catalytic space: Capturing randomness and time via compression.
+\newblock {\em Electronic Colloquium on Computational Complexity: {ECCC}}, 2024.
+
+\bibitem[Coo]{CookBlog2021}
+James Cook.
+\newblock How to borrow memory.
+\newblock \url{https://www.falsifian.org/blog/2021/06/04/catalytic/}.
+
+\bibitem[Coo25]{ECCCWalks}
+James Cook.
+\newblock Another way to show $\mathrm{BPL}\subseteq\mathrm{CL}$ and $\mathrm{BPL} \subseteq \mathrm{P}$.
+\newblock {\em Electron. Colloquium Comput. Complex.}, {TR25-016}, 2025.
+
+\bibitem[DPT24]{OpenDistinguisher}
+Dean Doron, Edward Pyne, and Roei Tell.
+\newblock Opening up the distinguisher: A hardness to randomness approach for {BPL=L} that uses properties of {BPL}.
+\newblock In {\em Proceedings of the 56th Annual ACM Symposium on Theory of Computing}, STOC 2024, page 2039–2049, New York, NY, USA, 2024. Association for Computing Machinery.
+
+\bibitem[KMPS25]{CNL}
+Michal Kouck{\'{y}}, Ian Mertz, Edward Pyne, and Sasha Sami.
+\newblock Collapsing catalytic classes.
+\newblock {\em Electron. Colloquium Comput. Complex.}, {TR25-019}, 2025.
+
+\bibitem[Mer23]{MertzSurvey}
+Ian Mertz.
+\newblock Reusing space: Techniques and open problems.
+\newblock {\em Bulletin of EATCS}, 141(3), 2023.
+
+\bibitem[Nis93]{ROMultiple}
+Noam Nisan.
+\newblock On read once vs. multiple access to randomness in logspace.
+\newblock {\em Theoretical Computer Science}, 107(1):135--144, 1993.
+
+\bibitem[Pyn24]{BplSmallCl}
+Edward Pyne.
+\newblock {Derandomizing Logspace with a Small Shared Hard Drive}.
+\newblock In Rahul Santhanam, editor, {\em 39th Computational Complexity Conference (CCC 2024)}, volume 300 of {\em Leibniz International Proceedings in Informatics (LIPIcs)}, pages 4:1--4:20, Dagstuhl, Germany, 2024. Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik.
+
+\bibitem[Wig92]{Wig92}
+Avi Wigderson.
+\newblock The complexity of graph connectivity.
+\newblock In {\em Mathematical Foundations of Computer Science {(MFCS)}}, volume 629 of {\em Lecture Notes in Computer Science}, pages 112--132. Springer, 1992.
+
+\end{thebibliography}

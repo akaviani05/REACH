@@ -1,0 +1,1322 @@
+                                            Catalytic space-efficient algorithms for Distance and
+                                                                 Determinant
+                                                Srijan Chakraborty                                   Samir Datta
+                                               University of Waterloo                        Chennai Mathematical Institute
+                                         srijan.chakraborty@uwaterloo.ca                          sdatta@cmi.ac.in
+                                                                        Kushagra Shandilya
+arXiv:2610.41723v1 [cs.CC] 30 Oct 2026
+
+
+
+
+                                                                   Chennai Mathematical Institute
+                                                                       kushagras@cmi.ac.in
+
+
+                                                                                  Abstract
+                                             Catalytic computation reuses potentially large but in-use space (or catalytic space)
+                                         which must be restored to its initial contents while the clean space is small. This allows
+                                         all problems in NL and even larger classes to be in catalytic logspace [Buhrman et al,
+                                         STOC2014]. In [Chmel et al, CCC2026] the catalytic space for reachability was restricted
+                                         to sublinear space (specifically, 2Θ(√nlog n) space) while remaining in polynomial time. This
+                                         matches the non-catalytic bounds from [Barnes et al, SICOMP1998].
+                                             We extend the reachability bound to shortest distance, proving a simultaneous sublin-
+                                         ear catalytic space and polynomial time bound (henceforth called, sublinear CLP). This is
+                                         the first simultaneous sublinear space and polynomial time bound for distance even with-
+                                         out the catalytic discipline. Moreover, our bound works even for polynomially weighted
+                                         graphs.
+                                             Along the way we prove simultaneous near linear catalytic space (O(n logO(1) n)) and
+                                         polynomial time bounds for the determinant. We also show some applications to planar
+                                         matching problems.
+                                             Our starting point was catalytic computation of reachability in directed graphs by
+                                         [Cook-Pyne, ITCS2026]. [Edenhofer, arXiv:2602.21088] used it to give a tradeoff between
+                                         catalytic and non-catalytic space, while [Chmel et al, CCC2026] compress the graph to a
+                                         smaller graph preserving s, t-reachability to achieve a smaller space bound. All three can
+                                         be modified to yield an algorithm for unweighted distance.
+                                             Our contribution is to define an approximation to the walk polynomial in weighted
+                                         graphs that allows us to infer weighted s, t-distance in sublinear CLP. We do so by non-
+                                         trivially combining elements from each of the above three papers.
+
+
+
+
+                                                                                      1
+1       Introduction
+Achieving a logspace bound for various problems is the gold standard in space bounded
+computation – achieved in particular for (undirected) connectivity by Reingold’s breakthrough
+result [Rei08]. From a reduction to connectivity, this carried over to a plethora of problems
+like planarity testing [AM04, DP11], bounded treewidth decomposition and MSO evaluation
+therein [EJT10], planar, bounded genus and bounded treewidth isomorphism [DLN+ 22, EK14,
+ES17]. However for problems that were not provably or even believably in Logspace such
+as reachability, the problem of giving a good deterministic space bounded characterization
+persisted.
+    Of course, Savitch’s theorem could squeeze reachability into polylogarithmic space but at
+the expense of quasipolynomial running time. Rather than compromise on polynomial time,
+there were attempts to limit the non-determinism by considering unambiguous computation
+and Reinhardt-Allender [RA00] were able to prove that Reachability is in fact in unambiguous
+logspace if only at the expense of non-uniformity. Bourke et al [BTV09] were even able to
+get rid of the non-uniformity for planar reachability. However non-deterministc computation
+even if unambiguous is not quite deterministic.
+    This clarified what was required: a polynomial time, deterministic algorithm that worked
+in low space. Barnes et al [BBRS98] achieved a deterministic sublinear space algorithm for
+reachability, that was simultaneously polynomial time bounded. Here the matters rested for
+a long time.
+    Then in a master stroke, building upon an old idea of Ben-Or & Cleve [BC92], Buhrman
+et al [BCK+ 14] introduced the class CL. The idea was to catalyse Logspace with the use
+of a large filled space that had to be restored to its original contents before the algorithm
+terminated. Suddenly we were back in the domain of deterministic space computation, more
+so when Koucký et al. [KMPS25] proved that adding non-determinism or randomization to
+this model does not make it more powerful. In the original paper itself it was shown that not
+only reachability but a significant part of linear algebra and in fact, all of TC1 are in CL.
+    The one flip side of the great power of the class CL is that it isn’t even known to be
+polynomially bounded on all inputs i.e. inside P. However Buhrman et al [BCK+ 14] were
+able to prove a ZPP bound by viewing CL as a probabilistic class which is polynomial time
+bounded in the expectation.
+    Soon catalytic logspace was populated with problems that had long defied being classified
+as deterministically parallelisable – the prominent examples being bipartite matching , linear
+matroid intersection1 and even general matching [AM25, AAV26, CDK+ 26a]. Surprisingly
+these bound were simultaneously polynomially bounded i.e. in CLP.
+    Having achieved CLP, a sceptic would tend to believe that this was where the story ended.
+However, soon enough, contrary to this scepticism the efforts to save catalytic space for
+CLP problems emerged. A prominent example is the O(log2 n) bound on catalytic space
+simultaneous with logarithmic workspace and polynomial time, for BPL given by Pyne in
+[Pyn24]. Notice that this catalytically achieved the upper bound of SC2 proved by Nisan on
+BPL [Nis94].
+    A similar bound on reachability would be the natural next step. Preliminary efforts
+mimicking Pyne [Pyn24] were made in Arvind et al [ACD26] using unambiguity to give a
+tradeoff between space and catalytic space, which was catalytically retracing the footsteps of
+Reinhardt-Allender [RA00]. In the deterministic setting, this effort is stymied at the outset by
+the difficulty in improving the space bound of reachability beyond the Barnes et al [BBRS98]
+    1
+    The recent breakthrough of Chatterjee et al [CGG+ 26] puts Bipartite Matching and Linear matroid inter-
+section in NC.
+
+
+                                                    2
+bound of slightly sublinear, 2Θ(√nlog n) , along with simultaneous polynomial time even in the
+non-catalytic setting. Yet, after initial catalytic space versus time tradeoff results by Cook &
+Pyne [CP26] and space versus catalytic space tradeoff results by Edenhofer [Ede26] the effort
+culminates in the frontier paper of Chmel et al [CDK+ 26b] that achieves the Barnes et al
+[BBRS98] space versus time tradeoff catalytically i.e. works in sublinear catalytic space while
+simultaneously using logarithmic workspace and polynomial time.
+    This is where our results enter the fray. We show that not only reachability but also
+iterated matrix product of n matrices each of dimension n (this was implicit in [BCK+ 14]),
+directed distance in n vertex graphs and even the determinant of an n × n matrix can be com-
+puted in near linear CLP i.e. catalytic logspace using O(n logO(1) n) space and simultaneous
+polynomial time – in fact we show a trade off result between workspace and catalytic space,
+similar to [Ede26].
+    We then go on to show that distance in n vertex,    √ polynomially bounded edge weighted
+graphs can be computed in sublinear CLP i.e. n/2 log n catalytic space with simultaneous
+logarithmic workspace and polynomial time. Even without catalytic space, as far as we are
+aware this is the first sublinear space bound for weighted distance while staying in polynomial
+time. Any improvements to this bound on distance would naturally yield corresponding
+improvements for reachability.
+    For the determinant result our techniques build on Cook-Pyne [CP26] along with an
+identity that relates the generating function of elementary symmetric polynomials to the
+power polynomials along with polynomial interpolation from Hesse et al [HAB02]. For the
+distance result we build on the frontiers paper Chmel et al [CDK+ 26b] and combine it with
+an IMMn tradeoff a la Edenhofer [Ede26].
+    We also exhibit two matching applications of our results. The first is search and decision
+for planar perfect matchings in near linear CLP, as a consequence of being able to compute
+the Pfaffian (analogous to determinant computation) in near linear CLP. The applications
+combine our main results with techniques from various sources [Kas67, MSV04, ACD26]. The
+second is for the restriction to planar bipartite graphs, we can further improve the decision and
+search for perfect matching to sub linear CLP which uses a technique from Miller-Naor[MN95].
+
+1.1      Proof Idea
+We discuss the essential ideas behind our results.
+
+1.1.1      Tradeoff between space and catalytic space
+Cook & Pyne [CP26] give simple catalytic algorithms for directed reachability that not only
+are time efficient but are catalytic space efficient as well, using roughly quadratic space2 .
+Their technique (called somewhat picturesquely “stirring the pot” by Nathan Sheffield in
+an expository essay [She25]) consists of associating a catalytic register with each vertex –
+these together constitute the “pot”. Now “stirring” this consists of translating the value of
+each register by the current value of each of its in-neighbours in some arbitrary order several
+times. Unstirring is the process of stirring the pot in an order reverse of the initial one and
+restores the original values if done exactly the same number of times as stirring. Their crucial
+observation is that if the value of the source register is changed initially then after stirring, the
+value obtained at the destination vertex changes iff there is a path from the source vertex s to
+the destination vertex t. Thus, stirring followed by saving the value at t followed by unstirring
+followed by changing the value at s by 1, stirring again and comparing the stored value at
+  2
+      They also describe linear space randomized algorithms.
+
+
+
+                                                      3
+t with the new value before unstirring and restoring the value at s catalytically reveals the
+presence of s, t-reachability.
+    Our first observation is that the stirring technique, applied to a layered version of the
+original graph, computes a polynomial (if we offset the value at a vertex by x times each
+predecessor’s value) that we call the stirring polynomial and further this is identical with the
+generating function of walks aka walk polynomial in the original graph.
+    The stirring technique in [CP26] has been developed by Edenhofer [Ede26] to give a work
+space vs. catalytic space tradeoff for reachability as well. We mimic their construction to give
+a similar tradeoff for matrix powering (which is basically a tabulation of walk polynomials)
+and generalise it to iterated matrix product or equivalently branching program evaluation.
+This tradeoff yields a near linear catalytic space simulation of the matrix power of n while
+restricting to logarithmic work space and polynomial time3 . Our next observation is that
+this yields determinant of an n × n matrix in near linear CLP using an identity relating the
+generating function of elementary symmetric polynomials the power polynomials.
+    On the other hand we show that it also yields a√polynomial time and logarithmic space
+algorithm for powering matrices to small powers, 2Θ( log n) while staying in sublinear catalytic
+space, O( 2Θ(√nlog n) ) 4 . Notice that short distances can be computed in these bounds as well
+since the smallest non-zero exponent in a walk polynomial of a small power will yield that.
+
+1.1.2        Sublinear space algorithms
+Next we turn to the recent publication [CDK+ 26b] that leverages the techniques in [CP26]
+to give a sublinear CLP bound for reachability mirroring similar uncatalysed bound from
+[BBRS98] which has not been improved for nearly three decades. [CDK+ 26b] construct a
+sparsified version of the input graph where linear length walks are replaced √by sublinear
+walks preserving reachability where the edges are related to walks of length 2Θ( log n) .
+    We are able to modify the construction of [CDK+ 26b] so that we store distance information
+on the short-walk-edges. Since we already had (weighted) distance in near linear space this
+works out to sublinear space when run on the sparsified graph of [CDK+ 26b]. This includes
+being able to compute the weights corresponding to the distances in short walks in sublinear
+space.
+    This yields the first sublinear CLP algorithm for distance in a weighted (polynomially
+bounded) directed graph. In fact, this is true even if we ignore the word catalytic; it remains
+the first sublinear space algorithm for distance in weighted digraphs which is simultaneously
+in polynomial time.
+
+1.2         Applications
+We now turn to some applications of our results concerning matrix powering and distance.
+We first establish determinant computation in near linear CLP using an identity which relates
+generating function of elementary symmetric polynomials and power polynomials. In a way
+similar to the determinant we show Pfaffian computation of a matrix in near linear CLP.
+     We also show two graph matching applications. The first is the search and decision version
+of planar perfect matching in near linear CLP. The weighted decision version uses a space
+efficient version of Kastelyn’s algorithm and Pfaffian computation based on [MSV04]. The
+search version is handled using a careful application of catalytic isolation [ACD26].
+   3
+       Henceforth abbreviated to near linear CLP.
+   4
+       Henceforth any unqualified use of the word sublinear will refer to O( Θ(√nlog n) ) and short/small will refer
+        √                                                                     2
+to 2Θ( log n) .
+
+
+
+                                                          4
+   We also show planar bipartite perfect matching in sublinear CLP. For this we use the
+Miller and Naor algorithm [MN95], that reduces computation of flows to distances in planar
+graphs.
+
+1.3   Organization
+We start with preliminaries in Section 2. We establish space-space tradeoff results for matrix
+powering and branching program in Section 3. Using these results we prove weighted distance
+in sublinear CLP in Section 4. In Section 5, we give applications concerning determinant and
+matchings in graphs. Some of the proofs in Sections 3 to 5 have been moved to the Appendix.
+
+
+2     Preliminaries
+Definition 2.1 (Catalytic Computation). A catalytic Turing machine (CTM) M works as
+follows. The machine M consists of three tapes: a read-only input tape, a read-write work
+tape and a read-write catalytic tape containing some arbitrary string τ . For some language L
+and input x, M halts, outputs x ∈ L and the catalytic tape contains τ .
+    A language L ∈ CTISP[t, w, c] if there exists a CTM which decides membership in L and
+takes t time, w bits for work tape and c bits for catalytic tape.
+    A language L is in Catalytic Logspace, denoted by CL, if the CTM for L, for input of size
+n, takes O(log n) work space and O(nO(1) ) catalytic space.
+    We denote CLP, sublinear CLP and near-linear CLP as the set of languages which are in
+CL, their corresponding machines runs in polynomial time and takes catalytic space nO(1) ,
+     n
+    √      and n logO(1) n respectively.
+2Θ( log n)
+Definition 2.2 (Pfaffian). Let A be a skew symmetric matrix of even size n × n which
+is equivalent to an orientation of an undirected graph G over n vertices. We define perfect
+matching M to be a collection of edges as M = {(σ(1), σ(2)), (σ(3), σ(4)) . . . , (σ(n−1), σ(n))}
+where σ ∈ Sn .
+    Since A is a skew symmetric matrix, many permutations corresponds to the same perfect
+matching. Thus, for any perfect matching M , the canonical permutation, σ M , is the permu-
+tation in which edges are from smaller to larger vertices and edges are listed in increasing
+order of smaller vertices in each edge, i.e., σ M (2i − 1) < σ M (2i) for i = 1, 2, . . . , n/2, and
+                                                               Qn/2
+σ M (1) < σ M (3) < · · · < σ M (n − 1). We define wt(σ M ) = i=1 A[σ M (2i − 1), σ M (2i)].
+    The Pfaffian of A (or equivalently G) is defined as
+                                           X
+                                   Pf(A) =       sgn(σ M ) wt(σ M ),
+                                          M ∈M
+
+where M is the set of all perfect matchings.
+
+   Cayley’s theorem states that for a skew symmetric matrix A of even size, det(A) =
+                                            1
+(Pf(A))2 . This gives us |Pf(A)| = (det(A)) 2 .
+
+
+3     Matrix Powering and Branching Programs
+In this section we give space-space tradeoff algorithms for matrix powering and branching
+programs.
+
+
+
+                                                 5
+3.1     Matrix Powering
+We first present the space-space tradeoff result for matrix powering.
+
+Theorem 3.1. Given an n × n matrix A, and indices s, t ∈ Zn , a parameter ℓ ∈ N+ and
+a parameter k ∈ [1, n], there is an algorithm running in time poly(n, (3k)log ℓ ). , work space
+O(log ℓ · log (3k) + log n) and catalytic space O( nk · log n · log ℓ), that outputs Aℓ [s, t]. In
+particular, For any k ∈ [1, n], Aℓ [s, t] can be computed in
+                   h                                                  n                i
+            CTISP poly(n, (3k)log ℓ ), O(log ℓ · log (3k) + log n), O    · log n · log ℓ .
+                                                                       k
+    Let k ∈ [1, n] be a parameter. We partition the set of vertices, Zn , into k parts each of
+size n/k (assume, for brevity that k divides n) as Zn = ⊔i∈Zk {v ∈ Zn : v ≡ i mod k}. Each
+index v can be uniquely written as λv k + rv where λv = ⌊v/k⌋, rv ∈ Zk .
+    Fix a prime modulus q with log q = O(log n). The algorithm will use ⌈log ℓ⌉ + 2 blocks
+of registers each on the catalytic tape, denoted U, V, W1 , . . . , Wr=⌈log ℓ⌉ , and each block will
+contain n/k registers. Each register stores an element of Zq as in the encoding defined in
+[Ede26, Appendix A] and so the total catalytic tape is O((n/k) log n log ℓ) bits.
+    Consider the register programs Pi,jℓ for ℓ ∈ N+ , i, j ∈ {0, . . . , k − 1}, as described in
+
+Algorithm 1.
+
+              ℓ (U, V, W , . . . , W
+Algorithm 1 Pi,j        1            r=⌈log ℓ⌉ ) for i, j ∈ {0, . . . , k − 1}
+ 1: Input: A.
+ 2: if ℓ = 1 then
+ 3:    for u, v ∈ Zn such that ru = i, rv = j do
+ 4:       V [λv ] = V [λv ] + A[u, v] · U [λu ] (mod q)
+ 5:    end for
+ 6: else
+ 7:    for m ∈ {0, . . . , k − 1} do
+            ⌈ℓ/2⌉
+ 8:       Pi,m (U, Wr , W1 , . . . , Wr−1 )                                          ▷ Call this step 1
+               ⌊ℓ/2⌋
+ 9:          Pm,j (Wr , V, W1 , . . . , Wr−1 )                                                 ▷ Step 2
+               ⌈ℓ/2⌉
+10:          Pi,m (U, Wr , W1 , . . . , Wr−1 )−1             ▷ Step 3: The inverse of step 1 i.e line 8.
+11:    end for
+12: end if
+
+                     ℓ are reversible. (P ℓ )−1 can be obtained by two changes in the above
+      The programs Pi,j                  i,j
+                                                           ⌊ℓ/2⌋         ⌊ℓ/2⌋
+algorithm, replacing ”+” with ”-” in line 4 and Pm,j        with (Pm,j )−1 in line 9.
+                                                                                          n/k
+      Fix ℓ ∈ N+ and i, j ∈ {0, . . . , k − 1}. For a vector τ = τ0 , . . . , τ(n/k)−1 ∈ Zq and an
+                                                                                      
+                                               (i,j)
+index v ∈ Zn with v ≡ j(modk), let αℓ,v (τ ) ∈ Zq denote the value added to the register
+                          (ℓ)
+V [λv ] by executing Pi,j (U, V, W1 , . . . , Wr ) when the input block U is initialized so that for
+every index u ≡ i(modk), U [λu ] = τλu .
+
+Claim 3.2. For every ℓ ∈ N+ and i, j ∈ {0, . . . , k − 1}, executing Pi,j
+                                                                       ℓ (U, V, W , . . . , W ) leaves
+                                                                                 1           r
+all registers unchanged except those in block V .
+
+   The proof of the above follows the same as of [Ede26] Claim 3, thus we refer to that for
+more details.
+
+
+
+
+                                                       6
+Claim 3.3 (Matrix powering analogue of [Ede26] Claim 9). Let A ∈ Zn×n
+                                                                  q   . For every ℓ ∈ N+ ,
+                                             n/k
+i, j ∈ {0, . . . , k − 1}, vectors τ, b ∈ Zq , and every vertex v ∈ Zn with v ≡ j (mod k),
+                         (i,j)           (i,j)
+                                                    X
+                        αℓ,v (τ + b) − αℓ,v (τ ) ≡         bλu (Aℓ )u,v (mod q).
+                                                         u∈Zn :
+                                                       u≡i (mod k)
+
+    In particular, if bλs = 1 and bλ = 0 for all λ ̸= λs , then
+                           (i=r ,j)                (i=r ,j)
+                         αℓ,v s (τ + b) − αℓ,v s (τ ) ≡ (Aℓ )s,v                    (mod q).
+
+Proof. We proceed by induction on ℓ.
+                                       1 , for every v with r = j,
+   Base case ℓ = 1. By definition of Pi,j                    v
+
+                                          (i,j)
+                                                       X
+                                         α1,v (τ ) =             A[u, v] · τλu .
+                                                       u∈Zn :
+                                                        ru =i
+
+Hence,
+                                 (i,j)               (i,j)
+                                                                     X
+                              α1,v (τ + b) − α1,v (τ ) =                    bλu A[u, v].
+                                                                    u∈Zn
+                                                                    ru =i
+
+    Inductive step. Assume the statement holds for all lengths strictly smaller than ℓ ≥ 2,
+and let r = ⌈log ℓ⌉.
+                                                 ℓ , the first recursive call P ⌈ℓ/2⌉ (U, W , W , . . . , W
+    Fix m ∈ {0, . . . , k−1}. By definition of Pi,j                            i,m         r   1            r−1 )
+produces intermediate contributions stored in Wr corresponding to length-⌈ℓ/2⌉ matrix prop-
+                                                                  ⌊ℓ/2⌋
+agation from residue i to residue m. The second call Pm,j (Wr , V, W1 , . . . , Wr−1 ) uses Wr
+to add contributions corresponding to length-⌊ℓ/2⌋ propagation from residue m to residue j.
+The third call uncomputes Wr and does not affect V .
+              n/k
+    Let σ ∈ Zq denote the initial contents of Wr . Then
+                          (i,j)
+                                     X (m,j)              (i,m)      
+                         αℓ,v (τ ) ≡      α⌊ℓ/2⌋,v σ + α⌈ℓ/2⌉,· (τ ) (mod q).
+                                         m∈Zk
+
+         (i,m)                                                              (i,m)                        n/k
+where α⌈ℓ/2⌉,· (τ ) – notice the dot in the subscript of α⌈ℓ/2⌉,· (τ ) – denotes a vector in Zq
+indexed by the block variable λu ∈ [n/k]. Therefore,
+                   (i,j)         (i,j)
+                                            X  (m,j)           (i,m)
+                 αℓ,v (τ + b) − αℓ,v (τ ) ≡      α⌊ℓ/2⌋,v (σ + α⌈ℓ/2⌉,· (τ + b))
+                                                   m∈Zk
+                                                                                      
+                                                        (m,j)               (i,m)
+                                                   − α⌊ℓ/2⌋,v (σ + α⌈ℓ/2⌉,· (τ ))          (mod q).
+
+    Applying the induction hypothesis to the outer level gives
+                 X X  (i,m)                    (i,m)
+                                                            
+              ≡             α⌈ℓ/2⌉,u (τ + b) − α⌈ℓ/2⌉,u (τ ) (A⌊ℓ/2⌋ )u,v                  (mod q).
+                   m∈Zk u∈Zn :
+                        ru =m
+
+    Applying the induction hypothesis again to the inner term yields
+                      X X X
+                   ≡                 bλw (A⌈ℓ/2⌉ )w,u (A⌊ℓ/2⌋ )u,v (mod q).
+                         m∈Zk u∈Zn : w∈Zn :
+                              ru =m rw =i
+
+
+                                                             7
+    Reordering sums, we get
+                         X      X
+                     ≡      bλw   (A⌈ℓ/2⌉ )w,u (A⌊ℓ/2⌋ )u,v                        (mod q).
+                              w∈Zn :          u∈Zn
+                              rw =i
+
+    Using matrix multiplication,
+                             X
+                                            (A⌈ℓ/2⌉ )w,u (A⌊ℓ/2⌋ )u,v = (Aℓ )w,v .
+                                     u∈Zn
+
+    Thus,
+                          (i,j)                 (i,j)
+                                                             X
+                        αℓ,v (τ + b) − αℓ,v (τ ) ≡                  bλw (Aℓ )w,v     (mod q),
+                                                           w∈Zn :
+                                                           rw =i
+
+completing the proof.
+
+    We now give the algorithm for computing Aℓ [s, t] and subsequently prove Theorem 3.1.
+
+Algorithm 2 Aℓ [s, t] modulo q
+ 1: for c ∈ {0, 1} do
+ 2:    U [λs ] ← U [λs ] + c
+ 3:    run Prℓs ,rt (U, V, W1 , . . . , Wr )
+ 4:    αc ← V [λt ]
+ 5:    run Prℓs ,rt (U, V, W1 , . . . , Wr )−1
+ 6:    U [λs ] ← U [λs ] − c
+ 7: end for
+ 8: return α1 − α0 (mod q)
+
+
+
+Proof of Theorem 3.1. For a fixed parameter k, and prime q, notice that Algorithm 2 com-
+putes Aℓ [s, t] (mod q) using catalytic space (n/k) log ℓ log q = O((n/k) log ℓ log n). Further,
+observe that the recursion in Algorithm 1 has branching k, and recursion depth log ℓ, thus
+the time taken is poly(n, (3k)log ℓ ), and workspace used is O(log n + log ℓ log (3k)). Computing
+Aℓ [s, t] (mod q) for various primes q, and applying chinese remaindering in logspace through
+[HAB02], gives us the desired result.
+
+3.2    Branching Program
+The space-space tradeoff result for branching program is as follows.
+
+Theorem 3.4 (Catalytic evaluation of branching programs). Let G be a layered branching
+program of length ℓ over vertex set Zn , where each layer ℓi ∈ {1, . . . , ℓ} is described by a
+transition matrix A(ℓi ) ∈ Zn×n
+                             q  . Given start state s and target state t, and a parameter k ∈
+[1, n], there is an algorithm computing the weight
+                                    ℓ
+                                  X Y
+                                              A(r)          (1) (2)
+                                               πr−1 ,πr = (A A      · · · A(ℓ) )[s, t]
+                                  π:s;t r=1
+
+in time poly(n, (3k)log ℓ ), work space O(log n+log(3k)·log ℓ), and catalytic space O nk log n log ℓ .
+                                                                                                    
+
+
+
+
+                                                            8
+              ℓ (U, V, W , . . . , W )[A(1..ℓ) ] for layered branching programs
+Algorithm 3 Pi,j        1           r
+
+ 1: Input: layer sequence A(1) , . . . , A(ℓ)
+ 2: if ℓ = 1 then
+ 3:    for u, v ∈ Zn with ru = i, rv = j do
+ 4:       V [λv ] ← V [λv ] + A(1) [u, v] · U [λu ] (mod q)
+ 5:    end for
+ 6: else
+ 7:    for m ∈ Zk do
+                  ⌈ℓ/2⌉
+ 8:       run Pi,m (U, Wr , W1 , . . . , Wr−1 )[A(1..ℓ1 ) ]                                  ▷ ℓ1 = ⌈ℓ/2⌉
+                  ⌊ℓ/2⌋
+ 9:          run Pm,j (Wr , V, W1 , . . . , Wr−1 )[A(ℓ1 +1..ℓ) ]
+10:          uncompute Wr
+11:      end for
+12: end if
+
+
+    Here, for brevity of notation, we denote A(i..j) = A(i) . . . A(j) for i < j. We remind from
+the previous discussion that we partition [0, n − 1] as [0, n − 1] = ⊔i∈Zk {v ∈ [0, n − 1] : v ≡ i
+mod k} and each index v can be uniquely written as λv k + rv where λv = ⌊v/k⌋, rv ∈ Zk .
+    We again note that the programs Pi,jℓ are reversible and executing P ℓ (U, V, W , . . . , W )
+                                                                              i,j      1        r
+leaves all registers unchanged except those in block V , as mentioned in 3.2 and their proofs
+are analogous.
+Claim 3.5 (Branching program analogue of [Ede26] Claim 9). Let A(1) , . . . , A(ℓ) be a layered
+                                                                               n/k
+branching program. For all ℓ ≥ 1, i, j ∈ {0, . . . , k−1}, vectors τ, b ∈ Zq , and v ≡ j (mod k),
+               (i,j)         (i,j)
+                                         X
+             αℓ,v (τ + b) − αℓ,v (τ ) ≡        bλu · (A(1) A(2) · · · A(ℓ) )u,v (mod q).
+                                                  u∈Zn
+                                                  ru =i
+
+Proof. We proceed by induction on ℓ.
+   Base case ℓ = 1. Immediate from linearity of the transition step:
+                         (i,j)
+                                    X
+                        α1,v (τ ) ≡    A(1) [u, v] · τλu (mod q).
+                                                u∈Zn :
+                                                 ru =i
+
+   Inductive step. Let ℓ1 = ⌈ℓ/2⌉, ℓ2 = ⌊ℓ/2⌋. By definition of layered branching programs,
+any length-ℓ path decomposes uniquely at layer ℓ1 , giving A(1..ℓ) = A(1..ℓ1 ) · A(ℓ1 +1..ℓ) .
+   Thus the recursive computation satisfies,
+                       (i,j)
+                                  X (m,j)          (i,m)   
+                      αℓ,v (τ ) ≡    αℓ2 ,v σ + αℓ1 ,· (τ ) (mod q),
+                                          m∈Zk
+
+          (i,m)                                  n/k
+where α⌈ℓ/2⌉,· (τ ) denotes a vector in Zq             indexed by the block variable λu ∈ [n/k].Therefore,
+
+ (i,j)             (i,j)
+                                  X  (m,j)      (i,m)           (m,j)      (i,m)      
+αℓ,v (τ + b) − αℓ,v (τ ) ≡           αℓ2 ,v σ + αℓ1 ,· (τ + b) − αℓ2 ,v σ + αℓ1 ,· (τ )    (mod q).
+                                 m∈Zk
+
+      Applying the induction hypothesis successively twice to the inner term, we get
+                      X X X
+                   ≡                 bλw (A(1..ℓ1 ) )w,u (A(ℓ1 +1..ℓ) )u,v (mod q).
+                           m∈Zk u∈Zn : w∈Zn :
+                                ru =m rw =i
+
+
+                                                           9
+    Reordering sums,
+                             X               X
+                        ≡            bλw            (A(1..ℓ1 ) )w,u (A(ℓ1 +1..ℓ) )u,v   (mod q).
+                            w∈Zn :           u∈Zn
+                            rw =i
+
+    By matrix multiplication,
+                                              X
+                                      ≡               bλw (A(1..ℓ) )w,v     (mod q).
+                                             w∈Zn :
+                                             rw =i
+
+    Hence,
+                (i,j)                (i,j)
+                                                       X
+              αℓ,v (τ + b) − αℓ,v (τ ) ≡                       bλw · (A(1) A(2) · · · A(ℓ) )w,v   (mod q).
+                                                      w∈Zn :
+                                                      rw =i
+
+
+
+
+   With the above proved, the proof of Theorem 3.4 follows in the same way as the proof of
+Theorem 3.1.
+
+
+4    Sublinear Catalytic Space for Distances
+In this section we prove that distance in polynomially weighted graphs can be computed in
+sublinear CLP. The main result is stated in the following.
+Theorem 4.1. Given an n vertex directed graph G = (V, E) with polynomially bounded edge
+weights W : E → Z, and any two designated vertices s, t ∈ V , we can compute the minimum
+weight of an s-t walk in sublinear CLP, assuming there is no negative cycle in the graph.
+   From Theorem                                                 ℓ        A is an n × n matrix and
+                  h 3.1, we know that we can compute An where i
+                          log ℓ                                        2
+ℓ ≤ n, in CTISP poly(n, k       ), O(log ℓ · log k + log n), O    · log n .
+                                     √                         k
+                                      log n
+                                                      h                        n      i
+   Therefore, we can compute A2             in CTISP poly(n), O(log n), O      √          (by setting
+        √                                                                   2Θ( log n)
+k = 2O( log n) ). Thus we have the following lemma for short length walks:
+Lemma 4.2. Given a directed graph G on n vertices (without self-loops) with polynomially
+bounded√edge weights, we can compute the minimum weight of a walk from s to t that uses at
+most 2c log n edges in sublinear CLP for any constant c.
+Proof. Let A be the weighted adjacency matrix over Z[x] given by
+                                      
+                                          w(u,v) (u, v) ∈ E,
+                                      x
+                                      
+                                      
+                                      
+                             A[u, v] = 1         u=v
+                                      
+                                      
+                                      
+                                        0        otherwise.
+                                      
+                                                                              √
+   We can compute Aℓ in5 sublinear CLP for all ℓ ≤ 2c log n . Observe that every monomial
+appearing in Aℓ [s, t] corresponds to an s-t walk using at most ℓ edges, and the degree of the
+   5
+     Notice that the exponents in the entries of A may be negative but are upper bounded by some Wmax in
+magnitude. Thus if we multiply each entry of A by xWmax and interpolate to get the polynomial correspond-
+ing to an entry – then subtracting ℓWmax from each exponent will reveal the original Laurent polynomial.
+Henceforth we will not allude to this artifice for dealing with Laurent polynomials.
+
+
+                                                                10
+monomial equals the total weight of the walk. Therefore, the least degree appearing in Aℓ [s, t]
+equals the minimum weight of an s-t walk using at most ℓ edges. √This least degree monomial
+can be interpolated in logspace through [HAB02]. Setting ℓ = 2c log n proves the claim.
+
+   Let G = (V, E) be a digraph, and U ⊂ V be a multiset. Then for a path P of G, we say
+that U hits P , if V (P ) ∩ U ̸= ϕ. We shall use the following sparsification lemma, which is
+very similar to [CDK+ 26b, Theorem 4.1].
+Lemma 4.3. There is an algorithm U such that for any directed graph G = (V, E) on n
+vertices, a value γ = Ω(log n), and seed σ ∈ {0, 1}(ε+6) log n for ε > 0, satisfies:
+                                                                 
+   1. U(G, γ, σ, ε) returns a multiset Uσ ⊂ V of size O n log γ
+                                                                n
+                                                                    , in logspace
+
+  2. For any set of at most n2 paths each of length γ, namely P = (P1 , . . . , Pn2 ) of G, we
+     have
+                                Pr      [∀i ≤ n2 : Uσ hits Pi ] > 3/4.
+                             σ∈{0,1}(ε+6) log n
+
+   We push the proof of the above to Appendix A, it is essentially the same as that of
+[CDK+ 26b, Theorem 4.1]. We now prove our main result.
+
+Algorithm 4 DISTn
+ 1: Input: G = (V, E),√|V | = n, s, t ∈ V .
+ 2: Fix ε > 6, λ ← 2100 log n .
+ 3: µ ← ∞
+ 4: for σ ∈ {0, 1}(ε+6) log n do
+ 5:     Uσ ← U(G, λ/2, σ, ε)
+ 6:     Vσ ← {s, t} ∪ Uσ
+ 7:     Eσ is defined by the following loop:
+ 8:     for u, v ∈ Vσ do
+ 9:         (u, v) ∈ Eσ if there is a path from u to v using at most λ edges
+10:         Wσ (u, v) ← min weight of a path from u to v using ≤ λ edges         ▷ Lemma 4.2
+11:     end for
+12:     Gσ ← (Vσ , Eσ )
+13:     Aσ ← weighted adjacency matrix of Gσ with self-loops.
+                                                         |V |
+14:     µσ ← degree of the minimum-degree term in Aσ σ [s, t]        ▷ µσ = ∞ if no such term
+    exists.
+15:     µ ← min(µ, µσ )
+16: end for
+17: return µ
+
+
+
+Proof of Theorem 4.1. We describe the algorithm in Algorithm 4, and discuss the proof of
+correctness here.
+               √
+    Fix λ = 2c log n for some constant c to be chosen later. Let ε > 6 be fixed, and let
+Uσ = U(G, γ = λ/2, σ, ε), where σ ∈ {0, 1}(ε+6) log n is as in Lemma 4.3.
+    Define Vσ = {s, t} ∪ Uσ , and let Gσ be a graph on vertex set Vσ where (u, v) ∈ Eσ iff there
+is a walk from u to v in G containing      at most λ edges.
+    Notice that |Vσ | = O n log   γ
+                                     n
+                                         .
+    Let ρst = (s = u0 , u1 , . . . , uℓ = t) be a minimum-weight simple path from s to t. Such a
+path exists whenever t is reachable from s, and satisfies ℓ ≤ n − 1.
+
+                                                  11
+      Divide
+       j k ρst into consecutive segments of γ edges (except the last which is at most γ). Let
+ℓ′   = γℓ . For i ∈ {0, 1, . . . , ℓ′ − 1}, let ρi denote the segment between vertices wi = uγ i̇
+                                                              ′
+and wi+1 = uγ(i+1) consisting of exactly γ edges. Let ρℓ consist of the edges after wℓ′ i.e.
+uℓ−ℓ mod γ , . . . , uℓ = t – which consists of less than γ edges.
+    Let P = {ρi }0≤i<ℓ′ . By Lemma 4.3, with probability at least 3/4, every segment ρi
+contains a vertex vi ∈ Uσ (for i ∈ 0, .., ℓ′ − 1).
+    For consecutive vertices vi , vi+1 , the subpath of ρst between them uses at most 2γ = λ
+edges. Hence (vi , vi+1 ) ∈ Eσ . Notice that the number of edges between s, v0 is at most γ
+and the number of edges between vℓ′ −1 , t is at most 2γ. All other pairs vi , vi+1 are separated
+by at most 2γ edges. (s, v0 , . . . , vℓ′ −1 , t) is a path in Gσ . Assign weights to edges of Gσ by
+Wσ : Eσ → Z, where Wσ (u, v) is the minimum weight of a path from u to v using at most λ
+edges.
+    The subpath of ρst between any two consecutive vertices among s, v0 , . . . , vℓ′ −1 , t uses at
+most λ edges. Hence the corresponding edge of Gσ has weight at most the weight of that
+subpath. Summing over all segments shows that the minimum-weight path from s to t in Gσ
+has weight at most the minimum-weight path weight in G.
+    Conversely, every edge (u, v) ∈ Eσ corresponds to a path in G from u to v of weight
+exactly Wσ (u, v). Therefore any path in Gσ can be expanded into a walk in G of the same
+total weight from which deleting cycles (necessarily non-negative) yields a path of weight at
+most the weight of the original compressed path.
+    It follows that the minimum-weight path from s to t in Gσ has weight at least the minimum-
+weight path weight in G. Hence the minimum-weight path from s to t in Gσ has exactly the
+same weight as the minimum-weight path from s to t in G.
+    Let Aσ be the weighted adjacency matrix of Gσ given by
+                                          
+                                          
+                                           xWσ (u,v) u ̸= vand(u, v) ∈ Eσ ,
+                                          
+                                          
+                               Aσ [u, v] = 1            u = v,
+                                          
+                                          
+                                          
+                                            0           otherwise.
+                                          
+
+    Using Lemma 4.2, we can compute Aσ in sublinear CLP.
+                          |V |
+    We now compute Aσ σ [s, t]. Let this polynomial be pσ (x). The least degree appearing in
+pσ (x) equals the minimum weight of an s-t path in Gσ . Suppose this degree is µσ . If pσ ≡ 0,
+we set µσ = ∞. We enumerate all seeds σ ∈ {0, 1}(ε+6) log n and return µ = minσ µσ . For at
+least one good seed, the previous argument shows that µσ equals the minimum weight of an
+s-t path in G. Therefore µ is exactly the minimum weight of an s-t path in G. The catalytic
+space used is
+                                                             n
+                                  O(|Uσ |poly(log n)) =     √
+                                                        2 Θ(  log n)
+
+for a sufficiently large choice of c. The workspace is clearly O(log n), and the running time is
+polynomial.
+
+Corollary 4.3.1. (Negative cycle detection) Given an n-vertex directed graph G = (V, E)
+with polynomially bounded integer edge weights, we can decide whether G contains a negative-
+weight cycle in sublinear CLP.
+Proof. We use the same construction as in Theorem 4.1, building for each seed σ the com-
+pressed graph Gσ = (Vσ , Eσ ) with weights Wσ (u, v) defined as the minimum weight of a u-v
+walk using at most λ edges. But before that if tr(Aλ ) already contained a monomial with a
+negative exponent then we have detected a negative cycle.
+
+                                                12
+    Let Aσ be the weighted adjacency matrix:
+                                       
+                                          Wσ (u,v)       (u, v) ∈ Eσ ,
+                                       x
+                                       
+                            Aσ [u, v] = 1                u = v,
+                                       
+                                        0                otherwise.
+                                       
+
+                            |V |                                          |V |
+    Consider pσ (x) = tr(Aσ σ ), i.e., the sum of diagonal entries of Aσ σ .
+Observation 4.4. Every monomial in pσ (x) corresponds to a closed walk in Gσ of length at
+most |Vσ |, and the degree of the monomial equals the total weight of the walk.
+Claim 4.5. G contains a negative-weight cycle iff for some seed σ, the polynomial pσ (x)
+contains a monomial of negative degree or tr(Aλ ) contains one such monomial where A is the
+adjacency matrix of the original graph.
+
+Proof. (1) If a negative cycle exists. Let C be a negative-weight cycle in G. By the same
+hitting-set argument as in Theorem 4.1, with probability at least 3/4, all segments of C are
+represented in Gσ , so C induces a corresponding closed walk in Gσ with total weight upper
+bounded by that of C.
+    Since C has negative weight, repeating it yields closed walks of negative total weight.
+In particular, within the length bound |Vσ |, there exists a closed walk whose corresponding
+monomial in pσ (x) has negative degree, since self loops are allowed.
+    (2) If no negative cycle exists. Then every cycle in G has nonnegative weight. Hence
+every closed walk decomposes into simple cycles of nonnegative total weight, implying every
+closed walk has nonnegative weight. Therefore all monomials in pσ (x) have nonnegative
+degree.
+
+   Thus no negative-degree monomial appears. Therefore, G contains a negative cycle iff for
+some seed σ, the polynomial pσ (x) contains a monomial of negative degree or there is a short
+negative cycle containing at most λ edges. We enumerate all seeds σ ∈ {0, 1}(ε+6) log n and
+accept iff such a negative-degree monomial exists.
+   The complexity is identical to Theorem 4.1.
+
+Corollary 4.5.1 (Shortest Path). There is an algorithm which, given a positively weighted
+directed graph G = (V, E), polynomially bounded W : E → N>0 and vertices s, t ∈ V , outputs
+a shortest s to t path (if it exists) in sublinear CLP.
+
+Proof. We shall in fact show how to find the lexicographically first s to t shortest path.
+Suppose the lex-first shortest path is (v0 = s, v1 , . . . , vℓ−1 , vℓ = t). At the ith step, we store
+vi in the worktape. Now, to find vi+1 , we enumerate over all out-neighbors of vi and pick the
+lex-first u such that W (vi , u) + dist(u, t) = dist(vi , t), and set vi+1 ← u. To compute dist, we
+use Theorem 4.1, and thus we have the desired time-space bound to find the path.
+
+
+5    Applications
+In this section we give applications related to determinant and matchings in graphs.
+
+
+
+
+                                                 13
+5.1     Determinant in near linear CLP
+We start by giving a space-space tradeoff algorithm for determinant, using Newton’s identities
+and in fact, using a formula relating the ordinary generating function (OGF) of elementary
+symmetric polynomials to the power polynomials6 . Our starting point is the following well-
+known identity which we establish in Section B.1 for the sake of completeness.
+                                          n
+                                                          !
+                                                 k+1 pk k
+                                        X
+                                n
+                     det(A) = [t ] exp      (−1)       t     (mod tn+1 ).                  (1)
+                                                     k
+                                           k=1
+      This brings us to the following.
+Theorem 5.1. Let A be an n×n matrix over integers. Given A, A2 , . . . , An , the value det(A)
+is computable in DLOGTIME-uniform TC0 ⊆ L.
+Proof. From the given powers we first compute
+
+                                   pk = tr(Ak ),        1 ≤ k ≤ n,
+
+which is just an iterated sum and hence is in uniform TC0 . By eq. (1),
+                                           P                   k
+                                                                     j
+                                         n    n
+                                                  (−1) k+1 tr(A ) tk
+                                         X    k=1             k
+                          det(A) = [tn ]
+                                                      j!
+                                          j=0
+
+Thus the determinant is the coefficient of tn in a polynomial of degree n2 over rationals. So
+we need to plug in n2 + 1 distinct values for t and do Lagrange interpolation to recover the
+coefficient of tn . Consider the rationals that occur in the expression for the polynomial and
+their denominators (namely j!, k for j, k ≤ n) and observe that none of the denominators has
+a prime factor exceeding n. Moreover the numerator and denominator of any rational whose
+                                                       c
+sum constitutes a coefficient of tn is bounded by 2n for some constant c. Thus we can do
+Chinese remaindering with polynomially many primes each of which is polynomially bounded
+in n and greater than n2 precluding it from dividing any denominator. Since the determinant
+is an integer, the process of Chinese Remaindering modulo the primes will ensure that we
+obtain the correct determinant. We will use [HAB02] for this, placing it in DLOGTIME-
+uniform TC0 which is contained in L, completing the proof 7 .
+
+      Therefore we have the following as corollary.
+Corollary 5.1.1. Let A be an n × n matrix over integers, and k ∈ [1, n] a parameter. Then,
+det(A) can be computed in
+                        h                                     n         i
+                 CTISP poly(nlog(3k) ), O(log n · log(3k)), O    · log2 n .
+                                                               k
+Proof. This follows from Theorems 3.1 and 5.1, by combining space-space tradeoff of matrix
+powering and determinant coefficient-extraction.
+
+Remark 5.2. We note that the determinant can also be shown in near linear CLP using
+Csanky’s algorithm, see [Koz92], or by Berkowitz’s method [Ber84].
+    We now give an analogous space-space tradeoff algorithm for computing Pfaffian by relat-
+ing it to the determinant.
+                       (−1)n−1
+                               pn t n
+  6
+    Actually to ∞
+               P
+                 n=1 e                .
+                          n
+  7
+    For our purposes the weaker Logspace-uniform NC1 bound proved by [CDL01] would also have sufficed.
+
+
+                                                   14
+5.2   Pfaffian of a Matrix in near linear CLP
+We need the following identity which we prove in Section B.2,
+                                       m
+                                                           !
+                                   1 X                 k
+                          m                   k+1 tr(B ) k
+                Pf(A) = [t ] exp     ·   (−1)            t    (mod tm+1 ),                  (2)
+                                   2                 k
+                                        k=1
+
+where m = n/2, for some even integer n, and B = −JA. Here J is a fixed skew symmetric
+integer matrix depending only on n, see Section B.2 for more details. Using this notation we
+have the following.
+
+Theorem 5.3. Let A be a n×n skew symmetric matrix over integers. Given A, B, B 2 , . . . , B m ,
+the value Pf(A) is computable by DLOGTIME-uniform TC0 circuits.
+
+Proof. The proof is similar to the proof of Theorem 5.1.
+
+   Thus, we get the following as corollary.
+
+Corollary 5.3.1. Let A be a skew symmetric n × n matrix over integers, with n even, and
+k ∈ [1, n] a parameter. Then, Pf(A) can be computed in
+                         h                                     n         i
+                  CTISP poly(nlog(3k) ), O(log n · log(3k)), O    · log2 n .
+                                                                k
+Proof. This follows from Theorems 3.1 and 5.3, by combining space-space tradeoff of matrix
+powering and Pfaffian coefficient-extraction.
+
+   We give one application on matchings which uses the computation of Pfaffian.
+
+5.3   Planar Perfect Matching in near linear CLP
+Theorem 5.4. Given a planar graph G = (V, E) on n vertices, and a polynomially bounded
+weight assignment Winput : E → [nc ], we can compute a minimum weight perfect matching of
+G in near linear CLP.
+
+Proof. Notice first that [Kas67, MSV04] and Corollary 5.3.1 (setting k = 1) immediately give
+a way to count the number of min-weight perfect matchings of G in near linear CLP.
+   We conclude the proof by the reduction from search to weighted decision as described in
+[ACD26]. For a self-contained proof see Appendix C.
+
+    Our second application concerns planar bipartite perfect matching which builds on Sec-
+tion 4.
+
+5.4   Planar Bipartite Perfect Matching in sublinear CLP
+Let G be a planar bipartite graph. Miller & Naor [MN95] (see also [DGKT12]) had proved that
+detecting a perfect matching in an n node graph reduces to detecting the absence of a negative
+cycle in a weighted version of the dual graph. Further, if there is no such negative cycle then
+shortest distances in the weighted dual yield an explicit representation of a perfect matching.
+Since the dual graph also has O(n) vertices, from Euler’s relation, this yields a sublinear
+catalytic space algorithm for decision and search for bipartite planar perfect matching. The
+following is the version of the theorem proved in Appendix D.
+
+
+
+
+                                              15
+Theorem 5.5 (Miller & Naor [MN95]). Given a planar flow network (G = (V, E), c : E →
+N ∪ {0}, d : V → Z) where the image of c, d are in unary, the detection of a feasible flow and
+its computation can be Logspace reduced to finding the existence of a negative cycle in a planar
+digraph on O(|V |) vertices with unary integer weights and to distance in a planar digraph on
+O(|V |) vertices without negative cycles with unary integer weights.
+
+    Therefore we get the following.
+
+Theorem 5.6. There is an algorithm that, given a bipartite planar graph on n vertices, can
+find a perfect matching of the graph in sublinear CLP.
+
+Proof. Immediate from Theorem 4.1 and corollary 4.3.1, sublinear weighted distance and
+negative cycle detection, combined with Theorem 5.5.
+
+
+6    Conclusion
+We have shown near linear catalytic log space algorithms for determinant computation, planar
+matchings, and sublinear catalytic logspace algorithms for distances, and bipartite planar
+graphs. Couple of interesting questions in these lines are:
+
+    • Can one design sublinear space algorithms that simultaneously run in polynomial time,
+      catalytic or otherwise, for determinant computation.
+
+    • Can we have near linear catalytic logspace algorithms for general matchings; note that
+      general matchings have recently been put in CL, [CDK+ 26a].
+
+
+AI disclosure
+The Pfaffian identity eq. (2) was discovered through ChatGPT while trying to extend The-
+orem 5.1 to compute the Pfaffian. We realised that Berkowitz’s method [Ber84] can also be
+adapted to give a near linear CLP through Chat GPT. Chat GPT Astra was also used for rou-
+tine formatting and proof verification. The remaining manuscript remains human generated
+and we take full responsibility for its correctness.
+
+
+References
+[AAV26]      Aryan Agarwala, Yaroslav Alekseev, and Antoine Vinciguerra. Linear matroid
+             intersection is in catalytic logspace. In 17th Innovations in Theoretical Computer
+             Science Conference, ITCS 2026, Bocconi University, Milan, Italy, January 27-
+             30, 2026, pages 3:1–3:23, 2026.
+
+[ACD26]      V. Arvind, Srijan Chakraborty, and Samir Datta. Derandomizing isolation in
+             catalytic logspace. 2026.
+
+[AM04]       Eric Allender and Meena Mahajan. The complexity of planarity testing. Inf.
+             Comput., 189(1):117–134, 2004.
+
+[AM25]       Aryan Agarwala and Ian Mertz. Bipartite matching is in catalytic logspace.
+             In 66th IEEE Annual Symposium on Foundations of Computer Science, FOCS
+             2025, Sydney, Australia, December 14-17, 2025, pages 360–372. IEEE, 2025.
+
+
+
+                                              16
+[BBRS98]    Greg Barnes, Jonathan F. Buss, Walter L. Ruzzo, and Baruch Schieber. A
+            sublinear space, polynomial time algorithm for directed s-t connectivity. SIAM
+            Journal on Computing, 27(5):1273–1282, 1998.
+
+[BC92]      Michael Ben-Or and Richard Cleve. Computing algebraic formulas using a con-
+            stant number of registers. SIAM J. Comput., 21(1):54–58, 1992.
+
+[BCK+ 14]   Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, and Florian Speel-
+            man. Computing with a full memory: catalytic space. In David B. Shmoys,
+            editor, Symposium on Theory of Computing, STOC 2014, New York, NY, USA,
+            May 31 - June 03, 2014, pages 857–866. ACM, 2014.
+
+[Ber84]     Stuart J. Berkowitz. On computing the determinant in small parallel time using
+            a small number of processors. Inf. Process. Lett., 18(3):147–150, 1984.
+
+[BTV09]     Chris Bourke, Raghunath Tewari, and N. V. Vinodchandran. Directed planar
+            reachability is in unambiguous log-space. ACM Trans. Comput. Theory, 1(1):1–
+            17, 2009.
+
+[CDK+ 26a] Srijan Chakraborty, Samir Datta, Aryan Kusre, Partha Mukhopadhyay, and
+           Amit Sinhababu. Maximum matching and related problems in catalytic logspace,
+           2026.
+
+[CDK+ 26b] Petr Chmel, Aditi Dudeja, Michal Koucký, Ian Mertz, and Ninad Rajgopal.
+           Frontier Space-Time Algorithms Using Only Full Memory. In Dana Moshkovitz,
+           editor, 41st Computational Complexity Conference (CCC 2026), volume 383
+           of Leibniz International Proceedings in Informatics (LIPIcs), pages 29:1–29:23,
+           Dagstuhl, Germany, 2026. Schloss Dagstuhl – Leibniz-Zentrum für Informatik.
+
+[CDL01]     Andrew Chiu, George I. Davida, and Bruce E. Litow. Division in logspace-
+            uniform NC 1 . RAIRO Theor. Informatics Appl., 35(3):259–275, 2001.
+
+[CGG+ 26]   Abhranil Chatterjee, Sumanta Ghosh, Rohit Gurjar, Roshan Raj, and Thomas
+            Thierauf. Bipartite matching is in NC. Electron. Colloquium Comput. Complex.,
+            TR26, 2026.
+
+[CP26]      James Cook and Edward Pyne. Efficient catalytic graph algorithms. In Shub-
+            hangi Saraf, editor, 17th Innovations in Theoretical Computer Science Confer-
+            ence, ITCS 2026, Bocconi University, Milan, Italy, January 27-30, 2026, LIPIcs,
+            pages 43:1–43:22. Schloss Dagstuhl - Leibniz-Zentrum für Informatik, 2026.
+
+[DGKT12] Samir Datta, Arjun Gopalan, Raghav Kulkarni, and Raghunath Tewari. Im-
+         proved bounds for bipartite matching on surfaces. In 29th International Sympo-
+         sium on Theoretical Aspects of Computer Science, STACS 2012, Paris, France,
+         February 29 - March 3, 2012, pages 254–265, 2012.
+
+[DLN+ 22]   Samir Datta, Nutan Limaye, Prajakta Nimbhorkar, Thomas Thierauf, and
+            Fabian Wagner. Planar graph isomorphism is in log-space. ACM Trans. Comput.
+            Theory, 14(2):8:1–8:33, 2022.
+
+[DP11]      Samir Datta and Gautam Prakriya. Planarity testing revisited. In Theory and
+            Applications of Models of Computation - 8th Annual Conference, TAMC 2011,
+            Tokyo, Japan, May 23-25, 2011. Proceedings, pages 540–551, 2011.
+
+
+                                            17
+[Ede26]    Roman Edenhofer. A space-space trade-off for directed st-connectivity. 2026.
+
+[EJT10]    Michael Elberfeld, Andreas Jakoby, and Till Tantau. Logspace versions of the
+           theorems of bodlaender and courcelle. In FOCS, pages 143–152, 2010.
+
+[EK14]     Michael Elberfeld and Ken-ichi Kawarabayashi. Embedding and canonizing
+           graphs of bounded genus in logspace. In David B. Shmoys, editor, Symposium
+           on Theory of Computing, STOC 2014, New York, NY, USA, May 31 - June 03,
+           2014, pages 383–392. ACM, 2014.
+
+[ES17]     Michael Elberfeld and Pascal Schweitzer. Canonizing graphs of bounded tree
+           width in logspace. ACM Trans. Comput. Theory, 9(3):12:1–12:29, 2017.
+
+[HAB02]    William Hesse, Eric Allender, and David A. Mix Barrington. Uniform constant-
+           depth threshold circuits for division and iterated multiplication. Journal of Com-
+           puter and System Sciences, 65(4):695–716, 2002. Special Issue on Complexity
+           2001.
+
+[Kas67]    P W Kastelyn. Graph theory and crystal physics. In F Harary, editor, Graph
+           Theory and Theoretical Physics, pages 43–110. Academic Press, 1967.
+
+[KMPS25]   Michal Koucký, Ian Mertz, Edward Pyne, and Sasha Sami. Collapsing catalytic
+           classes. CoRR, abs/2504.08444, 2025.
+
+[Koz92]    Dexter C. Kozen. Csanky’s Algorithm, pages 166–170. Springer New York, New
+           York, NY, 1992.
+
+[LPS88]    Alexander Lubotzky, Ralph Phillips, and Peter Sarnak. Ramanujan graphs. Com-
+           binatorica, 8(3):261–277, 1988.
+
+[MN95]     Gary L. Miller and Joseph Naor. Flow in planar graphs with multiple sources
+           and sinks. SIAM J. Comput., 24(5):1002–1017, 1995.
+
+[Mor94]    Moshe Morgenstern. Existence and explicit constructions of q+1-regular ramanu-
+           jan graphs for every prime power q. Journal of Combinatorial Theory, Series B,
+           62(1):44–62, 1994.
+
+[MSV04]    Meena Mahajan, P. R. Subramanya, and V. Vinay. The combinatorial approach
+           yields an nc algorithm for computing pfaffians. Discret. Appl. Math., 143(1-3):1–
+           16, 2004.
+
+[Nis94]    Noam Nisan. RL ⊆= SC. Comput. Complex., 4:1–11, 1994.
+
+[Pyn24]    Edward Pyne. Derandomizing logspace with a small shared hard drive. In Rahul
+           Santhanam, editor, 39th Computational Complexity Conference, CCC 2024, July
+           22-25, 2024, Ann Arbor, MI, USA, volume 300 of LIPIcs, pages 4:1–4:20. Schloss
+           Dagstuhl - Leibniz-Zentrum für Informatik, 2024.
+
+[RA00]     Klaus Reinhardt and Eric Allender. Making nondeterminism unambiguous.
+           SIAM Journal of Computing, 29:1118–1131, 2000. An earlier version appeared
+           in FOCS 1997, pp. 244–253.
+
+[Rei08]    Omer Reingold. Undirected connectivity in log-space. J. ACM, 55(4), September
+           2008.
+
+
+                                            18
+[She25]      Nathan Sheffield. A quick-and-dirty intro to CL, September 2025. Expository
+             note, September 2025.
+
+[Sta99]      Richard P. Stanley. Enumerative Combinatorics, Volume 2, volume 62 of Cam-
+             bridge Studies in Advanced Mathematics. Cambridge University Press, Cam-
+             bridge, 1999.
+
+[Vad12]      Salil Vadhan. Pseudorandomness. Foundations and Trends in Theoretical Com-
+             puter Science, 7(1–3):1–336, 2012.
+
+
+A     Proof of Lemma 4.3
+An undirected graph D is an (N, ∆, α)-expander graph if it is a ∆-regular connected graph on
+N vertices, and the second largest eigenvalue (the absolute value) of its normalized adjacency
+matrix is bounded by α (0 ≤ α ≤ 1).
+
+Lemma A.1 ([LPS88, Mor94]). For every prime p and every positive integer k, there exists
+an infinite family of expander
+                         √
+                               graphs {DN }N , such that each DN is an (N, ∆, α)-expander for
+       k                2 ∆−1
+∆ = p + 1 and α ≤ ∆ . Furthermore, there is a logspace algorithm (with simultaneous
+polylogarithmic runtime) that, given, v ∈ {0, 1}log N and i ∈ [∆], computes the ith neighbor of
+v in DN .
+
+Definition A.1 (Expander random walk). For any (N, ∆, α)-expander D = (VD , ED ), an
+expander random walk of length K − 1 is (X1 , . . . , XK ) where X1 is the uniform distribution
+over [N ], and for every i > 1, Xi is the uniform distribution over the ∆-sized neighborhood of
+the (i − 1)th -vertex in the random walk.
+
+   Expander random walks of length K over [N ] behaves similar to uniformly sampling K
+elements from [N ], as follows:
+                                                                            |B|
+Lemma A.2. Let D be an (N, ∆, α)-expander, and let B ⊂ VD with β =              . Then, for every
+                                                                             N
+K, the probability that an expander random walk (X1 , . . . , XK ) of length (K − 1) in D never
+leaves B, is at most β(β + α · (1 − β))K−1 .
+
+Lemma A.3 ([Vad12]). For every m, n ∈ N, there exists a pairwise independent hash function
+family Hm,n , where a random function can be sampled from Hm,n using a seed r of bitlength
+max{log m, log n} + log n.
+   Moreover, given any h ∈ Hm,n (described by a string in {0, 1}r ) and x ∈ [m], h(x) can be
+computed in time poly(log m, log n) and space O(r).
+
+    Next, we have the following lemma about a pairwise independent hash function family
+Hm,n . We say that a hash function h hits a set B ⊆ [n], if Im(h) intersects B. [CDK+ 26b]
+shows that a randomly chosen h from Hm,n , where m = O(n/γ), hits any γ-sized subset of
+[n] with large probability.
+
+Lemma A.4 ([CDK+ 26b]). For any constant 0 < β < 1/2, let m = n(1/β)   γ , and let Hm,n be
+a pairwise independent hash function family from [m] to [n]. Then, for any B ⊂ [n] of size γ
+we have,
+
+                                 Prh∼Hm,n [h hits B] ≥ 1 − β.
+
+    Finally, we prove Lemma 4.3.
+
+                                               19
+Proof of Lemma 4.3. For a fixed γ = Ω(log n) and small enough β ∈ (0, 1/2) to be fixed later,
+let m = n(1/β)                                                             2
+           γ , N = |Hm,n |, and D = (VD , ED ) be an (N, ∆ = 1 + 1/β , α)-expander given
+by Lemma A.1 √                 −1
+                (assume that β is a prime power). Observe that by the choice of ∆ and the
+               2 ∆−1
+fact that α ≤ ∆ , we have α ≤ 2β.
+    In U, Uσ is constructed as follows: Use log N bits to identify a vertex h1 of D, this is like
+uniformly sampling from X1 which is the random variable for a vertex of D. Next, sample
+a K − 1-expander random walk using K log ∆ bits to get (h1 , . . . , hK ) ∼ (X1 , . . . , XK ). This
+takes log N + K log ∆ bits. log N ≤ 2 log n since m < n for small enough β. Again it
+                                                                             (2+ 8ε ) log n
+can be seen (as in [CDK+ 26b]) that for small enough β, setting K = log(              1
+                                                                                        )
+                                                                                            , we have
+                                                                                                3β
+
+2 log n + K log ∆ ≤ (ε + 6) log n i.e. the seed σ ∈ {0, 1}(ε+6) log n . Finally, Uσ = ∪i∈[K] Im hi ,
+                                             
+and thus we have |Uσ | ≤ K · m = O n log γ
+                                            n
+                                                .
+    Let B be the subset of VD in D that contains hash functions in Hm,n that do not hit P1 .
+Applying Lemma A.4 for subsets of size γ, we see that |B|/N ≤ β.
+    Now, using the property of an expander random walks, Lemma A.2 and the fact that
+α ≤ 2β, we have
+
+                                Pr              [∀i ∈ [K], Im(hi ) ∩ V (P1 ) = ϕ]
+                     (h1 ,...,hK )∼(X1 ,...,XK )
+
+                                                   ≤ β · (β + α · (1 − β))K−1
+                                                   ≤ β · (β + 2β · (1 − β))K−1 ≤ (3β)K
+                           (2+ 8ε) log(n)
+    Again, since K =                1
+                                            , the probability that P1 does not intersect with Uσ is at
+                             log   3β
+       1
+most n2+ε/8 . Applying the union bound over all paths Pi ∈ P, we have that:
+
+                                                                                 1
+                          Pr            [∀i ≤ n2 : Uσ ∩ V (Pi ) ̸= ϕ] ≥ 1 −            > 3/4.
+                   σ∈{0,1}(ε+6) log n                                           nε/8
+
+
+
+
+B     The determinant and Pfaffian as the coefficient of a poly-
+      nomial
+B.1    Determinant
+Newton’s identities give us a way to compute elementary symmetric polynomials from power
+sums and vice-versa. Let x1 , . . . , xn be variables, denote for k ≥ 1 by pk (x1 , . . . , xn ) the k-th
+power sum:
+                                                   n
+                                                   X
+                           pk (x1 , . . . , xn ) =   xki = xk1 + · · · + xkn ,
+                                                        i=1
+
+
+
+
+                                                          20
+and for k ≥ 0 denote by ek (x1 , . . . , xn ) the elementary symmetric polynomial, that is, the
+sum of all distinct products of k distinct variables, so
+
+                                 e0 (x1 , . . . , xn ) = 1,
+                                 e1 (x1 , . . . , xn ) = x1 + x2 + · · · + xn ,
+                                                           X
+                                 e2 (x1 , . . . , xn ) =         xi xj ,
+                                                           1≤i<j≤n
+                                                      ..
+                                                       .
+                                 en (x1 , . . . , xn ) = x1 x2 · · · xn ,
+                                 ek (x1 , . . . , xn ) = 0,       for k > n.
+
+    Let λ1 , . . . , λn be the eigenvalues of the matrix A. We know that sum of eigenvalues of a
+matrix is equal to its trace and eigenvalues of Aℓ are the eigenvalues of A raised to the power
+ℓ, for more details refer to any standard linear algebra Pntextbook.
+    Then from the above two facts, we get tr(A ) ≡ Pℓ            ℓ
+                                                            i=1 λi (mod q), which we can compute
+                                                              n
+using the matrix powering algorithm from 3.1. Thus i=1 λℓi , for 1 ≤ ℓ ≤ n, are our      Qnpower
+                                                   th
+sums and from these we will compute the n elementary symmetric polynomial i=1 λi ,
+which is equal to the determinant of the matrix A.
+    The ordinary generating function of the elementary symmetric polynomials is
+                               n
+                               X                                 n
+                                                                 Y
+                  E(t) :=            ej (λ1 , . . . , λn )tj =         (1 + λi t) = det(I + tA).
+                               j=0                               i=1
+
+    Taking logarithms as formal power series gives (see Stanley [Sta99, Chapter 7, Equa-
+tion (7.23)])
+                         n                           n X
+                         X                           X                      λki tk   X       pk
+            log E(t) =         log(1 + λi t) =                   (−1)k+1           =  (−1)k+1 tk .
+                                                                              k              k
+                         i=1                         i=1 k≥1                        k≥1
+
+Hence we have,                                                
+                                             X             k
+                                                      tr(A ) k 
+                          det(I + tA) = exp  (−1)k+1        t   .
+                                                         k
+                                                           k≥1
+
+Since det(I + tA) has degree at most n, the coefficient of tn is obtained from the truncation
+modulo tn+1 , thus yielding eq. (1).
+
+B.2    Pfaffian
+Fix the 2 × 2 matrix:                                                  
+                                                            0 1
+                                                 J2 =
+                                                           −1 0
+and J be a block diagonal matrix of size n × n as J = diag(J2 , . . . , J2 ). We have Pf(J) =
+1, det(J) = 1 and J −1 = −J.
+    Consider Q(t) = Pf(J + tA), which is valid since the matrix J + tA is skew symmetric
+too. Every term in a Pfaffian is a product of m matrix entries. Therefore Q(t) has degree at
+most m, and choosing the tA contribution from every factor gives [tm ]Q(t) = Pf(A).
+    By Cayley’s theorem Q(t)2 = det(J + tA). Set B = J −1 A = −JA. Then we have
+
+                           Q(t)2 = det J · det(I + tB) = det(I + tB).
+
+                                                           21
+   Since Q(0) = Pf(J) = 1, it is the unique formal square root with constant term 1, thus
+we have                                  p
+                                  Q(t) = det(I + tB).
+    From the determinant identity we derived in the previous section, we get
+                                                                   
+                     p                      1  X                k
+                                                           tr(B ) k 
+                       det(I + tB) = exp  ·       (−1)k+1        t
+                                            2                 k
+                                                          k≥1
+
+and consequently we get eq. (2).
+
+
+C      Remaining part of Proof of theorem 5.4
+Theorem 5.4. Given a planar graph G = (V, E) on n vertices, and a polynomially bounded
+weight assignment Winput : E → [nc ], we can compute a minimum weight perfect matching of
+G in near linear CLP.
+Proof. Now, consider an extra block of catalytic space consisting of 100m log m bits. A
+compress or compute algorithm to compute a min-weight perfect matching is as follows (this
+is a careful adaptation of [ACD26]’s reduction from weighted decision to weighted search):
+    1. Let f ree ← 0 be the amount of free space available to us from the catalytic tape.
+    2. Read the first 10m log m bits after f ree number of bits on the catalytic tape, as a
+       weight assignment: W (e1 ), . . . , W (em ), W : E → [m10 ]. Check if the weight assignment
+       Ŵ = M Winput + W min-isolates a perfect matching in G (use the counting oracle to do
+       this, done in [ACD26]), where M = nm10 is a large constant.
+    3. Suppose Ŵ is indeed a min-isolating weight assignment. Then output the unique min-
+       weight matching w.r.t Ŵ , as the set of edges on deleting which the minimum value
+       changes (done in detail in [ACD26]) and go to step 5 for reconstructing the catalytic
+       tape.
+    4. Suppose W is not isolating, then we find a threshold edge ei (use [ACD26]), and replace
+       W with (f reespace, i, W (e1 ), . . . , W (ei−1 ), W (ei+1 ), . . . , W (em )) where f ree ← f ree +
+       9 log m is currently the number of free bits available (which is 10m log m−log m−10(m−
+       1) log m), and f reespace is just f ree-many bits available to us for any computation. At
+       this stage, either f ree ≤ 100m log m − 10m log m or not. If f ree ≤ 90m log m, repeat
+       from step 2. Otherwise do the following: Using the oracle for weighted counting as
+       a decision oracle, search for a min-weight perfect matching using self-reducibility of
+       matching. Clearly, self-reduction requires to store m edges, i.e. uses at most m log m
+       space. This can be done in the f reespace. Finally go to step 5 to reconstruct the
+       catalytic tape.
+    5. To reconstruct the catalytic tape, we decompress the weight assignments backwards, i.e,
+       consider the first log m + 10(m − 1) log m-bits after the f reespace (f ree number of bits):
+       (i, W (e1 ), . . . , W (ei−1 ), W (ei+1 ), . . . , W (em )). Compute the weight of the threshold edge
+       ei ([ACD26]), and replace it with (W (e1 ), . . . , W (ei ), . . . , W (em )) and subtract f ree ←
+       f ree − 9 log m. Repeat this process, until f ree = 0, i.e. when the catalytic tape has
+       finally been restored.
+To fill in the details, we refer [ACD26]. The above clearly requires O(n log2 n + m log n) =
+O(n log2 n) catalytic space, and runs in polynomial time. Thus, we have the result.
+
+                                                     22
+D      An overview of Miller & Naor in our context
+We now make the sketch from Section 5.4 more precise. Miller & Naor [MN95] deal more
+generally with the problem of finding a feasible flow in a capacitated planar network with
+designated demands for every vertex. In the case of planar bipartite matching, every vertex
+in one bipartition A has a negative demand of −1 (i.e. a surplus of 1) and every vertex in the
+other bipartition B a positive demand of +1. On the other hand every arc (a, b) has capacity
+c(a, b) = 1 while the reverse arc (b, a) has a capacity c(a, b) = 0 a ∈ A, b ∈ B.
+    In order to construct such a flow function f , they first ignore the capacities and find a
+flow f (0) in the network G(0) satisfying the demands. To do so, they construct a spanning
+tree T in the network and make sure that every edge e = {u, v} carries a flow equal to the
+sum of the demands in the subtree containing v formed by deleting the edge e from the tree.
+Notice that the tacit assumption is that the total demand in the network is zero and hence
+the flow on the edge matches the surplus on the u side subtree of T − e. It also means f (0) is
+skew-symmetric.
+    They then construct a new flow network G(1) with the capacity of edge e being c1 (e) =
+c(e) − f (0) (e) (and for the reverse edge eR , c1 (eR ) = c(eR ) − f (0) (eR ) = c(eR ) + f (0) (e)). They
+go on to construct the directed dual of this network where the dual e∗ of the edge e is obtained
+by turning the edge e, clockwise. The weight w(e∗ ) = c1 (e). They show that the original flow
+network has a valid flow iff the dual flow network under the weights w has no negative cycle.
+    If the dual does not have a negative cycle, shortest paths are well defined in the dual. Let
+s∗ be an arbitrary vertex in the dual (i.e. a face in the primal). Compute the shortest distance
+d(s∗ , v ∗ ) from s∗ to every vertex v ∗ . Define f (1) (e) = d(s∗ , v ∗ ) − d(s∗ , u∗ ) where (u∗ , v ∗ ) is
+the directed dual edge of e. Then, [MN95] show that f (1) is a valid flow in the residual graph
+c−f (0) i.e. f (1) is skew-symmetric and f (1) (e) ≤ c(e)−f (0) (e) for every edge e. In other words,
+f = f (0) + f (1) is a valid flow in the original network G. This is because it is skew-symmetric
+from the skew-symmetry of f (0) , f (1) and satisfies f (e) = f (0) (e) + f (1) (e) ≤ c(e).
+    Therefore in conclusion we obtain Theorem 5.5.
+
+
+
+
+                                                     23
+

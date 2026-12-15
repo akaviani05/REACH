@@ -1,0 +1,1385 @@
+                                                         Efficient Catalytic Graph Algorithms∗
+                                                                          James Cook                                    Edward Pyne
+                                                                   falsifian@falsifian.org                              epyne@mit.edu
+
+                                                                                    September 9, 2025
+arXiv:2509.06209v1 [cs.DS] 7 Sep 2025
+
+
+
+
+                                                    We give fast, simple, and implementable catalytic logspace algorithms for two
+                                                  fundamental graph problems.
+                                                    First, a randomized catalytic algorithm for s → t connectivity running in O(nm)
+                                                                                                                                  e
+                                                                                                                              3
+                                                  time, and a deterministic catalytic algorithm for the same running in O(n m) time.
+                                                                                                                           e
+                                                  The former algorithm is the first algorithmic use of randomization in CL. The
+                                                  algorithm uses one register per vertex and repeatedly “pushes” values along the
+                                                  edges in the graph.
+                                                    Second, a deterministic catalytic algorithm for simulating random walks which
+                                                  in O(mT
+                                                     e     2 /ε) time estimates the probability a T -step random walk ends at a given
+
+                                                  vertex within ε additive error. The algorithm uses one register for each vertex and
+                                                  increments it at each visit to ensure repeated visits follow different outgoing edges.
+                                                    Prior catalytic algorithms for both problems did not have explicit runtime bounds
+                                                  beyond being polynomial in n.
+
+
+                                           s                                          s
+                                                                                             τ0 +1
+                                        τ0 +1             τ2                       τ0 +1                τ2 + τ0 +1
+                                                                                                                        τ0
+                                                                                                                             +τ
+                                                                                                                                 2+
+                                                                                                                                      1
+                                                                      t                                                                t
+                                                                                                  τ0
+
+
+
+
+                                                                     τ4    ⇒                                                 τ4 + 2τ0 + τ1 + τ2 +2
+                                                                                                    +
+                                                                                                     1
+
+
+
+
+                                                                                                                                   1
+                                                                                                                                 1+
+                                                                                                                            +τ
+                                                                                                                   +   τ0
+                                                                                                              τ3
+                                                                                             τ1
+                                             τ1           τ3                        τ1             τ3 + τ0 + τ1 +1
+                                        Detecting s → t paths by adding values along edges: a change (+1) to s reaches t.
+
+                                                               ↓                                        ↓                                     ↓
+                                                     ↓                                   ↑                                                ↑
+                                         ↑                     ↑               ↓                        ↓                     ↑               ↑
+                                                     ↑                                   ↑                                                ↓
+                                                               ↓                                        ↓                                     ↓
+
+                                        Simulating a random walk, using one bit per node to alternate between random choices.
+
+
+
+                                         ∗
+                                             This paper subsumes a manuscript by the first author which showed how to simulate random walks on acyclic
+                                              graphs [Coo25].
+1 Introduction
+1.1 Catalytic space
+In the catalytic space model, an algorithm has two tapes to use as memory: a smaller ordinary
+tape, and a larger “catalytic” tape which starts out filled with arbitrary data. The algorithm
+may freely write to and read from both tapes, but when it finishes, the catalytic tape’s original
+content must be restored. Often the working tape has size O(log n) and the catalytic tape has
+size poly(n), defining the decision class catalytic logspace or CL. Buhrman, Cleve, Koucký,
+Loff and Speelman [BCK+ 14] initiated the study of this model with their surprising result that
+evaluation of logarithmic depth threshold circuits was possible in CL, from which it follows for
+example that s → t connectivity and estimation of random walks (the complete problems for
+nondeterministic logspace (NL) and randomized logspace (BPL) respectively) are in CL.
+   Broadly speaking, two ways to take advantage of catalytic space have been explored previ-
+ously: compression-based techniques are able to make use of incompressible catalytic tapes (as
+randomness, for example); and algebra-based techniques treat the tape as an array of registers
+which they use to execute a “straight-line program”, a pre-determined sequence of mathemat-
+ical operations. The original TC1 ⊆ CL result is an example of the algebraic approach. The
+compression-based approach began with a “compress-or-random” argument that BPL ⊆ CL
+(Mertz [Mer23] gives a sketch of it). Several subsequent works [DPT24, Pyn24, CLMP24,
+KMPS25] applied this technique further, with Cook, Li, Mertz and Pyne [CLMP24] using it to
+derandomize randomized CL itself. All of these results in both branches have a “complexity”
+flavor — in particular, the runtime for the relevant problem is some large polynomial.1
+   We give new techniques for deciding graph connectivity and estimating random walks. Our
+algorithms are very simple and implementable, and allow a precise analysis of the catalytic
+space consumption and runtime.2 We hope this will initiate the study of CL from an algorithmic
+perspective.
+
+1.2 Our Results: Connectivity
+We first state our results for connectivity, beginning with our deterministic algorithm:
+
+Theorem 1. There is a catalytic algorithm that, given a simple directed graph with n vertices
+and m edges together with vertices s, t, decides whether there exists a path from s to t. The
+                                        e 2 ) catalytic space, and runs in time O(n
+algorithm uses O(log n) workspace and O(n                                       e 3 m).
+
+  Next, we give a randomized algorithm that improves the runtime to O(nm)
+                                                                      e      and space usage
+to O(n), only a factor of n in runtime from the linear-workspace BFS algorithm:
+   e
+
+Theorem 2. There is a randomized catalytic algorithm3 that, given a simple directed graph
+with n vertices and m ≥ n edges together with vertices s, t, decides whether there exists a path
+from s to t. The algorithm uses O(log n) workspace and O(n)
+                                                         e     catalytic space, and runs in time
+O(nm).
+ e
+
+   As far as we know, this result is the first use for randomness in catalytic computing — rather
+than using it to place a new problem in the class (now provably impossible [CLMP24]), we use
+it to give an algorithmic speedup.
+
+ 1
+   Cook [Coo] implemented a register program for s → t connectivity with an estimated runtime of Θ(n8 ), and
+    catalytic tape size Θ(n3 log n).
+ 2
+   For the runtime bounds, we assume we have RAM access to the catalytic tape and oracle access to the graph.
+    This does not affect the structure of the class (as we can simulate a catalytic RAM with a standard catalytic
+    machine with a polynomial slowdown).
+ 3
+   The algorithm always resets the catalytic tape no matter the random coins. If there is no s → t path, the
+    algorithm always returns no, and if there is an s → t path returns yes with probability at least 1/2.
+
+
+
+
+                                                       2
+Remark 3. Under conjectured time-space tradeoffs for connectivity, the catalytic space usage of
+Theorem 2 is optimal up to polylogarithmic factors, even for an algorithm running in arbitrarily
+large polynomial time.4
+   In fact, we can obtain an additional desirable property. The practical motivation for CL is
+to borrow temporarily unused space to perform useful computation. Unfortunately, if any part
+of the borrowed section of memory is needed during the computation of the catalytic machine,
+the original owner may need to wait for the entire catalytic computation to finish. As such,
+existing catalytic algorithms do not seem to permit sharing a single section of memory without
+huge latency.5 To rectify this problem, we define a notion of catalytic algorithms that must
+permit fast query access to the original memory configuration at all times:
+Definition 4. A catalytic algorithm A is locally revertible in time t if at any point during the
+execution of A with initial tape τ , the algorithm can be paused and queried on an index i, and
+will return τi in time t (and then continue its execution).
+  We show that (at the cost of polynomially more catalytic space) our randomized connectivity
+algorithm can be made locally revertible for t = polylog(n):
+Theorem 5. There is a randomized catalytic algorithm that, given a simple directed graph with
+n vertices and m ≥ n edges together with vertices s, t, decides whether there exists a path from
+s to t. The algorithm uses O(log n) workspace and O(n    e 3 ) catalytic space, and runs in time
+O(nm).
+e        Moreover, the algorithm is locally revertible in time polylog(n).
+  As far as we are aware, no previous catalytic algorithm is locally revertible for any time
+bound smaller than its runtime. This new property strengthens the motivation for catalytic
+space: rather than borrowing an unused hard drive, the catalytic algorithm only needs to borrow
+the ability to write to that hard drive, since at all times the original data will be accessible for
+reading with small latency.
+
+1.3 Our Results: Random Walks
+Next, we give an efficient catalytic simulation of random walks:
+Theorem 6 (random walk on a general graph). There is a catalytic algorithm that, given a
+graph with n vertices and m ≥ n edges, together with vertices s, t and parameters T ∈ N, ε > 0,
+returns ρ such that
+                          |ρ − Pr[T -step random walk from s ends at t]| ≤ ε.
+The algorithm runs in time O(mT
+                           e    2 /ε) and uses O(log(mT /ε)) workspace and O(nT
+                                                                           e    · log(m/ε))
+catalytic space.
+  Prior algorithms for random walks are primarily based on logspace derandomization tech-
+niques that are not practically efficient. For estimating sub-polynomial length walks to inverse
+sub-polynomial error, our algorithm runs in almost linear time m1+o(1) .
+  If G is guaranteed to be acyclic, the algorithm can be made to use less time and space
+by skipping a transformation that removes cycles (see Theorem 20). Alternatively, naı̈vely
+applying the algorithm for acyclic graphs on a graph with cycles produces an interesting result:
+the algorithm is no longer catalytic, but produces a walk with visit counts matching a true
+random walk’s stationary distribution, after a number of steps which depends on the mixing
+time. For details, see Theorem 28.
+ 4
+   It can be shown that a randomized catalytic logspace algorithm for s → t connectivity using n1−ε catalytic
+    space would imply a randomized n1−ε space, polynomial-time algorithm for s → t connectivity, which has
+    been open for decades [Wig92] and has been conjectured not to exist.
+ 5
+   Alongside the large runtime of prior algorithms, this was mentioned as the primary issue for practical catalytic
+    computing by Cook [Coo].
+
+
+
+
+                                                        3
+          s                                    s
+                                                           τ0
+          τ0           τ2                      τ0                        τ2 + τ0
+                                                                                          τ0
+                                                                                               +τ
+                                                                                                    2
+                                  t                                                                     t
+                                         ⇒
+
+
+
+
+                                                                τ0
+                                 τ4                                                            τ4 + 2τ0 + τ1 + τ2
+                                                                                              +τ
+                                                                                                   1
+
+                                                                                     +τ
+                                                                                          0
+                                                                               τ   3
+                                                       τ1
+           τ1          τ3                       τ1                   τ3 + τ0 + τ1
+           s                                      s
+                                                           τ0 +1
+        τ0 +1          τ2                      τ0 +1                  τ2 + τ0 +1
+                                                                                         τ0
+                                                                                               +τ
+                                                                                                   2+
+                                                                                                        1
+                                 t                                                                       t
+
+
+
+
+                                                                τ0
+                                τ4      ⇒                                                      τ4 + 2τ0 + τ1 + τ2 +2
+
+
+
+
+                                                                  +
+                                                                     1
+                                                                                                        1
+                                                                                                1+
+                                                                                           +τ
+                                                                                    +τ
+                                                                                         0
+                                                                               τ3
+                                                       τ1
+          τ1           τ3                       τ1               τ3 + τ0 + τ1 +1
+
+   Figure 1: Pushing values along edges to detect whether a +1 is propagated from s to t.
+
+
+1.4 Our Technique: Connectivity
+We will give a catalytic algorithm that, given a graph G = (V, E) on n vertices, determines if
+there exists a path from s to t. We virtually lift G to a layered graph on (n + 1) layers with
+vertex set {0, . . . , n} × V , where we place an edge from (i, u) to (i + 1, v) if (u, v) ∈ E.
+   Next, for every v ∈ V and timestep i ∈ {0, . . . , n}, allocate an ℓ = O(n)e     bit register on the
+catalytic tape, which we denote R(i,v) , and interpret the register as a number in Z/2ℓ Z. Let the
+initial value of the register be τ(i,v) .
+   We define an edge push as, for an edge ((i, u), (i + 1, v)) in the lifted graph, setting
+
+                                      R(i+1,v) ← R(i+1,v) + R(i,u) .
+
+For each layer i = 0, . . . , n − 1 in sequence, we perform an edge push for every edge in the layer.
+   Let α(n,t) be the final value of R(n,t) after pushing along every edge. Note that we can easily
+revert the catalytic tape by performing a reverse edge push on every edge in every layer, where
+we subtract the register instead of adding. Now consider incrementing R(0,s) (i.e. the register
+of the start vertex in the first layer) by 1 and performing the same sequence of edge pushes; let
+the new final value of R(n,t) be α(n,t)′                                                ′
+                                          . We show via an inductive argument that α(n,t)  − α(n,t) is
+                                                                  ℓ
+exactly the number of length-n paths from s to t, modulo 2 (and by adding a self-loop to t we
+can assume that if an s → t path exists, there exists an s → t path of length n). By repeatedly
+executing the edge push sequence and comparing α(n,t) to α(n,t) ′   bit by bit, we determine whether
+their difference is nonzero — equivalently, whether there exists an s → t path.
+
+Improving the runtime with randomness Unfortunately, since the number of paths from s
+to t can be exponential in n and we count the number of paths mod the register size, our
+deterministic algorithm must take the register size ℓ to be Ω(n), so pushing a single edge takes
+linear time. Moreover, we must compute the entire sequence of pushes Ω(ℓ/ log n) = Ω(n)
+                                                                                      e    times
+                       ′
+to compare α(n,t) to α(n,t) . To avoid this slowdown, we use randomness. Instead of working
+mod 2ℓ for ℓ = Ω(n), we pick a random small modulus q and work mod q. If the number of
+paths is nonzero, with reasonable probability we will have
+                                                ′
+                                      α(n,t) − α(n,t) ̸≡ 0            (mod q)
+
+
+
+                                                       4
+from which the algorithm can infer that there is a path from s to t. In this way, we reduce the
+size of each register to O(log n) bits.
+   If q is not a power of two, not all strings of length ℓ will correspond to values mod q, so we
+must ensure that each register is “valid” before running the algorithm. This problem was solved
+before by Buhrman et. al. [BCK+ 14], but their approach is not fast enough for us. Instead, we
+use a larger modulus dq chosen so that 2ℓ − dq is small, and then draw a random shift β ∈ [2ℓ ]
+(which we record on the worktape) and add β to every register. With high probability over β,
+this ensures every register contains a value less than dq (and otherwise we abort).
+
+Local revertibility Next, we discuss how to achieve local revertibility. After performing all
+edge pushes onto a register Ra=(i+1,v) , the current value of this register is exactly its original
+value τa plus                              X
+                                                 R(i−1,u)
+                                            u:(u,v)∈E
+
+where R(i−1,u) is the current value of the register in the previous layer. Thus, if we receive a
+query for the initial value τa of this register, we can iterate over the in-neighbors of v, subtract
+off the register values of the previous layer, and thus return τa . The time for this operation is
+essentially the product of the in-degree of v and register size. Since we have already reduced
+the register size to O(log n), it suffices to ensure our graph has bounded in-degree, which we
+show we can do with a standard transformation (Lemma 11).
+
+Decreasing the number of registers Finally, as written we use n2 registers, one per vertex
+and timestep. In fact, we can simply use two sets of registers, one for odd and one for even
+timesteps, and alternate. This saves a factor of n in space, but breaks local revertibility. The
+version of our algorithm with this modification is Theorem 17.
+
+1.5 Our Technique: Random Walks
+In this introduction, for simplicity, we will assume the graph G is acyclic and 2-outregular, with
+each vertex having a 0 edge and 1 edge. We will determine the probability that a random walk
+from s ends at t with additive error at most ε.
+   Allocate one bit of the catalytic tape for each vertex. For vertex v, denote this register Rv .
+Run K = ⌈2m/ε⌉ walks from s as follows. At vertex v, we take the edge labeled with the
+current value of Rv , then set Rv ← 1 − Rv . In this way, if we examine walks reaching v over
+the course of the K walks, the next edges taken are 0, 1, 0, 1, . . . or 1, 0, 1, 0, . . .. The top row of
+Figure 2 shows an example of this process, with the bits of the catalytic tape drawn directly on
+the corresponding vertices as ↑ or ↓.
+   Now we can argue that the number of visits to each vertex approximately equals the expected
+number of visits if we had done a truly random walk. A common way to prove this kind of
+result is with a “local consistency check” — see for example Nisan’s Lemma 2.6 [Nis93, CH22].
+   The general idea is that if every vertex is given a pseudorandom bit of 0 approximately as
+many times as it is given a 1, then each vertex is visited approximately the right number of
+times. Our version of this argument appears in the proof of Lemma 24. By a careful analysis we
+show that the number of visits to each vertex is within 2m of its expected value, regardless of the
+number of simulations. Thus after K simulations, we obtain additive error at most 2m/K ≤ ε.
+   Finally, we must restore the catalytic tape. This is done by running the “reverse” of our K
+simulations. We do not literally walk in reverse; rather, we walk forward as before, but slightly
+change the way we supply its random bits, so that each “reverse” walk exactly undoes the effect
+of one normal walk. For details, see Algorithm 2 and Corollary 26.
+
+
+
+
+                                                    5
+                           ↓                                ↓                                 ↓
+              ↓                                    ↑                                ↑
+     ↑                     ↑               ↓                ↓               ↑                  ↑
+              ↑                                    ↑                                ↓
+                           ↓                                ↓                                  ↓
+                               1                                                        1     1     3
+                               4                       1     1   0                      4     4     8
+                  1                    1                         1                  1   1          5
+                                                                                                         1
+                  2                    2       2   2   1
+                                                                 1
+                                                                        1       1
+                                                                                2   2   4          8
+                                                                                                   1     2
+                               1                                                              1    4
+       1                       2           3           1     2   1          0                 2    1
+                                                                                1                  4
+                  1                    1       1                                    1    1          3    1
+                  2                    2           1             0
+                                                                        2       2
+                                                                                    2    4          8    2
+                               1                       0                                3     3    3
+                               4                             0   0                      4     4    8
+
+
+                      probability pv                   count cv , crv                   error ev , erv
+
+Figure 2: Top row: simulated random walks, using one bit of catalytic space per vertex (shown
+          as ↑ or ↓) to alternate between random choices. Bottom row: a comparison to a true
+          random walk, illustrating the parts of Definition 21: visit probabilities pv (left), visit
+          cv and transition crv counts (centre), and errors ev = |cv − 3pv |, erv = |crv − 32 pv | (right).
+
+
+1.6 Summary of Contributions
+From a complexity perspective, neither result places new problems in catalytic logspace. How-
+ever, we view these algorithms as having two main advantages over prior work. First, the
+techniques are simple and clearly demonstrate the power of catalytic computation. Second, this
+simplicity allows us to give concrete bound on their resource usage (both catalytic space and
+time). We view algorithms in catalytic space as worthy of further study; we have no reason to
+suspect our runtimes are optimal.
+
+
+2 Preliminaries
+We denote N = {0, 1, 2, . . . } the natural numbers, and for n ∈ N we denote [n] = {0, 1, . . . , n−1}
+the natural numbers less than n.
+   For a node v in a directed graph, din (v) is the number of incoming and dout (v) is the number
+of outgoing edges.
+   We require a very weak bound on the number of paths in a graph:
+Fact 7. For an n-vertex graph (possibly with self-loops), the number of length-T paths between
+any two vertices is at most Pn = nT .
+  We assume basic familiarity with word-RAM and catalytic machines. For concreteness, we
+give a (not entirely formal) definition of catalytic RAM machines.
+Definition 8 (Catalytic RAM Machine). We say A is a catalytic RAM machine that computes
+a function f : {0, 1}∗ → {0, 1}∗ using T (n) time, S(n) workspace, and W (n) catalytic space if
+it works as follows. The machine is given read-only access to x, read-write access to S(|x|) bits
+of workspace, read-write access to a catalytic tape R of length W (|x|) in initial configuration
+τ , and write-only access to an output tape.
+    Furthermore, we allow the algorithm query access to the catalytic tape, in that it can read
+and write a specified bit in constant time after writing the index of this bit to a dedicated query
+tape. For every x and τ , we have that the machine halts in at most T (|x|) steps with f (x) on
+the output tape and the catalytic tape restored to τ .
+
+
+
+                                                        6
+   Our definition is not powerful enough to allow analysis of runtimes without polylog factors
+from query overheads, and we do not attempt this.
+
+2.1 Catalytic Registers
+It is often convenient for an algorithm to view its catalytic space as consisting of registers
+R1 , R2 , . . . for doing arithmetic over some modulus q. If q is a power of two, this is straightfor-
+ward: allocate log q bits per register. However, our faster randomized connectivity algorithms
+(Theorems 2 and 5) need to work with arbitrary moduli q, which creates a difficulty: if we
+allocate ℓ = ⌈log q⌉ bits of the catalytic tape to each register, some registers may start with
+values outside the range 0, . . . , 2ℓ − 1.
+   Buhrman, Cleve, Koucký, Loff and Speelman [BCK+ 14] have a clever solution to this problem
+which unfortunately is too slow for our purposes. Instead, we do the following.
+   Choose ℓ to be a constant factor larger than ⌈log q⌉, and treat the ℓ-bit string as an element of
+Z/qdZ, where d = d(q, ℓ) is the largest value such that qd ≤ 2ℓ . We say R is valid for (modulus)
+q if its initial value is less than qd, and otherwise we say R is invalid.
+   Our algorithm ensures its registers are valid by applying a shift to all registers simultaneously.
+
+
+Fact 9. For an ℓ-bit register R with initial configuration τ , over a uniformly random shift
+β ∈ [2ℓ ], (τ + β) mod 2ℓ is valid for q with probability greater than 1 − 1/(d + 1).
+
+   Each valid register can be decomposed as having value aq + b; to do arithmetic modulo q, we
+leave a fixed and only change the b part. It is easy to see these operations can be computed in
+simultaneous time O(ℓ)
+                     e    and space O(log ℓ), given q, d as input. For valid registers R, R′ over
+modulus q, we let R ← R ± R′ to be this operation.
+   Now that we can implement registers over arbitrary moduli, the following straightforward
+lemma lets us use them to check whether counts over a much larger domain are nonzero:
+
+Lemma 10. Let V ≤ 2P be arbitrary. For a uniformly random r ∈ [P 2 ], the probability that
+V ≡ 0 (mod r) is at most 1 − O(1/ log P ).
+
+Proof. Note that V can have at most P distinct prime factors, and for every prime q that is not
+one of these factors we have that V ̸≡ 0 (mod q). Moreover, a random element in [S] is prime
+with probability Ω(1/ log S) by the Prime Number Theorem. Thus, if we consider the interval
+[P 2 ], this interval contains at least P 2 /O(log P ) primes, of which at most P divide V , so the
+probability that we draw a prime that does not divide V is at least
+
+                                 P 2 /O(log P ) − P
+                                                    = Ω(1/ log P ).
+                                         P2
+
+2.2 Input Representation
+Because our catalytic algorithms do not have the space to perform otherwise standard transfor-
+mations on the graph (for instance, producing an adjacency list given an adjacency matrix), we
+must be careful with how they access the input. We adopt the model of oracle access, which is
+common in sublinear and local models. We say we have oracle access to a graph G if its vertex
+set is [n] for some n ∈ N, and for any v ∈ [n] we can make the following queries:
+
+   • InDegG (v) (resp. OutDegG (v)) returns the in-degree din (v) (resp. out-degree dout (v)).
+
+   • InNbrG (v, i) (resp. OutNbrG (v, i)) returns the ith in-neighbor (resp. out-neighbor) of v,
+     or ⊥ if this does not exist.
+
+
+
+
+                                                  7
+                       u1                              (u1 , 0)
+                                                                   (v, 1)
+                       u2                              (u2 , 0)
+                                     v       ⇒                              (v, 0)
+                       u3                              (u3 , 0)
+                                                                   (v, 2)
+                       u4                              (u4 , 0)
+
+       Figure 3: Converting a graph to an equivalent one with in-degree bounded by 2.
+
+
+Our connectivity algorithms only use in-edge access to the graph, and our random walk algo-
+rithms only use out-edge access.
+   For the locally revertible connectivity algorithm (Theorem 5), we use that given a graph, we
+can provide oracle access to a modified graph with bounded in-degree:
+
+Lemma 11. Given oracle access to a directed graph G with n vertices and m edges, where every
+vertex has in-degree at most n, there is a simulation of an oracle for a graph G′ on n′ = O(n2 )
+vertices with the following properties:
+
+   • The simulation can answer queries in O(log n) space and O(log n) time, with the exception
+     of OutNbrG′ queries.
+
+   • The maximum in-degree is 2.
+
+   • The diameter is O(n).
+                     e
+
+   • For vertices s, t ∈ [n], there is an s → t path in G if and only if there is an s → t path in
+     G′ . (We have [n] ⊆ [n′ ], so integers s, t representing vertices of G also represent vertices
+     of G′ .)
+
+All but O(m) of the nodes of G′ are isolated (no in- or out-edges), and there is an algorithm to
+list all non-isolated nodes in O(log n) space and O(m
+                                                  e   + n) time.
+
+Proof. We wish to replace each vertex of G with a binary tree, with edges pointing toward the
+root. An edge from u to v will be replaced with an edge from the root of u to one of the leaves
+of v.
+    Suppose a node v ∈ [n] has in-degree at least two, and its in-edges are from nodes u1 ,
+. . . , uInDegG (v) . Then v is represented by vertices in G′ which we will call (v, 0), (v, 1), . . . ,
+(v, InDegG (v) − 2). We create edges to turn these nodes into a binary tree, and add (u1 , 0), . . . ,
+(uInDegG (v) , 0) as leaves, using heap indexing as follows. Every node (v, i) has in-degree two. The
+first in-edge of (v, i) comes either from (v, 2i + 1), or from the “leaf node” (u2i+3−InDegG (v) , 0)
+if 2i + 1 ≥ InDegG (v) − 1. Similarly, the second in-edge comes either from (v, 2i + 2) or from
+(u2i+4−InDegG (v) , 0). See Figure 3.
+    If v has in-degree less than two, it is represented by a single node (v, 0).
+    Our notion of oracle access requires vertices of G′ to be represented as integers in some range
+[n′ ]. We set n′ = n(n − 1). Every integer v ′ ∈ [n′ ] can be written as v ′ = v + ni for a unique
+vertex v ∈ [n] and index i ∈ [n−1]. Define φ(v, n) := v +ni. We identify v ′ with the vertex (v, i)
+described above, or, if i is too big (greater than min{InDegG (v) − 2, 0}), then v ′ is an isolated
+vertex with no in- or out-edges. (This means G′ has more vertices than strictly necessary, but
+it makes it easy to interpret indices in [n′ ] as nodes.)
+    We now verify we can provide oracle access to this new graph. All of the oracle routines
+InDegG′ , OutDegG′ , InNbrG′ , OutNbrG′ first decompose their input as v ′ = φ(v, i). They return
+0 or ⊥ if i > min{InDegG (v) − 2, 0}. Otherwise:
+
+
+
+                                                   8
+   • InDegG′ (φ(v, i)) is is 2, unless InDegG (v) < 2 in which case InDegG′ ((v, 1)) = InDegG (v).
+
+   • OutDegG′ ((v, 0)) = OutDegG (v).
+
+   • For i > 0, OutDegG′ (φ(v, i)) = 1.
+
+   • To compute InNbrG′ (φ(v, i), j), first compute d = InDegG (v), and return ⊥ if j > d.
+     Otherwise, let k = 2i + 1 + j. If k ≥ d, return φ(u, 0) where u = InNbrG (v, k + 2 −
+     InDegG (v)); otherwise, return φ(v, k).
+
+   • One could implement OutNbrG′ (φ(v, i), j) by using InDegG′ and InNbrG′ to exhaustively
+     find all edges out of (v, i), and then return the j-th in lexicographic order. (We do not
+     actually use this operation on the graph G′ .)
+
+Now, we verify G′ has the desired properties. The maximum in-degree is immediate from the
+construction. For every edge u, v in G, there is a length-O(log InDegG (v)) path from φ(u, 0) to
+φ(v, 0) in G′ , since in the tree representing node v, every node has a logarithmic-length path to
+the root (v, 0). It follows that if there is a path from s to t in G, there is a path from φ(s, 0) = s
+to φ(t, 0) = t in G′ . Conversely, if we project every vertex (v, i) to the corresponding vertex v
+in G, then every edge in G′ is projected either to a self-loop or an edge that exists in G, and so
+an s → t path in G′ implies an s → t path in G. To see that the diameter is O(n log n), observe
+that every path p in G′ consists of two kinds of two kinds of edges: edges (v, i) → (v, i′ ) within
+the same tree, and edges (v, 0) → (v ′ , i) between trees. Since the trees have depth O(log n),
+there can never be more than that many edges within trees in a row, and so p corresponds to a
+path a factor of at most O(log n) shorter in G. Since the diameter of G is O(n), the diameter
+of G′ is O(n log n).
+   Finally, all but O(m) nodes in G′ are isolated, since G′ has O(m) edges. These can be
+enumerated efficiently by considering the nodes v ∈ [n] one at a time.
+
+
+3 Deciding Graph Connectivity
+We state our first algorithm, which requires one register per vertex and timestep (but permits
+local revertibility).
+
+Theorem 12. There is a catalytic logspace algorithm that, given ℓ, q, T ∈ N and a graph G
+with n vertices and m edges and vertices s, t, and ℓ-bit registers Ri,u for i ∈ {0, . . . , T } and
+u ∈ V that are valid for modulus q (Section 2.1), returns
+
+                               (#of s → t paths of length T ) mod q.
+                                     e 2 ·T ·(m+n)), and is locally revertible in time O(ℓ·d
+Moreover, the algorithm runs in time O(ℓ                                               e    max ),
+where dmax is the maximum in-degree of G.
+
+Proof. We first implicitly lift G = (V, E) to a layered graph on (n + 1)n vertices, defined as
+follows. We let the vertex set be {0, . . . , n} × V , and the edge set be
+
+                         E ′ = {((i, v), (j, u)) : j = i + 1 and (v, u) ∈ E}.
+
+For every vertex a = (i, v), let Ra be the corresponding register with initial value τa .
+  We then describe the basic algorithm. For an edge a = (i, u), b = (i + 1, v), we let an edge
+push (resp. reverse edge push) be the update where we set
+
+                              Rb ← Rb + Ra      (resp. Rb ← Rb − Ra )
+
+where the arithmetic operations are defined as in Section 2.1.
+
+
+
+                                                  9
+  We let layerPushi (resp. revLayerPushi ) be the operation where we perform an edge
+push (resp. reverse edge push) on every edge from layer i to layer i + 1. We do this by iterating
+over vertices v, and using InNbrG (v) oracle queries to determine the in-neighbors of v, and then
+pushing along these edges.
+  Finally, let incStart(b) be the operation where we set
+
+                                          R(0,s) ← R(0,s) + b.
+
+For each b, we define the push and reverse sequence
+
+                     Pb = (incStart(b), layerPush0 , . . . , layerPushT −1 )
+
+               Rb = (revLayerPushT −1 , . . . , revLayerPush0 , incStart(−b)).
+First, note that the catalytic tape is easy to reset:
+Claim 13. For every value b and register Ra , after executing (Pb , Rb ) we have that Ra = τa .
+
+Proof. It clearly suffices to prove that layerPushi , revLayerPushi preserve the tape config-
+uration. This follows directly from the linearity of addition and the definition of both opera-
+tions.
+
+   Finally, the difference in the final values at a register with b = {0, 1} is exactly the number
+of paths from s to this register:
+Lemma 14. For every i, v, b, let α(i,v),b be the value of R(i,v) after Pb . Then α(i,v),1 − α(i,v),0 is
+exactly the number of length i s → v paths in G, modulo q.
+
+Proof. Note that α(i,v),b is the value of R(i,v) after
+
+                         incStart(b), layerPush0 , . . . , layerPushi−1
+
+since subsequent operations in Pb do not write to R(i,v) .
+   Suppose the claim holds for every vertex in layer i−1. Next, fix an arbitrary vertex w = (i, v),
+and let (u1 , . . . , ur ) ⊆ [V ] be the in-neighbors of v in G. Note that every length-i path from s
+to v decomposes as
+                                               (s, . . . , uj )(uj , v)
+for some unique uj , so the paths are in one-to-one correspondence with length i − 1 paths from
+s to uj for some j.
+   Finally, recall that w has in-neighbors
+
+                                a1 = (i − 1, u1 ), . . . , ar = (i − 1, ur ).
+
+and observe that                                  X
+                                  αw,b ≡ τw +             αaj ,b   (mod q)
+                                                  j∈[r]
+
+and hence                                     X
+                            αw,1 − αw,0 ≡            (αaj ,1 − αaj ,0 )   (mod q)
+                                             j∈[r]
+
+and so by the inductive hypothesis we are done.
+
+  Then the final algorithm is straightforward. We determine and print α(n,t),1 −α(n,t),0 (mod q).
+We compute this value by comparing the ℓ-bit registers bit by bit, each time using the sequence
+Pb , Rb with alternating values of b.
+                                e 2 T · (n + m)) time.
+Lemma 15. The algorithm runs in O(ℓ
+
+
+
+                                                       10
+Proof. Given an edge e and layer i, pushing along this edge takes time O(ℓ),
+                                                                        e    and hence a layer
+push takes time O((m + n) · ℓ). Therefore executing Pb and Rb takes time O(T
+                 e                                                            e · (n + m)ℓ).
+Finally, we invoke both routines ℓ times to compute the final value, so the total runtime is as
+claimed.
+
+  Finally, we show how the algorithm is locally revertible.
+                                                      e · dmax ).
+Lemma 16. The algorithm is locally revertible in time O(ℓ
+
+Proof. Suppose we receive a query to return τa , the initial value of the register Ra=(i,v) . Let
+u1 , . . . , ur be the in-neighbors of v, which we can enumerate over using the oracle for G. The
+register Ra is either in its initial state (in which case we can return its current value without
+modifying the tape), or some push sequence Pb has been executed. In that case, the current
+value of Ra is
+
+                                    Ra = αa,b
+                                                  X
+                                       = τa +             α(i−1,uj ),b
+                                                  j∈[r]
+                                                  X
+                                       = τa +             R(i−1,uj )
+                                                  j∈[r]
+
+where the second equality follows from the definition of Pb , and the third follows from the fact
+that we do not modify registers in layer i − 1 before reverting layer i to the original register
+configuration. Thus, we can recover τa by enumerating over the in-neighbors of v and computing
+                                          X
+                                    Ra −     R(i−1,uj ) = τa .
+                                          j∈[r]
+
+Afterwards, we revert Ra to αa,b and continue execution as before. The time for the query is
+            e · r) = O(ℓ
+bounded by O(ℓ        e · dmax ) as claimed.
+
+  This completes the proof of the desired properties.
+
+   Next, we present algorithm version that avoids lifting the graph, at the cost of not permitting
+local revertibility. In this case, we do not compute the number of s → t paths mod the register
+size, simply a number that is nonzero if a path exists.
+
+Theorem 17. For every T ∈ N and graph G with n vertices and m edges and vertices s, t,
+there is ζG,s,t ∈ N where:
+
+   • ζG,s,t ≤ (n + 1)T , and
+
+   • ζG,s,t is nonzero if and only if there is an s → t path in G of length at most T .
+
+Moreover, there is a catalytic logspace algorithm that, given ℓ, q, T ∈ N and a graph G and
+vertices s, t, and ℓ-bit registers Rσ,v for σ ∈ {0, 1} and v ∈ V that are valid for modulus q,
+returns
+                                            ζG,s,t mod q.
+                                     e 2 · T · (n + m)).
+Moreover, the algorithm runs in time O(ℓ
+
+Proof. We describe the basic algorithm, which is like that of Theorem 12 but uses fewer registers.
+  We define layer push operations given a parity value σ ∈ {0, 1}. For (u, v) ∈ E in some fixed
+order (where we add dummy edges (u, u) for every u), set
+
+                                      R¬σ,v ← Rσ,v + Rσ,u .
+
+
+
+                                                  11
+and then set σ ← ¬σ. We define a reverse layer push as, for the same set of edges, setting
+
+                                          R¬σ,v ← Rσ,v − Rσ,u
+
+and σ ← ¬σ.
+  Next let incStart(b) be the operation where we set
+
+                                             R0,s ← R0,s + b.
+
+For each b, we initialize σ = 0 and define the push and reverse sequence:
+
+     Pb = (incStart(b), layerPush(n) ),              Rb = (revLayerPush(n) , incStart(−b)).
+
+   By essentially the same argument as Claim 13, we have that after executing (Pb , Rb ) for b ∈
+{0, 1}, every register Rσ,v is reset to its initial configuration τσ,v . The runtime is straightforward
+from the description.
+   Finally, we must prove correctness. For every i, let σi ∈ {0, 1} be the parity of the registers
+pushed to in phase i (and note that σ0 = 0).
+Definition 18. For every (σ, v), i, define ζ(σ,v),i recursively as follows. First, set ζ(0,s),0 = 1 and
+for v ̸= s let ζ(0,v),0 = 0. Then for every v define
+                                                                X
+                             ζ(σi+1 ,v),i+1 := ζ(σi−1 ,v),i−1 +    ζ(σi ,u),i .
+                                                                u:(u,v)∈E
+
+  We prove that these values are exactly the register difference after the pushes:
+Lemma 19. Let α(σi ,v),i,b be the value of Rσi ,v after incStart(b), layerPush(i) . For every
+v ∈ V we have
+                           α(σi ,v),i,1 − α(σi ,v),i,0 ≡ ζ(σi ,v),i (mod q).
+
+Proof. For the base case, we have that
+
+                                α(0,v),0,1 − α(0,v),0,0 = I[v = s] = ζ(0,v),0
+
+Now assume this holds for i and i − 1 and consider the i + 1st push. WLOG suppose σi+1 = 0.
+For v ∈ V we have
+                                                  X
+                    α(0,v),i+1,b ≡ α(0,v),i−1,b +      α(1,u),i,b (mod q)
+                                                      u:(u,v)∈E
+
+and hence
+                                                           X
+            α(0,v),i+1,1 − α(0,v),i+1,0 ≡ ζ(0,v),i−1 +               ζ(1,u),i ≡ ζ(1,v),i+1   (mod q).
+                                                         u:(u,v)∈E
+
+   Then a simple inductive argument proves that ζ(σi ,v),i ≤ (n + 1)i , and moreover that the set
+of v for which ζ(σi ,v),i > 0 is exactly those v with an s → v path of length at most i.
+
+3.1 Putting it all together
+We then use these results to prove the main theorems.
+  For the deterministic algorithm, we choose the register size and modulus q large enough so
+that the count of paths mod q is equal to the count of paths.
+Theorem 1. There is a catalytic algorithm that, given a simple directed graph with n vertices
+and m edges together with vertices s, t, decides whether there exists a path from s to t. The
+                                        e 2 ) catalytic space, and runs in time O(n
+algorithm uses O(log n) workspace and O(n                                       e 3 m).
+
+
+
+                                                     12
+Proof. We initialize 2n registers {Rσ,v }σ∈{0,1},v∈V each of size ℓ = ⌈log(n + 1)n + 1⌉ and set
+q = 2ℓ . Since we chose q = 2ℓ , all registers are valid no matter their initial configuration, so we
+immediately invoke Theorem 17 with T = n. If the value obtained is nonzero, we return that
+there is a path, and otherwise return that there is no path. The runtime is immediate from the
+choice of ℓ and T .
+
+  We now give the randomized algorithm.
+Theorem 2. There is a randomized catalytic algorithm that, given a simple directed graph with
+n vertices and m ≥ n edges together with vertices s, t, decides whether there exists a path from s
+to t. The algorithm uses O(log n) workspace and O(n)
+                                                  e      catalytic space, and runs in time O(nm).
+                                                                                           e
+
+Proof. Let Bn = (n + 1)n + 1.
+
+The Algorithm For I = O(log n) iterations (where the specific constant is to be chosen later),
+we proceed as follows. We initialize 2n registers {Rσ,v }σ∈{0,1},v∈V , each of size
+                                          ℓ = 5⌈log Bn ⌉.
+We draw a random modulus q ∈ [log2 Bn ] and store in on the worktape. Let d be the largest
+value such that qd ≤ 2ℓ (which we can compute in time polylog(n) and store on the worktape).
+We have that
+                                           2ℓ
+                                        d≥     > n3
+                                           2q
+Next, we draw a random shift β ∈ [2ℓ ] and store it on the worktape. We add β to each register
+Rσ,v with initial configuration τσ,v and verify that τσ,v + β is valid for q. If not, we subtract β
+from all registers and abort (and return ⊥). Otherwise, we invoke Theorem 17 with this register
+set and T = n. Let the returned value be ζ. We first subtract β from all registers. Then, if
+ζ ̸= 0, we return that there is a path, and otherwise proceed to the next iteration. If we exhaust
+all iterations, we return that there is not a path.
+
+Success Probability We first argue that the algorithm does not abort with high probability.
+There are 2n registers, each of which we shift O(log n) times. By Fact 9, the probability that
+any such shift results in an invalid configuration is at most 2/n3 , so a union bound completes
+the proof.
+  Next, note if ζG,s,t = 0, the algorithm clearly never returns there is a path. Otherwise, for
+each q drawn by the algorithm, by Lemma 10 the probability that ζG,s,t ≡ 0 (mod p) is at most
+(1 − O(1/ log log Bn )) = (1 − 1/O(log n)), and hence choosing I = O(log n) sufficiently large,
+we obtain that with probability at least 1 − 1/100 there is some iteration where we detect a
+nonzero number of paths, and thus succeed.
+  Finally, runtime and space consumption follow directly from the description of the algorithm.
+
+
+  Finally, we finish the proof of the locally revertible algorithm.
+Theorem 5. There is a randomized catalytic algorithm that, given a simple directed graph with
+n vertices and m ≥ n edges together with vertices s, t, decides whether there exists a path from
+s to t. The algorithm uses O(log n) workspace and O(n    e 3 ) catalytic space, and runs in time
+O(nm).
+e        Moreover, the algorithm is locally revertible in time polylog(n).
+Proof. We first modify the input graph G by simulating access to the graph G′ using the query
+oracle of Lemma 11. Let n′ = O(n2 ) be the number of vertices of G′ , let n′′ = O(m) be the
+number of non-isolated vertices, let T = O(n)
+                                         e    be its diameter, and recall that (after virtually
+adding a self-loop on t) it has maximum in-degree 3. Let pn′ = ⌈log Pn′ ⌉ be the logarithm of
+the bound on the number of paths in G′ of Fact 7.
+
+
+
+                                                 13
+The Algorithm For I = O(log n) iterations (where the specific constant is to be chosen later),
+we proceed as follows. First, we initialize the registers we will use by adding a random shift as
+described in Section 2.1. We will have a register corresponding to each layer and vertex in G′ ,
+indexed as
+                                    (i, v) ∈ {0, . . . , T } × [n′ ].
+We allocate n3 total registers on the catalytic tape corresponding to these nodes, but we only
+initialize the T n′′ = O(nm)
+                        e      registers which corresond to non-isolated nodes of G′ . (Recall
+Lemma 11 gives an algorithm for enumerating these vertices in O(m  e   + n) time, amounting to
+O(n(m + n)) time for n layers.) Call a register relevant if it corresponds to (i, v) where v is a
+ e
+non-isolated vertex or v ∈ {s, t}.
+   Each register has size
+                                          ℓ = 5⌈log pn′ ⌉.
+We draw a random modulus q ∈ [p2n′ ] and store in on the worktape. Let d be the largest value
+such that qd ≤ 2ℓ (which we can compute in time polylog(n) and store on the worktape). We
+have that
+                                           2ℓ     m3
+                                       d≥      ≥     .
+                                           2q      2
+Next, we draw a random shift β ∈ [2ℓ ] and store it on the worktape. We add β to each relevant
+register Ra with initial configuration τa , and then verify that each τa + β is valid for q. If not,
+we first subtract β from all relevant registers, and then abort (and return ⊥). Otherwise, we
+invoke Theorem 12 with
+                                       G = G′ ,      T =T
+except we modify it to only push values from relevant registers. Let the returned value be α.
+We restore the catalytic tape by subtracting β from all relevant registers. Then, if α ̸= 0, we
+return there is a path, and otherwise proceed to the next iteration. If we exhaust all iterations,
+we return that there is not a path.
+
+Success Probability We first argue that the algorithm does not abort with high probability.
+Note that there are O(nm)
+                      e       registers, each of which we shift O(log n) times. By Fact 9, the
+probability that any such shift results in an invalid configuration is at most 4/m3 , so a union
+bound completes the proof.
+  Next, let V be the total number of length-n paths from s to t in the modified graph. If
+V = 0, the algorithm clearly never returns there is a path. Otherwise, for each q drawn by the
+algorithm, by Lemma 10 the probability that V ≡ 0 (mod p) is at most (1−O(1/ log pn′ )) = (1−
+1/O(log n)), and hence choosing I = O(log n) sufficiently large, we obtain that with probability
+at least 1 − 1/100 there is some iteration where we detect a nonzero number of paths, and thus
+succeed.
+  Finally, runtime and space consumption follow directly from the description of the algorithm.
+
+Local Revertibility Finally, we argue that the algorithm is locally revertible. Given a query
+on register a, we query the local revertibility routine of Theorem 12 on this register. Since we
+initialized the algorithm of Theorem 12 with Ra in configuration τa + β, it returns this value,
+and we return τa by subtracting the stored shift β. Finally, since G′ has constant degree, the
+time is as claimed.
+
+
+4 Estimating Random Walks
+The bulk of our proof of Theorem 6 is a technique for simulating random walks on acyclic
+graphs:
+
+
+
+                                                14
+Theorem 20 (random walk on a DAG). There is an algorithm which, given a directed acyclic
+graph G with n vertices and m edges, together with vertex s, sink vertex t, and parameter ε > 0,
+returns ρ such that
+                          |ρ − Pr[random walk from s reaches t]| ≤ ε.
+The algorithm runs in time O(nm/ε).
+                               e           It uses O(log(nm/ε)) workspace and O(n  e log(m/ε))
+catalytic space; the algorithm is guaranteed to restore the catalytic tape to its initial state as
+long as the input is valid — in particular, the graph G has no cycles.
+
+   (This version of our algorithm has the curious property that it can be tricked into making
+irreversible changes to its catalytic tape if G has cycles. If this is undesirable, the algorithm
+could be changed to require an efficiently checkable proof that G is acyclic, like a topological
+ordering of its vertices.)
+   The algorithm is described by walk (Algorithm 1) and its subroutine walk once (Algo-
+rithm 2). The prove Theorem 20, we must prove two things for every G, s, t, ε: in Section 4.2,
+we show that walk(G, s, t, ε) gives the correct output, and in Section 4.3, we show that it
+restores the catalytic tape at the end of the computation. Section 4.4 ties the proof together
+and analyzes the time and space used. Section 4.5 proves Theorem 6 by converting any graph
+into a larger acyclic graph, and then in Section 4.6, we explore what happens if we apply our
+technique directly to a graph with cycles, skipping the conversion step.
+
+4.1 Registers
+The algorithm uses one register Rv on the catalytic tape for every vertex v of the graph. We
+allocate ℓ bits to each register, where ℓ = ⌈log K⌉ and K = ⌈2m/ε⌉ is the number of simulations
+run by Algorithm 1. So, each register stores a number in the range 0, . . . , 2ℓ − 1. We choose this
+value of ℓ so that if we increment the value of a register K times, each time adding one modulo
+2ℓ , there is at most one time when it resets to 0 instead of increasing by one. Concretely, this
+is used in the proof of Lemma 22 to bound the error introduced by this reset.
+
+  Algorithm 1: walk(G, s, t, ε). Parameters: graph G, source s, target t, accuracy ε.)
+  1 Let K = ⌈2m/ε⌉.
+  2 nreach ← 0
+      /* Forward phase:     estimate probability of reaching t                               */
+  3 for i ∈ [K] do
+  4    v ← walk once(M, x, s, forward)
+  5    if v = t then
+  6        nreach ← nreach + 1
+  7    end
+  8 end
+    /* Reverse phase: reset the catalytic tape                                               */
+  9 for i ∈ [K] do
+ 10    walk once(M, x, s, reverse)
+ 11 end
+ 12 return nreach /K
+
+
+
+
+4.2 The output is correct
+To evaluate how well walk simulates a random walk on G, we will compare the number of
+times walk once visits each vertex to the probability a true random walk would reach it. We
+will argue that for every vertex v, the algorithm splits its time fairly over the dout (v) different
+
+
+
+                                                15
+  Algorithm 2: walk once(G, s, m). Parameters: graph G, source s, mode m ∈
+  {forward, reverse}. Returns a sink vertex of G. (This algorithm modifies the cat-
+  alytic tape, so it is not a catalytic algorithm. However, the changes are reversible, so
+  it can be used as a subroutine in a catalytic algorithm.)
+  1 Registers: one register Rv in [2ℓ ] for every vertex v; see Section 4.1.
+  2 v ←s
+  3 while OutDeg(v) > 0 do
+       /* Choose an outgoing edge based on Rv , and update Rv .                                   */
+  4    if m = forward then
+  5       r ← Rv mod OutDeg(v)
+  6       Rv ← (Rv + 1) mod 2ℓ
+  7    else /* m = reverse                                                                        */
+  8       Rv ← (Rv − 1) mod 2ℓ
+  9       r ← Rv mod OutDeg(v)
+ 10    end
+ 11    v ← OutNbrG (v, r)
+ 12 end
+ 13 return v
+
+
+
+
+outgoing edges when it takes a step on line 2, from which it will follow that our simulation is
+sufficiently accurate.
+   Throughout this section, fix G, s, t and ε. Fix an initial content of the catalytic tape τ , and
+let Rv be the ℓ-bit register allocated to vertex v with initial value τv .
+   Let K = ⌈2m/ε⌉ as in walk.
+   The following definition establishes some notation to help reason about the accuracy of the
+simulation. It is illustrated in Figure 2.
+
+Definition 21 (visit probability pv , visit count cv , error ev , transition count crv , transition error
+erv ). Let pv be the probability that a random walk starting at s reaches a vertex v.
+    Let cv be the number of times walk once visits v during the forward phase of walk (lines
+3–8). (A “visit” to the vertex stored in the variable v occurs whenever walk once evaluates
+the while loop condition on line 3.)
+    Define the error ev = |cv − Kpv |.
+    For r ∈ [dout (v)], let crv be the number of those visits for which the variable r had the given
+                                             Pdout (v)−1 r
+value on line 2 of walk once (so cv = r=0                cv unless v is a sink). crv counts transitions
+where the algorithm followed the r-th outgoing edge from v.
+    Define the transition error erv = |crv − Kpv / dout (v)|.
+
+Lemma 22. For every vertex v and r ∈ [dout (v)], erv ≤ 2 + ev / dout (v).
+
+Proof. Let us temporarily imagine the register Rv always stores a value in [dout (v)], and that
+each time walk once visits v, line 2 increments it as Rv ← (Rv + 1) mod dout (v) instead of
+incrementing modulo 2ℓ . This causes the value r to cycle through the values 0, . . . , dout (v) − 1,
+so that on the t-th visit to v, r = (τv + t − 1) mod dout (v), where τv is the starting value of Rv
+from the catalytic tape. As a result, any two transition counts must differ by at most one:
+                                                      ′
+                                             |crv − crv | ≤ 1   (pretending Rv ∈ [dout (v)]).          (1)
+
+   In fact, Rv cycles through the values 0, . . . , 2ℓ . As a result r cycles through the values
+0, . . . , dout (v) − 1 in order, with one exception: if register Rv cycles from 2ℓ−1 to 0, then the
+
+
+
+
+                                                   16
+cycle is interrupted. Since 2ℓ ≥ K, this can happen at most once. So, instead of Eq. (1), we
+have have that
+                                                       ′
+                                             |crv − crv | ≤ 2.
+               Pdout (v)−1 r
+  Since cv = r=0          cv , it follows that
+
+                                          dout (v)−1       ′                    dout (v)−1
+                        cv                   X           crv         1             X                  ′
+              crv −            = crv −                          ≤                            |crv − crv | < 2.
+                      dout (v)                         dout (v)   dout (v)
+                                             r′ =0                                r′ =0
+
+and so
+                           Kpv               cv         cv      Kpv           ev
+            erv = crv −            ≤ crv −          +         −         <2+          .
+                          dout (v)         dout (v)   dout (v) dout (v)     dout (v)
+
+Lemma 23. Let (u1 , v), . . . , (ud , v) be allPedges incoming to a vertex v, where each (ui , v) is the
+ri -th outgoing edge from ui . Then ev ≤ di=1 eruii .
+
+Proof. Using the facts that cv = di=1 cruii and pv = di=1 pui / dout (ui ), we have:
+                                      P                   P
+
+                              d
+                              X                                       m
+                                                                      X                                     d
+                                                                                                            X
+       ev = |cv − Kpv | =           (cruii − Kpui / dout (ui ))   ≤         |cruii − Kpui / dout (ui )| =          eruii
+                              i=1                                     i=1                                    i=1
+
+Lemma 24. The final value nreach /K returned by walk on line 1 is within additive error ε of
+the true visit probability pt .
+Proof. We prove this from Lemmas 22 and 23 using an induction argument.
+  Let V be the set of vertices of G. Let v0 , v1 , . . . , vn be a topological order on V ending with
+the sink vertex t. That is, for any edge (u, v), u appears before v in the order, and vn = t.
+  For i ∈ {0, 1, . . . , n − 1}, consider the cut of G with vertices v0 , . . . , vi on the left and
+vi+1 , . . . , vn on the right. We are interested in the total error over all the transitions which
+cross each such cut.
+  Let Fi ⊆ {(v, r) | v ∈ V, r ∈ [dout (v)]} be the set of transitions which cross the cut. That is,
+a pair (v, r) is in Fi if v is on the left of the cut and the r-th outgoing edge from v leads to a
+vertex on the     Pright of the cut. See Figure 4.
+  Let Di = ij=0 dout (v): that is, Di is the number of edges that originate from the left side of
+the cut (whether  P or not they cross the cut).
+  Let σi = (v,r)∈Fi erv , recalling from Definition 21 that erv = |crv − Kpv / dout (v)|). We will
+show by induction that σi ≤ 2Di for all i.
+                        Pdout (v0 ) r
+  Base case: σ0 = r=0              ev0 . We know cv0 = K and pv0 = 1, so ev0 = 0 and so by Lemma 22,
+σ0 ≤ 2 dout (v0 ).
+  Induction step: Fix i ∈ [n − 1] and assume σi ≤ 2(i + 1). Let (vj1 , vi ), . . . , (vjd , vi ) be the
+edges incoming to vi , where each (vjk , vi ) is the rk -th outgoing edge from vjk . Those are the
+                                                                                  Pdout (vi )−1 r Pd
+transitions that contribute to σi but not σi+1 , so we have σi+1 = σi + r=0                    evi − k=1 ervkj .
+                                                                                                              k
+From Lemma 22, we have
+                                         dout (vi )−1
+                                            X
+                                                      ervi ≤ 2 dout (vi ) + evi ,
+                                            r=0
+and so applying Lemma 23 gives
+                                                         d
+                                                         X
+                  σi+1 ≤ σi + 2 dout (vi ) + evi −             ervkj ≤ σi + 2 dout (vi ) ≤ 2Di+1
+                                                                  k
+                                                         k=1
+
+completing the induction.
+
+
+
+                                                          17
+                                      v3                              v3
+                              v1                  v6             v1          v6
+                     v0               v4                    v0        v4
+                              v2                  v7             v2          v7
+                                      v5                              v5
+
+Figure 4: Two steps in the induction argument in the proof of Lemma 24. On the left, i = 2
+          and on the right, i = 3. In each case, Fi consists of the edges that cross the dashed
+          line, and σi is the sum of the errors on those edges.
+
+
+ In particular, σn−1 ≤ 2m. The corresponding set of edges Fn−1 are exactly vertex t’s in-edges.
+Therefore, by Lemma 23, et is at most
+                                    X
+                                         erv = σn−1 ≤ 2m
+                                     (v,r)∈Fn−1
+
+When walk reaches line 1, nreach = ct , and so the algorithm returns ct /K. This is within ε of
+pt because
+                              nreach          et      2m
+                                     − pt =      ≤          ≤ ε.
+                                K             K    ⌈2m/ε⌉
+
+4.3 The catalytic tape is restored.
+walk restores its catalytic tape when it finishes. To see this, the following is enough:
+
+Lemma 25. Running walk once(G, s, t, forward) then walk once(G, s, t, reverse) leaves
+all register values Rv with the same values they started with.
+
+Proof. It is enough to show both calls to walk once visit the same sequence of vertices,
+since then each register is incremented and decremented the same number of times. (We say
+walk once “visits” vertex v each time the loop condition on line 3 is evaluated.)
+   Loosely speaking, this is true because each time walk once(G, s, reverse) decides which out-
+going edge OutNbrG (v, r) to follow, it first (line 2) undoes the change made by walk once(G,
+s, forward), and so it ends up choosing the same edge index r. This argument relies on the fact
+that a single run of walk once never modifies the same register Rv more than once, which
+follows from the fact that G has no cycles.
+   To make this more precise, let v0 , . . . , vt be the vertices visited by walk once(G, s, forward),
+and v0′ , . . . , vt′ ′ be the vertices visited by the subsequent call to walk once(G, s, reverse). We
+show by induction that vi = vi′ for each i, so that in particular the main loop ends at the same
+sink vertex in each case and so t = t′ .
+   To begin with, v0 = v0′ = s. Now assume vi = vi′ . If vi is a sink, both subroutine calls halt and
+we are finished. Otherwise, we must show the same value r is chosen both times. Since neither
+subroutine call made any other changes to Rv , when the second subroutine call subtracts one
+from Rv on line 2, it exactly cancels out the only change made by the first subroutine call on
+line 2, and so the same value r is recovered, and so the same next step is taken: vi+1 = vi+1   ′ .
+
+
+Corollary 26. walk leaves its catalytic tape unchanged.
+
+Proof. This is the same as saying the final values of all registers Rv equal the initial values.
+  By induction on K, we can see that K calls to walk once(G, s, forward) followed by K
+calls to walk once(G, s, reverse) has no net effect on the registers Rv . For K = 0 this is clear.
+Lemma 25 provides the induction step. That is, K + 1 calls to each can be decomposed as (1)
+
+
+
+                                                       18
+K calls to walk once(G, s, forward), then (2) a single call to each, which by Lemma 25 has
+no net effect, then (3) K calls to walk once(G, s, reverse). Since (2) has no effect, we are left
+with K calls each, which by the induction hypothesis have no net effect.
+
+4.4 Proof of Theorem 20 (random walk on a DAG)
+Lemma 24 proves that walk gives a correct answer, and Corollary 26 proves that it restores
+its catalytic tape. The runtime is dominated by 2K calls to walk once, each of which visits
+each vertex of G at most once. Visiting a vertex means executing one iteration of the main loop
+of walk once, which takes polylog(n + m) time, so the total run time is O(nKe      polylog m) =
+           6
+O(nm/ε). Each register takes O(ℓ) = O(log(m/ε)) bits of the catalytic tape (Section 4.1), for
+ e
+a total of O(n
+            e log(m/ε)) catalytic space The working memory only includes a constant number
+of variables nreach , v, etc, each taking O(log(nm/ε)) working memory.
+
+4.5 Proof of Theorem 6 (random walk on a general graph)
+For convenience, we restate the theorem here:
+Theorem 6 (random walk on a general graph). There is a catalytic algorithm that, given a
+graph with n vertices and m ≥ n edges, together with vertices s, t and parameters T ∈ N, ε > 0,
+returns ρ such that
+                     |ρ − Pr[T -step random walk from s ends at t]| ≤ ε.
+The algorithm runs in time O(mT
+                           e      2 /ε) and uses O(log(mT /ε)) workspace and O(nT
+                                                                             e    · log(m/ε))
+catalytic space.
+Proof. We construct an acyclic graph G′ = (V ′ , E ′ ) by creating T + 1 copies of the input graph
+G = (V, E) and arranging them in layers, with edges going from each layer i to layer i + 1. That
+is, V ′ = [T + 1] × V , and E ′ = {((i, u), (i + 1, v)) | t ∈ [T ], (u, v) ∈ E}.
+   We then run walk (Algorithm 1) on the graph G′ , using start vertex (0, s) and sink vertex
+(T, t), and keeping the same parameter ε. Since a random walk on G′ from s to a sink is
+equivalent to a T -step random walk on G, the proof of Theorem 20 implies the algorithm will
+estimate the probability that a T -step random walk ends at node t witin the required additive
+error bound of ε. The same proof also implies our algorithm is catalytic.
+   The space bounds (O(log nmT /ε) working space and O(nT       e       log(m/ε)) catalytic space) follow
+                                                     ′
+directly from the proof of Theorem 20, since G has nT nodes. The runtime is the time needed
+to run walk once K = O(mT /ε) times. Each call to walk once takes O(T             e ) time, since every
+walk will have T steps. So, the total runtime is O(mT /ε).
+                                                       e      2
+
+
+
+4.6 What if we don’t eliminate cycles?
+The proof of our algorithm’s correctness relies on the graph being acyclic, and so when we are
+given a general graph, we are forced to pay a penalty in space and time to convert it to an
+acyclic one. It is tempting to try avoiding the penalty by running the algorithm directly on a
+graph with cycles.
+   As it turns out, we end up with an algorithm that is not catalytic, but still accurately
+simulates a random walk, in the sense that it approaches the graph’s stationary distribution:
+see Theorem 28.
+   It would be interesting to try to modify this algorithm to be catalytic without incurring a
+time or space penalty. This seems challenging, because it is possible to construct a graph that
+causes walk once to lose information that was stored on the catalytic tape: two different
+initializations of the registers Rv lead to the same final register values, and so recovery is
+impossible. See Figure 5.
+ 6
+     It also uses O(n
+                  e polylog m) time to count the number of edges m in order to compute K.
+
+
+
+
+                                                      19
+                            ↑                           ↑
+                                     ↓            ⇒               ↑
+
+
+
+
+                            ↓                           ↑
+                                     ↑            ⇒               ↑
+
+
+
+Figure 5: An example showing why the algorithm of Theorem 28 can’t restore its register values,
+          and so is not catalytic. Two runs of the algorithm for T ′ = 4 steps are shown. Left:
+          two different ways to initialize two of the catalytic registers, with ↑, ↓ representing the
+          possible values as in Figure 2. Right: the resulting walks highlighted in blue, and the
+          final values of those registers. The final register values are the same, so the algorithm
+          cannot know which version on the left to restore the registers to.
+
+
+  To describe the behaviour of this new algorithm, we first define four terms:
+Definition 27 (probability vector, stochastic matrix, stationary distribution, mixing time).
+A probability vector v ∈ Rn is any vector with nonnegative entries and |v|1 = 1. A matrix
+W ∈ Rn×n is (left) stochastic if every column is a probability vector. The stationary distribution
+of a stochastic matrix W ∈ Rn×n is any probability vector π such that W π = π. We say W
+mixes in time T with error ε if the stationary distribution π is unique and for every probability
+vector, |W T v − π| ≤ ε. (Here, W T is the T -th power of W , not its transpose.)
+  We remark that our definition of mixing time implies the Markov chain is ergodic.
+Theorem 28. There is an algorithm which, given a graph G with n vertices and m edges
+together with vertex v ∗ and parameters T, δ ∈ N, returns a number ρ which approximates the
+stationary probability at v ∗ in the following sense. If the random walk on G has stationary
+distribution π and mixes in time T with accuracy ε, then
+
+                                         |ρ − π(v ∗ )| ≤ ε + δ.
+
+The algorithm runs in time O(T
+                           e m/δ) and uses space O(n).
+                                                 e
+
+Proof. We modify the algorithm for Theorem 20 so that instead of doing K walks starting at a
+node s and ending at a sink, our new algorithm does a single long walk for T ′ = ⌈T (m + 2)/δ⌉
+steps, and counts the number of visits to v ∗ . We give the algorithm as Algorithm 3.
+   For simplicity, we have each register Rv store a value in [dout (v)] rather than forcing the range
+of a register to be a power of two as we did in Section 4.1 for Algorithm 2. (We could have
+done that, using the same technique, but it is not useful in this case since our algorithm would
+still not be catalytic.)
+   The time and space used by this algorithm are clear enough. It remains only to prove the
+final value of nvisit /T ′ is within ε + δ of the stationary probability π(v∗).
+   Let W ∈ Rn×n be the random walk matrix of G. The idea behind the argument that follows
+is that if c ∈ Nn counts the number of visits to each node, then since the algorithm gives equal
+attention to all of a node’s outgoing edges, |W c − c| is not too big, from which it follows that c
+approximates the stationary distribution.
+   We begin by introducing notation for counting visits to edges and vertices. Let V be the set
+of vertices of G.
+
+
+
+                                                  20
+  Algorithm 3: walk stationary(G, v ∗ , T, v ∗ , δ). Parameters: graph G, target ver-
+  tex v ∗ , mixing time T , accuracy δ. Returns a number in [0, 1].
+  1 Registers: one register Rv in [dout (v)] for every vertex v.
+  2 Let T ′ = ⌈T (m + 2)/δ⌉
+  3 Initialize v to any node.
+  4 nvisit ← 0
+  5 for t ← 1 to T ′ do
+  6    if v = v ∗ then
+  7       nvisit ← nvisit + 1
+  8    end
+       /* Choose an outgoing edge based on Rv , and update Rv .                                           */
+  9    r ← Rv mod OutDeg(v)
+ 10    Rv ← (Rv + 1) mod 2ℓ
+ 11    v ← OutNbrG (v, r)
+ 12 end
+ 13 return nvisit /T ′
+
+
+
+   For an edge (u, w), let c(u, w) be the number of times the variable v changes from u to w on
+line 3; in other words, the number of times the algorithm “walks” from u to w.
+   Counting visits to vertices raises a subtle distinction. For vertex w, let cbefore (w) be the
+number of times the variable v equals w when the condition at line 3 is evaluated, and let
+cafter (w) be the number of times v equals w after line 3 is evaluated, so that
+                                   X                              X
+                     cbefore (u) =     c(u, w) and cafter (w) =      c(u, w).
+                                      w∈V                                   u∈V
+
+We think of both cbefore (w) and cafter (w) as “number of visits”, and they disagree only at
+the start and end of the walk the algorithm followed. Specifically, let v0 be the value v was
+initialized to, and let vend be its value at the end of the algorithm. Then if v0 ̸= vend , then
+cafter (v0 ) = cbefore (v0 ) − 1, cafter (vend ) = cbefore (vend ) + 1, and cbefore (w) = cafter (w) for all other
+vertices. (If v0 = vend , then cbefore and cafter agree on that vertex too.)
+   Similar to Algorithm 1, an important property of Algorithm 3 is that for every node u, it
+uses all outgoing edges from u almost the same number of times, with the counts differing by
+at most one: so |c(u, w) − cbefore (u)/ dout (u)| < 1. Summing over u then gives
+                                              X
+                               cafter (w) −         cbefore (u)/ dout (u) ≤ din (w)
+                                              u∈V
+
+At this                                                                      n
+     Ppoint, it becomes useful to think of cbefore , cafter as vectors in N . From this point of
+view, u∈V cbefore (u)/ dout (u) is just the w-th coordinate of W cbefore , and so, summing over all
+nodes w, we have                                           X
+                              |cafter − W cbefore |1 ≤ m =    din (w)
+                                                                   w∈V
+Now, |cbefore − cafter | ≤ 2, so
+                                       |cbefore − W cbefore |1 ≤ m + 2.
+Since W does not increase 1-norms, it follows that
+                                    |W t cbefore − W t+1 cbefore |1 ≤ m + 2
+for every t ∈ N, and so
+                                              T
+                                              X −1
+                                T
+                  |cbefore − W cbefore | ≤           |W t cbefore − W t+1 cbefore | ≤ T (m + 2)
+                                               t=0
+
+
+
+
+                                                         21
+and so
+                              cbefore      cbefore   T (m + 2)
+                                      − WT         ≤           ≤ δ.
+                                T′           T′          T′
+Since W mixes in time T with accuracy ε, we have that |W T cbefore /T ′ − π| ≤ ε and so
+                                       cbefore
+                                               − π ≤ ε + δ.
+                                         T′
+Since the algorithm returns the v ∗ -th coordinate of cbefore , its answer is within additive error
+ε + δ of π(v ∗ ).
+
+
+5 Future Directions
+We hope these examples will inspire others to find new efficient catalytic algorithms for these
+or other problems. In particular, it would be interesting to avoid the overhead in Theorem 6
+from converting to an acyclic graph — Theorem 28 attempts this, but the algorithm fails to
+be catalytic. For connectivity, our algorithms are all incomparable (in speed, randomness, and
+revertibility). It would be interesting to obtain a best of both worlds result.
+
+
+Acknowledgements
+E.P. thanks Ryan Williams for encouragement to think about algorithms in CL and useful
+discussions, and Ian Mertz for the suggestion to work over different moduli. J.C. thanks Michal
+Koucký and the CCC reviewers for useful suggestions.
+
+
+References
+[BCK+ 14] Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, and Florian Speelman.
+          Computing with a full memory: catalytic space. In Proceedings of the Forty-Sixth
+          Annual ACM Symposium on Theory of Computing, STOC ’14, page 857–866, New
+          York, NY, USA, 2014. Association for Computing Machinery.
+
+[CH22]     Kuan Cheng and William M. Hoza. Hitting sets give two-sided derandomization of
+           small space. Adv. Math. Commun., 18:1–32, 2022.
+
+[CLMP24] James Cook, Jiatu Li, Ian Mertz, and Edward Pyne. The structure of catalytic
+         space: Capturing randomness and time via compression. Electronic Colloquium on
+         Computational Complexity: ECCC, 2024.
+
+[Coo]      James Cook. How to borrow memory. https://www.falsifian.org/blog/2021/
+           06/04/catalytic/.
+
+[Coo25]    James Cook. Another way to show BPL ⊆ CL and BPL ⊆ P. Electron. Colloquium
+           Comput. Complex., TR25-016, 2025.
+
+[DPT24]    Dean Doron, Edward Pyne, and Roei Tell. Opening up the distinguisher: A hardness
+           to randomness approach for BPL=L that uses properties of BPL. In Proceedings
+           of the 56th Annual ACM Symposium on Theory of Computing, STOC 2024, page
+           2039–2049, New York, NY, USA, 2024. Association for Computing Machinery.
+
+[KMPS25] Michal Koucký, Ian Mertz, Edward Pyne, and Sasha Sami. Collapsing catalytic
+         classes. Electron. Colloquium Comput. Complex., TR25-019, 2025.
+
+
+
+
+                                                22
+[Mer23]   Ian Mertz. Reusing space: Techniques and open problems. Bulletin of EATCS,
+          141(3), 2023.
+
+[Nis93]   Noam Nisan. On read once vs. multiple access to randomness in logspace. Theoretical
+          Computer Science, 107(1):135–144, 1993.
+
+[Pyn24]   Edward Pyne. Derandomizing Logspace with a Small Shared Hard Drive. In Rahul
+          Santhanam, editor, 39th Computational Complexity Conference (CCC 2024), volume
+          300 of Leibniz International Proceedings in Informatics (LIPIcs), pages 4:1–4:20,
+          Dagstuhl, Germany, 2024. Schloss Dagstuhl – Leibniz-Zentrum für Informatik.
+
+[Wig92]   Avi Wigderson. The complexity of graph connectivity. In Mathematical Foundations
+          of Computer Science (MFCS), volume 629 of Lecture Notes in Computer Science,
+          pages 112–132. Springer, 1992.
+
+
+
+
+                                            23
+

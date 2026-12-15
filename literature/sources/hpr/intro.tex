@@ -1,0 +1,109 @@
+\section{Introduction}
+\label{sec:intro}
+
+Space, unlike time, is a reusable resource. 
+{\em Catalytic computing} studies the task of computing given a large amount of full memory, which may be modified but must appear unchanged at the end of the computation. 
+A series of breakthrough results, initiated by Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS14}, show that access to such full, {\em catalytic} space enables using less {\em free} space (ordinary space that can be overwritten and erased) to solve problems than otherwise known. For example, Buhrman et al.~\cite{BCKLS14} evaluate any uniform $\TC^1$ circuit with $O(\log n)$ free space and $\poly(n)$ catalytic space, while this task---which contains a complete problem for non-deterministic logspace ($\NL$)---is not known to be solvable with $o(\log^{2} n)$ free space alone. 
+
+The power of catalytic space remains wide open. For instance, letting catalytic logspace ($\CL$) be the set of problems solvable in $O(\log n)$ free space and $\poly(n)$ catalytic space, it would be consistent with current knowledge both that all polynomial-time computations can be solved in $\CL$ (i.e., $\mathsf{P} \subseteq \CL$) or that $\CL$ is no stronger than the class of computations done in $O(\log^2 n)$ parallel time  (i.e., $\CL\subseteq \NC^2$).
+One critical question towards understanding this power is: how small can catalytic space be for it to be useful? 
+
+\medskip
+
+In this paper, we draw a new connection between catalytic computing and cryptography. Building on this connection,  we obtain a new catalytic algorithm for the tree evaluation problem, abbreviated \tep~\cite{CMWBS12}. 
+\tep has become a central protagonist in  complexity theory for its roles in\begin{itemize}[leftmargin=*]
+    \item aiming to separate polynomial time $\mathsf{P}=\Time(\poly(n))$ and logarithmic space $\mathsf{L}=\Space(O(\log n))$~\cite{CM23} and
+    \item giving new tradeoffs between space and time, namely that $\Time(T(n)) \subseteq \Space(\sqrt{T(n) \log T(n)})$~\cite{Wil25}.
+\end{itemize} 
+This work shows that  {\em logarithmic} free space and {\em subpolynomial} catalytic space suffice to solve \tep:
+
+\begin{theorem}\label{thm:intro}
+    For every $\epsilon > 0$, \tep can be solved in $O(\log n)$ free space, $2^{O(\log^{\epsilon} n)}$ catalytic space, and $\poly(n)$ runtime. (See~\cref{cor:eps} for a parameterized statement.)
+\end{theorem}
+
+ By contrast, the one-hot algorithm of Cook and Mertz~\cite[Theorem 1]{CM20}, run on a catalytic tape, solves \tep with superpolynomially more catalytic space: it uses $O(\log n)$ free space, $O(\sqrt{n})$ catalytic space, and polynomial runtime.\footnote{Evaluating a circuit for \tep with the catalytic algorithm of Buhrman et al.~\cite{BCKLS14} gives a similar result, but with $\poly(n)$ catalytic space.} At the same time, a later algorithm of Cook and Mertz~\cite{CM23} solves \tep with no catalytic space, but  with more free space and superpolynomially larger runtime than \cref{thm:intro}: it requires $O(\log n \cdot \log\log n)$ space and $n^{O(\log \log n)}$ time. 
+
+Our algorithm also admits smooth tradeoffs that shrink the catalytic space at the expense of increasing the free space and the runtime.
+For example, it implies the following new result:
+\begin{theorem}\label{thm:intro-balance}
+    \tep can be solved in $O(\log n \sqrt{\log \log n} \log \log \log n)$ free space, $\exp(\exp(O(\sqrt{\log \log n})))$ catalytic space, and $n^{O(\sqrt{\log \log n})}$ time. (See~\cref{cor:sqrt} for a parameterized statement.)
+\end{theorem}
+
+\medskip 
+Two direct implications follow from our new catalytic algorithm for tree evaluation:
+
+\paragraph{1. New time-space tradeoffs in the catalytic-space model.} Following the seminal reduction of Williams~\cite{Wil25}, our result implies the following corollary:
+
+    \begin{corollary}\label{cor:TSintro}
+    Let $T = T(n) \geq n$. Every language decided by a multitape Turing machine in time $T$ can be decided in $O(\sqrt{T})$ free space, $2^{O(T^{\epsilon})}$ catalytic space, and $2^{O(\sqrt{T})}$ time, for every $\epsilon > 0$. (See~\cref{cor:TS}.)
+    \end{corollary}
+
+    Relative to Williams' result, this shrinks the free space by a factor of $O(\sqrt{\log T})$ and shrinks the runtime by superpolynomial factors---his simulation runs in time $2^{O(\sqrt{T\log T})}$, against our $2^{O(\sqrt{T})}$---at the expense of introducing a large catalytic tape. Separately, combining the reduction of Williams with the one-hot algorithm of~\cite{CM20} gives that $\Time(T)$ can be decided with $O(\sqrt{T})$ free space and $2^{O(\sqrt{T})}$ catalytic space. Compared to this result, we shrink the catalytic tape by a superpolynomial factor. We state analogous tradeoffs for catalytic circuit evaluation.
+    
+\paragraph{2. A modular framework for tree evaluation.} Our algorithm is an instance of a general framework that reduces tree evaluation to two combinatorial objects: matching-vector families and \emph{decoders}, a new object closely resembling the decoding polynomials used for matching-vector codes. The framework generalizes the breakthrough algorithm of Cook and Mertz~\cite{CM23}, and it lets us apply tools from coding theory and cryptography to questions in catalytic computing.
+
+    In particular, the core machinery driving our new catalytic \tep algorithm is a family of {\em matching vectors}~\cite{DBLP:journals/combinatorica/Grolmusz00}; informally, this is a collection of vectors whose inner products over composite moduli fall in a restricted set. Matching vectors give rise to the best known locally-decodable codes in the low query-complexity regime~\cite{DGY11} and to the most communication-efficient information-theoretic private-information-retrieval (PIR) schemes in the few-server regime~\cite{DG16,GKS25}. We observe that an algorithm at the heart of Cook-Mertz's \tep mirrors Reed-Muller PIR; by extending this connection to other PIR schemes---including Efremenko's matching-vector protocols---we obtain new tradeoffs among time, space, and catalytic space for tree evaluation.
+
+    In this framework, the parameters of the two ingredients directly determine the resources of the resulting algorithm. Each node of the tree is evaluated with a number of recursive calls proportional to the decoder's sparsity, and the recursion stores only a term index and a few residues modulo $m$ per level, so the sparsity (together with the modulus $m$) determines the free space and the running time. The algorithm's registers hold vectors from the matching-vector family, so their dimension determines the catalytic space. This refines the encoding-based view of Cook and Mertz~\cite{CM21}, in which an algorithm's cost is governed by the length of an encoding of values as vectors and by the degree of the node functions under that encoding; in our framework, the matching-vector dimension and the decoder sparsity play these two roles. \Cref{tab:framework} places three algorithms in this framework.
+
+    Viewed this way, the two earlier algorithms of Cook and Mertz sit at opposite corners of a tradeoff. The one-hot algorithm of~\cite{CM20} pairs a decoder of constant sparsity with vectors of polynomial dimension, so it needs polynomial catalytic space. The algorithm of~\cite{CM23} uses vectors of low dimension, so it needs no catalytic tape, but its decoder has polylogarithmic sparsity over a polylogarithmic prime modulus, which costs it super-logarithmic space and super-polynomial time. Our algorithm uses matching vectors over a constant composite modulus, which give constant sparsity and subpolynomial dimension at the same time. The same framework also recovers the Stoeckl--Goldreich improvement~\cite{Stoeckl,Gol24TE} of the Cook--Mertz algorithm, by grouping levels of the tree into nodes of higher fan-in and decoding sums of more than two scores (\cref{sec:blocking}).
+
+\begin{table}[t]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        & Shared modulus & \begin{tabular}[b]{@{}c@{}}Matching-vector\\ dimension\end{tabular} & \begin{tabular}[b]{@{}c@{}}Decoder\\ sparsity\end{tabular} & Free space & Catalytic space & Time \\
+        \midrule
+        \cite[Thm.~1]{CM20} & $O(1)$ & $O(\sqrt{n})$ & $O(1)$ & $O(\log n)$ & $O(\sqrt{n})$ & $\poly(n)$ \\
+        \cite{CM23} & prime, $\polylog(n)$ & $O(\frac{\log n}{\log\log n})$ & $\polylog(n)$ & $O(\log n \log\log n)$ & none & $n^{O(\log\log n)}$ \\
+        This work & composite, $O(1)$ & $2^{O(\log^{\eps} n)}$ & $O(1)$ & $O(\log n)$ & $2^{O(\log^{\eps} n)}$ & $\poly(n)$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Three tree-evaluation algorithms viewed through our framework, on inputs of length $n$. The row for~\cite{CM20} reads its one-hot algorithm in our terms (\cref{sec:overview:mv}).}
+    \label{tab:framework}
+\end{table}
+    
+    Our result is the first use of such techniques in catalytic computing.  We view this connection, and the framework it yields, as the main contribution of the paper, and we are optimistic for further applications and links between information-theoretic cryptography, coding theory, and catalytic computing. Because the framework is modular, better ingredients translate directly into better algorithms. For example, there is a large gap between known upper and lower bounds for matching-vector families, and shorter families would directly improve our algorithm---even up to the point of speeding up Cook-Mertz to polynomial time, with no loss in space. In the terms of~\cref{tab:framework}, such a family would keep our constant modulus and sparsity while bringing the dimension down to $O(\log n \log\log n)$, small enough to hold the registers in free space. 
+
+\begin{theorem}[Informal]\label{thm:inf}
+	Suppose that (sufficiently uniform) matching-vector families over a constant composite modulus exist, with dimension not ruled out by known lower bounds. Then, \tep can be solved in $O(\log n \log\log n)$ ordinary space and polynomial time, with no catalytic tape at all. (See~\Cref{cor:betterMV}.)
+\end{theorem}
+
+The same accounting also exposes this framework's limits as a route to putting \tep in logspace. For a constant modulus, the lower bound of Bhowmick, Dvir, and Lovett~\cite{DBLP:journals/siamcomp/0001DL14}, which the work of Gowers, Green, Manners, and Tao~\cite{gowers2024conjecture} makes unconditional, shows that the dimension assumed in~\cref{thm:inf} is optimal up to constant factors; so within this framework, $O(\log n\log\log n)$ is the best ordinary-space bound attainable with a constant modulus.
+
+\subsection{Related Work}
+\label{sec:intro:rel}
+\label{sec:bg:rel}
+
+\paragraph{Algorithms for tree evaluation.}
+There has been extensive work on algorithms~\cite{Bar89,BC92,CMWBS12,CM20,CM21,CM22,CM23} and lower bounds~\cite{CMWBS12,Liu13,EMP18,IN19} for tree evaluation, as well as on evaluating classes of circuits in the catalytic model~\cite{BCKLS14,AM25,CP25}. Though prior algorithms for tree evaluation use the catalytic model as an intermediate tool to save space, we give the first {\em catalytic} algorithm for tree evaluation with subpolynomial catalytic space, showing that subpolynomial catalytic space suffices to use only logarithmic free space. Previously, the best catalytic algorithm for tree evaluation was the one-hot algorithm of~\cite[Theorem 1]{CM20}, run on a catalytic tape, which uses $O(\sqrt{n})$ catalytic space (the algorithm implicit in the work of~\cite{BCKLS14} uses $\poly(n)$ catalytic space). 
+
+\paragraph{Time-space tradeoffs.}
+The breakthrough result of Williams~\cite{Wil25} improved on the 50 year old result of Hopcroft, Paul, and Valiant~\cite{HPV77} that $\Time(t)\subseteq \Space(O(t/\log t))$.  
+To the best of our knowledge, the relationship between time (and space) and {\em catalytic} space remains wide open, and we are the first to give results in this area. It would even be consistent with current knowledge that $\Poly\subseteq\CL$, meaning that  any size-$n$ circuit could be evaluated in  $O(\log n)$ free space and $\poly(n)$ catalytic space. 
+
+Concurrently, a manuscript released by OpenAI~\cite{OpenAI26OneTape} reports a simulation of time-$T$ deterministic one-tape computations in $O(T^{2/5} \cdot \polylog(T))$ free space and no catalytic space, improving on the prior one-tape simulation in $O(\sqrt{T})$ free space due to Hopcroft and Ullman~\cite{hopcroft1968relations}. 
+In particular, this implies that RAM-time-$T$ computation can be simulated in space $O(T^{4/5} \cdot \polylog(T))$, giving the first space-bounded simulation of RAM computation with space polynomially sublinear in $T$. 
+Compared with the reduction of~\cite{Wil25}, this result does not support a general multi-tape Turing machine, does not proceed via black-box reduction to \tep, and does not directly give a smaller catalytic-space bound or a faster algorithm for \tep. 
+
+\paragraph{Matching vectors.} Yekhanin~\cite{Y08} first used matching vectors to obtain new families of locally-decodable codes, starting a cascade of subsequent works~\cite{KY09,Efr09,E12,IS10,DGY11,Yek12,chee2013query}. Since then, matching-vector codes have  found applications in low-communication PIR~\cite{DG16,GKS25,GR26} and other cryptographic protocols like conditional disclosure of secrets and linear secret sharing~\cite{LBA25}. To date, the best known families of matching vectors are due to Grolmusz~\cite{DBLP:journals/combinatorica/Grolmusz00}, building on work by Barrington, Beigel, and Rudich~\cite{Barrington1994}.
+
+\subsection{Open Questions}
+\label{sec:open}
+
+Our work leaves open a number of concrete questions:
+\begin{itemize}
+    \item \emph{The space complexity of \tep:} is \tep indeed in classical logspace (\classL)? Separately, is it in simultaneous polynomial time and $\log^cn$ space for some $c<2$?
+
+    Building on this work, one approach to showing \tep $\in$ \classL would be to design a procedure for materializing matching vectors ``on the fly'' from a much more succinct representation stored in catalytic space, which could bring the space usage of our algorithm down, perhaps all the way to $O(\log n)$. 
+    A second approach would be to design shorter matching-vector families; for constant moduli, however, this route stops at $O(\log n\log\log n)$ space, as discussed after~\cref{thm:inf}.
+
+    \item Can our techniques be combined with the result of OpenAI~\cite{OpenAI26OneTape} to obtain a simulation of one-tape time $T$ in $O(T^{2/5})$ free space and small catalytic space? This question is particularly interesting because it would imply a simulation of RAM-time $T$ in free space $T^{4/5}$ and small catalytic space, since RAM machines can be simulated in the one-tape model with a quadratic slowdown. While the OpenAI result is not a direct reduction to \tep, it is possible that similar techniques could be applicable there.
+\end{itemize}
+A more open-ended direction is whether known lower bounds on families of PIR schemes or on locally-decodable codes translate to lower bounds on \tep. For example, prior works~\cite{DBLP:conf/crypto/BeimelIM00} show that, in PIR, the  servers must inherently run in $\Omega(n)$ time to answer PIR queries. It remains open to prove an analogous bound on the runtime of \tep---or, alternatively, to use preprocessing techniques from the PIR literature for circumventing this bound to speed up \tep~\cite{HR26}.
+
+Finally, we leave open whether it is possible to port other techniques from information-theoretic cryptography, and multi-party computation in particular, to obtain improvements in catalytic computing. Taking a step back, our methods leverage the following qualitative view: both catalytic computing and cryptographic protocols work by operating on {\em masked} values. In particular, catalytic computation requires intermediate results to be written onto a catalytic tape, meaning these results are stored and accessed while masked by the arbitrary contents of the catalytic tape $\tau$. Similarly, cryptography shows how to privately outsource a computation to untrusted parties by masking the computation's inputs with randomness. We are optimistic that decades of research in multi-party computation may broaden what is possible in the realm of catalytic algorithms.
+

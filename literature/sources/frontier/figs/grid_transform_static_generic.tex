@@ -1,0 +1,217 @@
+\begin{tikzpicture}[
+    >=Stealth,
+    vertex/.style={
+        circle,
+        fill=black,
+        inner sep=0pt,
+        minimum size=4pt
+    },
+    contdot/.style={
+        circle,
+        fill=black,
+        inner sep=0pt,
+        minimum size=2pt
+    },
+    label/.style={
+        font=\ttfamily\large,
+        draw=none
+    },
+    horizontal/.style={
+        -{Stealth[length=2mm]},
+        very thick,
+        %color=blue!70,
+        shorten >=3pt,
+        shorten <=3pt
+    },
+    vertical/.style={
+        -{Stealth[length=2mm]},
+        very thick,
+        %color=red!70,
+        shorten >=3pt,
+        shorten <=3pt
+    },
+    diagonal/.style={
+        -{Stealth[length=2mm]},
+        ultra thick,
+        %color=green!60!black,
+        shorten >=3pt,
+        shorten <=3pt
+    }
+]
+
+% Create vertices
+\foreach \i in {0,...,2} {
+    \foreach \j in {0,...,2} {
+        \node[vertex] (n-\i-\j) at (1*\i, -4+1*\j) {};
+    }
+}
+\foreach \i in {3,4} {
+    \foreach \j in {3,4} {
+        \node[vertex] (n-\i-\j) at (1*\i, -4+1*\j) {};
+    }
+}
+
+\node at (2, -4.5) {\large$\ed_{n,n}$};
+
+% Create vertices
+\foreach \i in {0,4,6,8} {
+    \foreach \j in {2} {
+        \node[vertex] (n2-\i-\j) at (6+0.75*\i, -0.5-0.75*\j) {};
+    }
+}
+
+\foreach \i in {1,3,7} {
+    \foreach \j in {1,...,3} {
+        \node[vertex] (n2-\i-\j) at (6+0.75*\i, -0.5-0.75*\j) {};
+    }
+}
+
+\foreach \i in {2} {
+    \foreach \j in {0,...,4} {
+        \node[vertex] (n2-\i-\j) at (6+0.75*\i, -0.5-0.75*\j) {};
+    }
+}
+
+\node (n2-tl) at (6, 1) {};
+\node (n2-br) at (12, -5) {};
+
+
+\node at (9, -5.5) {\large$\layergrid_{2n,2n}$};
+
+\node at (5, -2) {\LARGE $\leadsto$};
+
+% Label the top (string B)
+%\node[label] at (0, 0.8) {$\varepsilon$};
+%\foreach \i/\char in {1/S,2/I,3/T,4/T,5/I,6/N,7/G} {
+%    \node[label] at (1.5*\i, 0.8) {\char};
+%}
+
+% Label the left (string A)
+%\node[label] at (-0.8, 0) {$\varepsilon$};
+%\foreach \j/\char in {1/K,2/I,3/T,4/T,5/E,6/N} {
+%    \node[label] at (-0.8, -1.5*\j) {\char};
+%}
+
+% Draw edges
+\begin{scope}[on background layer]
+    % Horizontal edges (insertion)
+    \foreach \i in {0,...,1} {
+        \foreach \j in {0,...,2} {
+            \draw[horizontal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\j);
+        }
+    }
+    
+    % Vertical edges (deletion)
+    \foreach \i in {0,...,2} {
+        \foreach \j in {0,...,1} {
+            \draw[vertical] (n-\i-\j) -- (n-\i-\the\numexpr\j+1\relax);
+        }
+    }
+    
+    % Diagonal edges (substitution/match)
+    \foreach \i in {0,...,1} {
+        \foreach \j in {0,...,1} {
+            \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j+1\relax);
+        }
+    }
+\end{scope}
+
+\draw[horizontal] (n-3-3) -- (n-4-3);
+\draw[horizontal] (n-3-4) -- (n-4-4);
+\draw[vertical] (n-3-3) -- (n-3-4);
+\draw[vertical] (n-4-3) -- (n-4-4);
+\draw[diagonal] (n-3-3) -- (n-4-4);
+
+\begin{scope}
+    \clip (0,-2) rectangle (3,0);
+    \draw[dashed]
+        (n-0-0) rectangle (n-4-4);
+\end{scope}
+\begin{scope}
+    \clip (2,-4) rectangle (4,-1);
+    \draw[dashed]
+        (n-0-0) rectangle (n-4-4);
+\end{scope}
+
+\node[contdot] at (0.5, -1.25) {};
+\node[contdot] at (0.5, -1.5) {};
+\node[contdot] at (0.5, -1.75) {};
+\node[contdot] at (1.5, -1.25) {};
+\node[contdot] at (1.5, -1.5) {};
+\node[contdot] at (1.5, -1.75) {};
+\node[contdot] at (2.25, -2.5) {};
+\node[contdot] at (2.5, -2.5) {};
+\node[contdot] at (2.75, -2.5) {};
+\node[contdot] at (2.25, -1.75) {};
+\node[contdot] at (2.5, -1.5) {};
+\node[contdot] at (2.75, -1.25) {};
+\node[contdot] at (2.25, -3.5) {};
+\node[contdot] at (2.5, -3.5) {};
+\node[contdot] at (2.75, -3.5) {};
+
+% Highlight special vertices
+\node[vertex, fill=green, minimum size=8pt] at (n-0-0) {};
+\node[vertex, fill=blue!80!red, minimum size=8pt] at (n-4-4) {};
+
+% Diagonal edges (substitution/match)
+\foreach \i in {0,...,3} {
+    \foreach \j in {2} {
+        \draw[horizontal] (n2-\i-\j) -- (n2-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+}
+\foreach \i in {6,7} {
+    \foreach \j in {2} {
+        \draw[horizontal] (n2-\i-\j) -- (n2-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+}
+\foreach \i in {1,2} {
+    \foreach \j in {1,3} {
+        \draw[horizontal] (n2-\i-\j) -- (n2-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+}
+\draw[diagonal] (n2-0-2) -- (n2-1-3);
+\draw[diagonal] (n2-0-2) -- (n2-1-1);
+\draw[diagonal] (n2-1-1) -- (n2-2-0);
+\draw[diagonal] (n2-1-1) -- (n2-2-2);
+\draw[diagonal] (n2-1-3) -- (n2-2-2);
+\draw[diagonal] (n2-1-3) -- (n2-2-4);
+\draw[diagonal] (n2-2-4) -- (n2-3-3);
+\draw[diagonal] (n2-2-2) -- (n2-3-3);
+\draw[diagonal] (n2-2-0) -- (n2-3-1);
+\draw[diagonal] (n2-2-2) -- (n2-3-1);
+\draw[diagonal] (n2-3-1) -- (n2-4-2);
+\draw[diagonal] (n2-3-3) -- (n2-4-2);
+\draw[diagonal] (n2-6-2) -- (n2-7-1);
+\draw[diagonal] (n2-6-2) -- (n2-7-3);
+\draw[diagonal] (n2-7-1) -- (n2-8-2);
+\draw[diagonal] (n2-7-3) -- (n2-8-2);    
+\begin{scope}
+    \clip (7.5,1) rectangle (11.25,-5);
+    \draw[dashed, rotate=-45]
+        (n2-0-2) rectangle (n2-8-2);    
+\end{scope}
+\draw (n2-tl) rectangle (n2-br);
+
+\node[contdot] at (9.5, -2) {};
+\node[contdot] at (9.75, -2) {};
+\node[contdot] at (10, -2) {};
+\node[contdot] at (9, -1.25) {};
+\node[contdot] at (9.25, -1) {};
+\node[contdot] at (9.5, -0.75) {};
+\node[contdot] at (8.25, -0.5) {};
+\node[contdot] at (8.5, -0.25) {};
+\node[contdot] at (8.75, -0) {};
+\node[contdot] at (9, -2.75) {};
+\node[contdot] at (9.25, -3) {};
+\node[contdot] at (9.5, -3.25) {};
+\node[contdot] at (8.25, -3.5) {};
+\node[contdot] at (8.5, -3.75) {};
+\node[contdot] at (8.75, -4) {};
+
+\node[vertex, fill=green, minimum size=8pt] at (n2-0-2) {};
+\node[vertex, fill=blue!80!red, minimum size=8pt] at (n2-8-2) {};
+
+
+
+
+\end{tikzpicture}

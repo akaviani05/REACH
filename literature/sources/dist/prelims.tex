@@ -1,0 +1,25 @@
+\section{Preliminaries} \label{sec:prelims}
+
+\begin{definition}[Catalytic Computation]
+        A catalytic Turing machine (CTM) $M$ works as follows. The machine $M$ consists of three tapes: a read-only input tape, a read-write work tape and a read-write catalytic tape containing some arbitrary string $\tau$. For some language $L$ and input $x$, $M$ halts, outputs $x \in L$ and the catalytic tape contains $\tau$.
+
+        A language $L \in \CTISP[t, w, c]$ if there exists a CTM which decides membership in $L$ and takes $t$ time, $w$ bits for work tape and $c$ bits for catalytic tape.
+
+        A language $L$ is in Catalytic Logspace, denoted by $\CL$, if the CTM for $L$, for input of size $n$, takes $\mcO(\log n)$ work space and $\mcO(n^{\mcO(1)})$ catalytic space.
+
+        We denote $\CLP$, sublinear $\CLP$ and near-linear $\CLP$ as the set of languages which are in $\CL$, their corresponding machines runs in polynomial time and takes catalytic space $n^{\mcO(1)}$, $\dfrac{n}{2^{\Theta(\sqrt {\log n})}}$ and $n \log^{\mcO(1)}n$ respectively.
+\end{definition}
+
+\begin{definition}[Pfaffian]
+        Let $A$ be a skew symmetric matrix of even size $n \times n$ which is equivalent to an orientation of an undirected graph $G$ over $n$ vertices. We define \emph{perfect matching} $M$ to be a collection of edges as $M = \{(\opsigma(1), \opsigma(2)), (\opsigma(3), \opsigma(4)) \dots, (\opsigma(n-1), \opsigma(n))\}$ where $\opsigma \in S_n$.
+
+        Since $A$ is a skew symmetric matrix, many permutations corresponds to the same perfect matching. Thus, for any perfect matching $M$, the canonical permutation, $\opsigma_M$, is the permutation in which edges are from smaller to larger vertices and edges are listed in increasing order of smaller vertices in each edge, i.e., $\opsigma_M(2i-1) < \opsigma_M(2i)$ for $i = 1, 2, \dots, n/2$, and $\opsigma_M(1) < \opsigma_M(3) < \dots < \opsigma_M(n-1)$. We define $\operatorname{wt}(\opsigma_M) = \prod_{i=1}^{n/2}A[\opsigma_M(2i-1), \opsigma_M(2i)]$.
+
+        The Pfaffian of $A$ (or equivalently $G$) is defined as
+        \[
+                \pf(A) = \sum_{M \in \mathcal{M}} \operatorname{sgn}(\opsigma_M) \operatorname{wt}(\opsigma_M),
+        \]
+        where $\mathcal{M}$ is the set of all perfect matchings.
+
+\end{definition}
+Cayley's theorem states that for a skew symmetric matrix $A$ of even size, $\det(A) = (\pf(A))^2$. This gives us $\abs{\pf(A)} = (\det(A))^{\frac{1}{2}}$.

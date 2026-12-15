@@ -1,0 +1,168 @@
+\section{Impossibility of Decoding Polynomials in Characteristic \texorpdfstring{$m$}{m}}
+\label{app:nodecoder}
+
+In this appendix, we prove \cref{lem:nodecoder}.
+
+\begin{proof}[Proof of \cref{lem:nodecoder}]
+    Let $j^* \in A$ be an element whose additive order in $\Z_m$ is
+    $p^a$, for a prime $p$ and an integer $a \geq 1$; note that
+    $j^* \neq 0$, since the order of $j^*$ exceeds $1$, and that
+    $p \mid m$, since the order of any element of $\Z_m$ divides $m$.
+
+    Suppose toward a contradiction that such $\gamma$ and $P$ exist. Since $j^*$ has additive order $p^a$,
+    we have $j^* p^a \equiv 0 \pmod{m}$ and hence
+    $\gamma^{j^* p^a} = 1$. Hence, working over $\calR$, we have:
+    \begin{align*}
+        \frac{m}{p} \cdot (\gamma^{j^*} - 1)^{p^a} &= \frac{m}{p} \cdot (\gamma^{j^* p^a} - 1) && \text{(since $p \mid \binom{p^a}{i}$ for $i \in (0, p^a)$; characteristic $m$)} \\
+        &= 0 && \text{($\gamma^{j^* p^a} = 1$)} \\
+        \Rightarrow \frac{m}{p} \cdot (P(\gamma^{j^*}) - P(1))^{p^a} &= 0 && \text{($X-1$ divides $P(X)-P(1)$)} \\
+        \Rightarrow \frac{m}{p} \cdot (0-1)^{p^a} &= 0 &&\text{(since $j^* \in A \setminus \{0\}$)},
+    \end{align*}
+    which contradicts the requirement that $\calR$ have characteristic exactly $m$.
+\end{proof}
+
+\section{Verifying the Uniformity of the Matching-Vector Family}\label{app:unif}
+
+The matching-vector family of~\cite[Lemma 11]{DGY11} is explicit, but no space bound for generating it is stated there. In this appendix we reproduce the construction and verify that it is log-space uniform, making no claims to originality.
+
+Our notation differs from that of~\cite{DGY11}, whose symbols $h$, $d$, $n$, and $k$ already have other global meanings in this paper. We write $H$ for the ground-set size (their $h$), $w$ for the subset size, $q_i = p_i^{e_i}$ for the prime-power moduli, $\delta = \max_i q_i$ for the degree parameter (their $d$), $N$ for the family size (their $k$), and $d$ for the dimension of the resulting family (their $n$), matching the body's conventions for $N$ and $d$. Recall from~\cref{def:canonicalset} that the canonical set $S^*_m$ contains $0$; the canonical set of~\cite{DGY11} excludes $0$, and accordingly the cross inner products below lie in the zero-free part $S' := S^*_m \setminus \{0\}$.
+
+\begin{lemma}\label{lem:dgyuniform}
+    Let $m=\prod_{i=1}^t p_i$ be a product of distinct primes that are given as input. Let $w \geq 1$ and $e_1,\ldots,e_t \geq 0$ be integers such that $\prod_{i=1}^t p_i^{e_i} > w$; write $q_i = p_i^{e_i}$ and $\delta = \max_i q_i$. Let $H \geq w$. Then there exists a space $O(\log N+\delta\log H+\log m)$-uniform\footnote{In both regimes in which we invoke this lemma we have $\log N \geq \delta\log H$, verified in~\cref{sec:mvspecificproof}, so this meets the definition of log-space uniformity.} $S^*_m$-matching-vector family of size $N=\binom{H}{w}$ in $\Z_m^d$, where $d=\sum_{j=0}^{\delta-1}\binom{H}{j}$.
+\end{lemma}
+
+\begin{remark}\label{rmk:dgyliteral}
+    As literally stated, \cite[Lemma 11]{DGY11} assumes $q_i > w^{1/t}$ for every $i$; inspecting the proof shows that the hypothesis $\prod_i q_i > w$ suffices and that exponents $e_i = 0$ are allowed~\cite[Footnote~2]{GR26}. Since the full proof is reproduced below, we state the relaxed form. Our dimension count $\sum_{j=0}^{\delta-1}\binom{H}{j}$ is also marginally smaller than the $\sum_{j=0}^{\delta}\binom{H}{j}$ stated there, because the polynomials below have degree at most $\delta-1$.
+\end{remark}
+
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\mon}{\textsc{mon}}
+We first define polynomial matching families. The combinatorial content of the definition is~\cite[Definition 35]{DGY11}; the uniformity clause is ours, and it demands enumeration of both the polynomials and the evaluation points, because the conversion in~\cref{lem:Sud} evaluates monomials at the points.
+\begin{definition}[Polynomial matching family; see~{\cite[Definition 35]{DGY11}}]
+    Let $S_0 \subseteq \Z_m \setminus \{0\}$. We say that a set of polynomials
+    $\cF=\{f_1,\ldots,f_N\}\subseteq \Z_m[z_1,\ldots,z_H]$
+    and a set of points $\cX=\{x_1,\ldots,x_N\}\subseteq \Z_m^{H}$
+    form a space-$s$ uniform polynomial $S_0$-matching family of size $N$ if
+    \begin{itemize}
+      \item for all $i\in [N]$, $f_i(x_i)=0$;
+      \item for all $i,j\in [N]$ such that $i\neq j$, $f_j(x_i)\in S_0$;
+      \item there is a space-$O(s)$ algorithm that, given $i \in [N]$, prints the polynomial $f_i$ (as a list of monomials with their coefficients) and prints the point $x_i$.
+    \end{itemize}
+\end{definition}
+
+Such a family can be turned into matching vectors by an observation of Sudan.
+For $i\in [N]$, let $\supp(f_i)$ denote the set of monomials in the support of the polynomial $f_i$, and define $\supp(\cF)=\bigcup_{i=1}^{N}\supp(f_i)$.
+\begin{lemma}[{\cite[Lemma 36]{DGY11}}]\label{lem:Sud}
+    Let $\cF,\cX$ be a space-$s$ uniform polynomial $S_0$-matching family of size $N$ over $\Z_m$, and let $\cM \supseteq \supp(\cF)$ be a set of monomials that can be enumerated in space $O(s)$. Then there is a space-$O(s+\log m)$ uniform $(S_0 \cup \{0\})$-matching-vector family of size $N$ in $\Z_m^{d}$, where $d = |\cM|$. In particular, for $S_0 = S' = S^*_m \setminus \{0\}$ this is an $S^*_m$-matching-vector family.
+\end{lemma}
+\begin{proof}
+    Let $\mon_1,\ldots,\mon_d$ be the monomials of $\cM$ in enumeration order, and write
+    \[
+    f_i =\sum_{l=1}^d c_{il}\cdot \mon_l
+    \]
+    with $c_{il}\in \Z_m$ (setting $c_{il} = 0$ for monomials outside $\supp(f_i)$). Let $\uv_i\in \Z_m^d$ be the coefficient vector $(c_{i1}, \ldots, c_{id})$, and let $\vecv_j\in \Z_m^d$ be the evaluation vector $(\mon_1(x_j), \ldots, \mon_d(x_j))$. Then $\langle \uv_i, \vecv_j\rangle = f_i(x_j)$, which is $0$ when $i = j$ and lies in $S_0$ when $i \neq j$; so this is an $(S_0 \cup \{0\})$-matching-vector family.
+
+    For uniformity: to print $\uv_i$, enumerate $\cM$ and, for each monomial, print its coefficient in $f_i$ by running the printing algorithm for $f_i$ and matching monomials, in space $O(s)$. To print $\vecv_j$, enumerate $\cM$ and evaluate each monomial at $x_j$: the printing algorithm provides the coordinates of $x_j$, and a monomial is evaluated by multiplying the values of its variables one at a time modulo $m$, in space $O(s+\log m)$.
+\end{proof}
+
+We also require low-degree polynomials that detect the Hamming weight modulo a prime power. The statement below is a reformulation of~\cite[Lemma 37]{DGY11}, stated as Theorem 2.16 in Gopalan's thesis~\cite{Gop06}, with its origins in the work of Barrington, Beigel, and Rudich~\cite{Barrington1994}.
+\begin{lemma}[cf.~{\cite[Lemma 37]{DGY11}}; {\cite[Theorem 2.16]{Gop06}}]\label{lem:gopalan}
+    Let $p$ be a prime, let $e \geq 0$ be an integer, and write $q = p^e$. Let $w \geq 0$ and $H \geq 1$ be integers. There is a symmetric multilinear polynomial $f(z_1,\ldots,z_H)\in \Z_{p}[z_1,\ldots,z_H]$ with $\deg(f)\le q-1$ such that for all $x\in \zo^H$:
+    \[
+    f(x) \equiv \begin{cases}
+        0 \pmod{p} & \text{if } \sum_j x_j \equiv w \pmod{q}, \\
+        1 \pmod{p} & \text{otherwise,}
+    \end{cases}
+    \]
+    where $\sum_j x_j$ is computed over $\Z$. Moreover, $f$ can be printed in space $O(q\log (H+1) + \log p)$.\footnote{The explicitness is not stated in the cited sources, but is immediate from the construction; we outline it in the proof.}
+\end{lemma}
+\begin{proof}[Proof outline]
+    For $e = 0$ we have $q = 1$: every weight is congruent to $w$ modulo $1$, and $f = 0$ works. Assume $e \geq 1$. A symmetric multilinear polynomial of degree $\leq q - 1$ has the form $f = \sum_{j=0}^{q-1} c_j E_j(z)$, where $E_j$ denotes the elementary symmetric polynomial of degree $j$ (we reserve the letter $e$ for the exponents). On an input $x \in \zo^H$ of Hamming weight $\sigma$ we have $E_j(x) = \binom{\sigma}{j}$, so $f(x) = \sum_{j < q} c_j \binom{\sigma}{j}$. By Lucas's theorem, for $j < q$ the value $\binom{\sigma}{j} \bmod p$ depends only on the first $e$ base-$p$ digits of $\sigma$, i.e., $\binom{\sigma}{j} \equiv \binom{\sigma \bmod q}{j} \pmod p$. The matrix $\left(\binom{\sigma}{j} \bmod p\right)_{\sigma, j \in \{0, \ldots, q-1\}}$ is lower triangular with unit diagonal, hence invertible over $\Z_p$, so there is a choice of coefficients $(c_j)_{j < q}$ with $\sum_{j<q} c_j \binom{\sigma}{j} \equiv v(\sigma)$ for all $\sigma \in \{0, \ldots, q-1\}$, where $v(\sigma) := \one[\sigma \not\equiv w \pmod q]$; by the periodicity just noted, $f(x) \equiv v(\sigma \bmod q)$ then holds for every weight $\sigma \leq H$. Inverting the binomial transform gives the coefficients explicitly as $c_j = \sum_{\sigma=0}^{j} (-1)^{j-\sigma}\binom{j}{\sigma} v(\sigma) \bmod p$, computable in space $O(\log q + \log p)$ using Lucas's theorem for the binomial coefficients. To print $f$, enumerate the multilinear monomials of degree $< q$ over $z_1, \ldots, z_H$ in space $O(q \log H)$; the coefficient of each monomial depends only on its degree $j$ and equals $c_j$.
+\end{proof}
+
+Combining the per-prime polynomials yields weight detection modulo $m$:
+\begin{corollary}[cf.~{\cite[Corollary 38]{DGY11}}]\label{cor:poly}
+    With $p_1, \ldots, p_t$, $m$, $w$, $q_i$, and $\delta$ as in~\cref{lem:dgyuniform}, there is a space-$O(\delta\log H+\log m)$ algorithm that prints a multilinear polynomial $f(z_1,\ldots,z_H)\in \Z_{m}[z_1,\ldots,z_H]$ with $\deg(f) \leq \delta - 1$ such that for all $x\in \zo^H$ with $\sum_j x_j \leq w$:
+    \[
+    f(x) \bmod m \in \begin{cases}
+        \{0\} & \text{if } \sum_j x_j = w, \\
+        S^*_m \setminus \{0\} & \text{if } \sum_j x_j < w.
+    \end{cases}
+    \]
+    In the above, $\sum_j x_j$ is computed over $\Z$.
+\end{corollary}
+\begin{proof}
+    For each $i \in [t]$, let $f_i \in \Z_{p_i}[z_1, \ldots, z_H]$ be the polynomial of~\cref{lem:gopalan} for the prime power $q_i$ and target weight $w$, and let $f$ be the multilinear polynomial over $\Z_m$ obtained by combining the $f_i$ coefficientwise via the Chinese remainder theorem, so that $f \equiv f_i \pmod{p_i}$ for every $i$ and $\deg f \leq \max_i (q_i - 1) \leq \delta - 1$. Fix $x$ of Hamming weight $\sigma \leq w$. Each $f_i(x)$ is $0$ or $1$ mod $p_i$, so $f(x) \bmod m \in S^*_m$. If $\sigma = w$ then every $f_i(x) \equiv 0 \pmod{p_i}$, so $f(x) \equiv 0 \pmod m$. If $\sigma < w$, then since $0 < w - \sigma \leq w < \prod_i q_i$ and the $q_i$ are pairwise coprime, there is an $i$ with $\sigma \not\equiv w \pmod{q_i}$, whence $f_i(x) \equiv 1 \pmod{p_i}$ and $f(x) \not\equiv 0 \pmod m$. For the space bound: each coefficient of $f$ is obtained from the $t$ per-prime coefficients by the Chinese remainder theorem in space $O(\log m)$, and the monomial enumeration costs $O(\delta \log H)$ as in~\cref{lem:gopalan}.
+\end{proof}
+
+\begin{claim}\label{clm:map}
+    Let $N=\binom{H}{w}$. There is a space $O(\log N + \log H)$-computable bijection from $[N]$ to sets $T\subseteq [H]$ of size $w$.
+\end{claim}
+\begin{proof}
+    It clearly suffices to build a bijection from $[0, N-1]$ to subsets $T \subseteq [0, H-1]$ of size $w$.
+    For a given combination $T$, denote the elements of $T$ in decreasing order as $c_w>\ldots>c_1\ge 0$. We express this combination as the number
+    \[
+    K = \binom{c_w}{w}+\binom{c_{w-1}}{w-1}+\ldots +\binom{c_1}{1}.
+    \]
+    There is a greedy algorithm that prints $c_w,\ldots,c_1$ given $K$ that runs in space $O(\log N + \log H)$ as follows. We let $S=0$ and $i=w$ and choose $c_i$ maximal such that
+    \[
+    \binom{c_i}{i}\le K-S \text{ and set } S\la S+\binom{c_i}{i}.
+    \]
+    We can store $S$ using $O(\log N)$ bits, since all its values are bounded by $N$, and each candidate $c_i$ using $O(\log H)$ bits, so the algorithm runs in space $O(\log N + \log H)$.
+\end{proof}
+
+\begin{proof}[Proof of~\cref{lem:dgyuniform}]
+    We construct a polynomial matching family and apply~\cref{lem:Sud}.
+
+    We work with subsets $T\subseteq [H]$ of size $w$, indexed by $[N]$ via the space-$O(\log N + \log H)$ bijection of~\cref{clm:map}. Let $f$ be the polynomial of~\cref{cor:poly}. For each such $T$, define $f_T$ as the polynomial obtained from $f$ by setting $z_j=0$ for $j\notin T$, and let $x_T\in \zo^H$ be the indicator vector of $T$.
+
+    This is a polynomial $S'$-matching family: for size-$w$ subsets $T, L$ we have $f_T(x_L) = f(x_{T\cap L})$, and the weight $|T \cap L|$ is at most $w$, with equality if and only if $T = L$. By~\cref{cor:poly}, $f_T(x_T) = 0$ and $f_T(x_L) \in S' = S^*_m \setminus \{0\}$ for $T \neq L$.
+
+    For the uniformity clause: given $i \in [N]$, the algorithm computes $T$ via~\cref{clm:map} and prints $x_T$ directly; it prints $f_T$ by enumerating the multilinear monomials of degree $< \delta$ and printing, for each, the coefficient given by~\cref{cor:poly} if all of the monomial's variables lie in $T$, and $0$ otherwise. This takes space $O(\log N + \delta\log H + \log m)$.
+
+    Finally, apply~\cref{lem:Sud} with $\cM$ the set of all multilinear monomials of degree $< \delta$ over $z_1, \ldots, z_H$, which can be enumerated in space $O(\delta\log H)$. This yields a space-$O(\log N+\delta\log H+\log m)$ uniform $S^*_m$-matching-vector family of size $N$ and dimension $|\cM| = \sum_{j=0}^{\delta-1}\binom{H}{j}$, as claimed.
+\end{proof}
+
+\section{Proof of~\ts{\cref{cor:mvspecific}}{Matching Vector Parameters}}\label{sec:mvspecificproof}
+
+The parameter calculation in this appendix is essentially that of~\cite[Corollary 3.4]{GR26}, and we claim no novelty for it: we apply~\cref{thm:mvgeneral} with the parameter choices made in the proof of that corollary and quote its computation of the resulting dimension. What we verify in addition is what the present paper needs beyond existence: the uniformity side condition promised by the footnote of~\cref{lem:dgyuniform} and the final claim of~\cref{thm:mvgeneral}, the exact family size, and how the prime factors are given.
+
+We first set up the dictionary with~\cite{GR26}. Their database size $n$ is our $2^\ell$, so their $\log n$ is our $\ell$; their number of primes, which they call $\ell$, is our $t$; and their parameter is $\eta = \ell^{t-1}/m$. The proof of~\cite[Corollary 3.4]{GR26}, in its second case, which applies once $\log \eta \geq \Omega(t^2)$, instantiates the construction with
+\[
+\theta = \Theta\!\left(\frac{\log \eta}{t^2}\right), \qquad w \sim \frac{\ell}{\theta}, \qquad H \sim \frac{\ell}{\theta}\cdot 2^{\theta},
+\]
+so that $N = \binom{H}{w} \geq (H/w)^w = 2^{\ell}$ and $(mw)^{1/t} \sim \ell/(\eta\theta)^{1/t}$, and computes
+\begin{equation}\label{eq:grdim}
+\sum_{j=0}^{\lfloor (mw)^{1/t}\rfloor} \binom{H}{j} \;\leq\; \exp\!\left(O\!\left(\frac{\ell\,(\log\eta)^{1-1/t}}{t\,\eta^{1/t}}\right)\right).
+\end{equation}
+Concretely, we take $\theta = \max\!\left(10, \lceil \log\eta/t^2\rceil\right)$, $w = \lceil \ell/\theta \rceil$, and $H = w \cdot 2^{\theta}$, all computable from the input in space $O(\ell + \log m)$; then $N = \binom{H}{w} \geq (H/w)^w = 2^{\theta w} \geq 2^{\ell}$ and $\log N \leq w(\theta + \log e) = O(\ell)$, and the facts quoted above hold for this choice.
+By~\cref{thm:mvgeneral} with these choices of $H$ and $w$, we obtain a space-$O(\log N + (mw)^{1/t}\log(H+1) + \log m)$-uniform $S^*_m$-matching-vector family of size $N \geq 2^\ell$ and dimension bounded by~\eqref{eq:grdim}. Restricting the family to its first $2^\ell$ indices under the indexing of~\cref{clm:map} gives a family of size exactly $2^\ell$; a restriction changes neither the matching property nor the uniformity. It remains to translate~\eqref{eq:grdim} and the space bound into the two regimes.
+
+For~\cref{item:grolmusz}, $t \geq 2$ and the primes are fixed, so $\eta = \Theta_m(\ell^{t-1}) \to \infty$ and the case condition holds once $\ell$ exceeds a constant depending on the fixed primes; for smaller $\ell$ the family has constant size and the claims are trivial. We have $\log \eta = \Theta_m(\log \ell)$ and $\eta^{1/t} = \Theta_m(\ell^{1-1/t})$, so the right side of~\eqref{eq:grdim} is $\exp\!\left(O_m\!\left(\ell^{1/t}(\log\ell)^{1-1/t}\right)\right) = \exp\!\left(O_m\!\left(\ell^{1/t}(\log(\ell+2))^{1-1/t}\right)\right)$, as claimed. For the space bound: $\theta = \Theta_m(\log \ell)$, so $\log(H+1) = O(\log w + \theta) = O(\log \ell)$ and $(mw)^{1/t} = \Theta_m\!\left(\ell/(\eta\theta)^{1/t}\right) = \Theta_m\!\left(\ell^{1/t}(\log\ell)^{-1/t}\right)$, whence
+\begin{align*}
+(mw)^{1/t}\log(H+1) &= O_m\!\left(\ell^{1/t}(\log\ell)^{1-1/t}\right) && \\
+&\leq \ell && \text{($\ell$ above a constant depending on the fixed primes)} \\
+&\leq \log N. && \text{($N \geq 2^\ell$)}
+\end{align*}
+Since $\delta \leq (mw)^{1/t}$ (by the choice of exponents in the proof of~\cref{thm:mvgeneral}) and $\log H \leq \log(H+1)$, this also verifies $\log N \geq \delta \log H$, so the family is log-space uniform.
+
+For~\cref{item:manyprimes}, $t = \lceil\sqrt{\log\ell}\,\rceil$ and $p_1, \ldots, p_t$ are the first $t$ odd primes; the uniformity algorithm generates them by trial division in space $O(\log m)$, whereas in~\cref{item:grolmusz} the primes are fixed constants. By the prime number theorem $m = t^{t+o(t)}$, so $\log m = \Theta(\sqrt{\log\ell}\,\log\log\ell)$ and
+\begin{align*}
+\log \eta &= (t-1)\log\ell - \log m && \text{(definition of $\eta$)} \\
+&= \Theta\!\left((\log\ell)^{3/2}\right), && \text{($t = \lceil\sqrt{\log\ell}\,\rceil$; bound on $\log m$)}
+\end{align*}
+which is $\geq \Omega(t^2) = \Omega(\log \ell)$ for $\ell$ larger than an absolute constant. Then
+\[
+\log\!\left(\eta^{1/t}\right) = \left(1-\tfrac{1}{t}\right)\log\ell - \frac{\log m}{t} = \log\ell - \Theta\!\left(\sqrt{\log\ell}\,\right),
+\qquad\text{i.e.,}\qquad \eta^{1/t} = \ell \cdot 2^{-\Theta(\sqrt{\log\ell})},
+\]
+so the right side of~\eqref{eq:grdim} is
+\[
+\exp\!\left(O\!\left(\frac{\ell\,(\log\ell)^{3/2}}{\sqrt{\log\ell}\cdot \ell\cdot 2^{-\Theta(\sqrt{\log\ell})}}\right)\right)
+= \exp\!\left(2^{O(\sqrt{\log\ell})}\right)
+= \exp\!\left(\exp\!\left(O\!\left(\sqrt{\log\ell}\right)\right)\right),
+\]
+as claimed. For the space bound: $\theta = \Theta(\log\eta/t^2) = \Theta(\sqrt{\log\ell}\,)$, so $\log(H+1) = O(\log w + \theta) = O(\log\ell)$ and $(mw)^{1/t} = \Theta\!\left(\ell/(\eta\theta)^{1/t}\right) = 2^{O(\sqrt{\log\ell})}$, whence $(mw)^{1/t}\log(H+1) = 2^{O(\sqrt{\log\ell})} \leq \ell \leq \log N$ for $\ell$ larger than an absolute constant; as before this also verifies $\log N \geq \delta\log H$, so the family is log-space uniform.
+\qed

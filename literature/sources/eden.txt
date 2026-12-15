@@ -1,0 +1,612 @@
+                                                     A Space-space Trade-off for Directed st-Connectivity
+                                                                                        Roman Edenhofer
+                                                                   Université Paris Cité, CNRS, IRIF, Paris, France
+
+
+                                                                                              Abstract
+                                                  We prove a space-space trade-off for directed st-connectivity in the catalytic space model. For any
+                                              integer k ≤ n, we give an algorithm that decides directed st-connectivity using O(log n·log k+log n) regular
+                                              workspace and O nk · log2 n bits of catalytic memory. This interpolates between the classical O(log2 n)-
+                                                                           
+arXiv:2602.21088v1 [cs.DS] 24 Feb 2026
+
+
+
+
+                                              space bound from Savitch’s algorithm and a catalytic endpoint with O(log n) workspace and O(n · log2 n)
+                                              catalytic memory.
+                                                  As a warm-up, we present a catalytic variant of Savitch’s algorithm achieving the endpoint above.
+                                              Up to logarithmic factors, this matches the smallest catalyst size currently known for catalytic logspace
+                                              algorithms, due to Cook and Pyne (ITCS 2026). Our techniques also extend to counting the number of
+                                              walks from s to t of a given length ℓ ≤ n.
+
+
+                                         1    Introduction
+                                         Directed st-connectivity, denoted STCON, is the decision problem where we are given a directed graph G
+                                         on n vertices and two designated vertices s, t ∈ V (G), and where we are asked whether there exists a directed
+                                         path from s to t. The problem is of fundamental importance in space-bounded complexity theory because it
+                                         is complete for nondeterministic logspace, NL.
+                                             The best-known deterministic strategy for solving STCON in small space is Savitch’s algorithm [Sav70],
+                                         which uses only O(log2 n) bits of workspace. Improving on Savitch’s algorithm, or proving its optimality,
+                                         would constitute a major breakthrough in our understanding of space-bounded computation.
+                                             The problem has also been studied in the catalytic logspace (CL) model, where an algorithm has O(log n)
+                                         bits of regular workspace and, in addition, access to a polynomial-size auxiliary bitstring, the catalyst, that
+                                         may be used during the computation but must be restored to its initial content when the computation halts.
+                                         The model was introduced by Buhrman, Cleve, Koucký, Loff and Speelman [BCK+ 14] and is surprisingly
+                                         powerful. In the original paper, the authors already observed that catalytic logspace can simulate logarithmic-
+                                         depth threshold TC1 -circuits. Since TC1 contains NL, and in fact even the counting class #L, it is long-known
+                                         that STCON can be solved in catalytic logspace. A natural question however is, how large the catalyst must
+                                         be in order to solve STCON (and thus to simulate NL computations).
+                                             Recently, Cook and Pyne [CP26] gave a catalytic logspace algorithm for STCON using a catalyst of
+                                         size O(n).
+                                              e     They also remarked that an algorithm with sublinear catalyst would imply a randomized polynomial-
+                                         time, sublinear-space algorithm for STCON. While  √
+                                                                                                 Barnes, Buss, Ruzzo, and Schieber [BBRS98] gave a
+                                         polynomial-time algorithm using space O(n/2Θ( log n) ), it remains a long-standing open problem to obtain
+                                         a polynomial-time algorithm running in truly sublinear space, i.e. O(n1−ε ) for some ε > 0. Some researchers
+                                         have even conjectured that this is impossible (see e.g. [Wig92]).
+                                             In this work, we investigate a trade-off between the amount of regular workspace and the amount of
+                                         catalytic memory needed to solve STCON. We show that one can interpolate smoothly between Savitch’s
+                                         classical O(log2 n) space bound and a catalytic endpoint with O(log n) workspace and O(n · log2 n) bits of
+                                         catalytic memory, matching the catalyst size of Cook and Pyne up to logarithmic factors.
+                                             Formally, our main result is the following.
+                                         Theorem 1. Given a directed graph G of size n, vertices s, t ∈ V (G), a length ℓ ∈ [n] and a parameter k ∈ [n],
+                                         there is an algorithm running in CSPACE(O(log ℓ · log k + log n), O( nk · log2 n)) that outputs the number of
+                                         length-ℓ walks from s to t. In particular, for any k ∈ [n],
+                                                                                                                n          
+                                                                STCON ∈ CSPACE O (log n · log k + log n) , O         · log2 n .
+                                                                                                                   k
+
+                                                                                                   1
+Here, CSPACE(S, C) denotes catalytic computation with S bits of regular workspace and C bits of catalytic
+memory.
+    Independently from us, Chmel, Dudeja, Koucký, Mertz and Rajgopal [CDK+√          26] came up with essen-
+                                                                                    O( log n)
+tially the same algorithm which√  they use  as a subroutine for short length ℓ =  2           STCON-instances
+and with the choice k = 2O( log n) , together√ with a clever vertex-sparsification of the input graph, to put
+general STCON in CSPACE(O(log n), n/2Θ( log n) ).
+    Since any nondeterministic computation using S(n) bits of workspace induces a configuration graph of
+size O(2S ), we obtain the following corollary from our main result.
+
+Corollary 2. For all 1 ≤ K ≤ S,
+
+                               NSPACE(S) ⊆ CSPACE O(S · K), O 2S−K · S 2
+                                                                                  
+                                                                                       .
+
+1.1    Catalytic Space and Register Programs
+Catalytic Turing machines. A catalytic Turing machine is a multi-tape Turing machine with a read-only
+input tape, a write-only output tape, a (regular) read-and-write work tape, and an additional read-and-write
+catalytic tape. The catalytic tape is initialized with an auxiliary bitstring that may be modified during the
+computation, under the promise that the machine must restore the catalytic tape to its initial contents upon
+halting.
+    We say that a catalytic Turing machine M runs in CSPACE(S(n), C(n)) if, for every input x ∈ {0, 1}n ,
+the computation of M on x visits at most S(n) distinct cells on the work tape and at most C(n) distinct
+cells on the catalytic tape. For a language L ⊆ {0, 1}∗ , we write L ∈ CSPACE(S(n), C(n)) if there exists a
+catalytic Turing machine deciding L within these bounds. We define CL to be the class of languages decidable
+in CSPACE(O(log n), poly(n)).
+    The catalytic space model has proven to be very useful in enhancing our understanding of space-bounded
+computation. Most notably, using catalytic techniques, Cook and Mertz [CM24] showed that the tree eval-
+uation problem can be solved in near-logarithmic O(log n · log log n) space, a problem which was originally
+introduced by Cook, McKenzie, Wehr, Braverman and Santhanam [CMW+ 12] as a candidate to potentially
+separate L and P. Cook and Mertz’s finding  √ was recently used by Williams [Wil25] to prove that any time t
+computation can be simulated in space O( t log t).
+Catalytically Simulating Register Programs. Following much of the literature on catalytic computation,
+it is convenient to view the catalytic tape as a collection of registers R1 , . . . , Rm . We interpret each register
+as storing a value in Zq (in binary), and we will implement reversible arithmetic modulo q for a suitable
+integer q. In particular, we will need reversible updates of the form
+
+                         Ri ← Ri ± Rj      (mod q)       and      Ri ← Ri ± c    (mod q),
+
+where c ∈ Zq is a constant.
+    If q is a power of 2, these updates are straightforward to implement with O(log n) bits of classical control:
+we allocate exactly log q catalytic bits per register, so that the register contents always represent an integer
+in {0, 1, . . . , q − 1}, and the total catalytic space is m log q.
+    In our applications, however, we will want to choose moduli q that are not powers of 2. This creates an
+immediate encoding issue: if we simply allocate ⌈log q⌉ bits per register, then an arbitrary initial catalyst may
+encode integers in {0, 1, . . . , 2⌈log q⌉ − 1}, so many bitstrings might not correspond to valid residues modulo q.
+    There are several standard ways to address this. Buhrman, Cleve, Koucký, Loff, and Speelman [BCK+ 14]
+give a method that incurs a quadratic overhead in catalytic memory (which they already note is avoidable).
+Cook and Pyne [CP26] provide a construction with only logarithmic-factor overhead: they enlarge each
+register slightly and apply a uniformly random shift so that, with some probability, the resulting contents
+encode a valid residue of some larger number. Since our results do not require time efficiency, this randomness
+could also be removed by deterministically searching over all possible shifts.
+    In Appendix A we give a simple alternative solution that uses only ⌈m log q⌉ bits on the catalytic tape,
+which is the information-theoretic optimum, and might be of independent interest. For the rest of the paper,
+we assume that every initial bitstring of a register always represents a valid integer.
+
+
+
+
+                                                         2
+1.2    Our Techniques
+A catalytic variant of Savitch’s algorithm. We begin our paper by proving the catalytic endpoint of
+our trade-off (the case k = 1 in theorem 1), since it provides some of the main ideas used throughout the
+paper. The starting point is a catalytic “walk-propagation” procedure, similar to one used by Cook and
+Pyne [CP26], which propagates information along edges in a reversible manner.
+    Fix a modulus q. For each “layer” i ∈ [n] we maintain a block of registers Ri [·], indexed by vertices,
+where each register Ri [v] ∈ Zq is stored in binary using O(log q) = O(log n) catalytic bits. Intuitively, the
+ith layer aggregates information about walks of length i − 1 ending at each vertex. Given these blocks, we
+can propagate information forward by applying, for every directed edge (u, v) ∈ E, the reversible update
+                                         Ri [v] ← Ri [v] + Ri−1 [u]   (mod q).                                       (1)
+Performing these updates in a fixed increasing order for each i ∈ {2, ..., n} yields an easy to control reversible
+transformation of the catalyst. After sweeping over all edges and layers, the register Rn [t] contains aggregate
+information about the number of walks ending in t of length n − 1. This information can be extracted by
+running the procedure multiple times with different initializations of R1 [·], as in [CP26].
+    Our first new observation is that Savitch’s divide-and-conquer idea can be used to shrink the catalyst
+size required by such propagation. Rather than maintaining all n layers simultaneously, it suffices to keep
+only ⌈log n⌉ blocks of registers R1 [·], . . . , R⌈log n⌉ [·] and propagate information in a recursive manner. Con-
+cretely, instead of propagating length-1 information from layer i − 1 to layer i as in (1), we design a procedure
+that propagates information corresponding to length-ℓ walks from one block of registers U [·] to another
+block V [·] by recursion on ℓ: we first propagate length-ℓ/2 information from U into an intermediate block W ,
+and then propagate length-ℓ/2 information from W into V . This yields a Savitch-style recursion depth
+of ⌈log ℓ⌉ while preserving reversibility and using only O(log n) regular workspace to control.
+Our Space-space Trade-off. Our space-space trade-off builds on the catalytic Savitch-type propagation
+described above together with a key idea from [BBRS98].
+    At a high level, Savitch’s classical algorithm can be viewed as iterating space-efficiently over candidate st-
+walks (v1 , . . . , vn ) ∈ V n of length n−1 using O(log2 n) space. In [BBRS98], the authors observed that one can
+replace this iteration over vertex sequences by an iteration over partition sequences. One of their subroutines
+partitions the vertex set into k groups and enumerates all length-n sequences of parts (r1 , . . . , rn ) ∈ [k]n . For
+a fixed partition sequence, one then verifies whether there exists an st-walk whose ith vertex lies in the part
+indexed by ri . The enumeration over partition sequences can again be carried out in a Savitch-style manner
+using O(log n · log k) space, while their verification procedure for a fixed sequence uses O(n/k) additional
+(clean) workspace.
+    We show that this verification step can be performed using catalytic space instead of clean workspace
+with our catalytic Savitch variant, incurring only      a polylogarithmic overhead. Concretely, we implement
+the O(n/k)-space verification using O nk · log2 n bits of catalytic memory (and O(log n) regular workspace
+for control), while keeping the classical O(log n · log k)-space Savitch-style enumeration of partition sequences
+unchanged. Together, these ingredients yield the trade-off stated in theorem 1.
+Organization. The organization of this paper is as follows: In section 2 we will present and prove the
+correctness and complexity of our catalytic variant of Savitch’s algorithm, and in section 3 we will prove our
+main result, the space-space trade-off of theorem 1.
+
+
+2     A Catalytic Variant of Savitch’s Algorithm
+In this section we will prove the k = 1 case of theorem 1 which we view as a catalytic-logspace variant of
+Savitch’s algorithm.
+   Fix a prime modulus q with log q = O(log n). Our catalytic algorithm uses ⌈log n⌉ + 2 blocks of n registers
+each on the catalytic tape, denoted
+                                          U, V, W1 , . . . , W⌈log n⌉ .
+For a block R ∈ {U, V, W1 , . . . , W⌈log n⌉ } and a vertex v ∈ [n], we write R[v] for the vth register in R. Each
+register stores an element of Zq in binary, so the total catalyst size is O(n · log2 n).
+    The main primitive of our algorithm is a family of reversible register programs P (ℓ) (U, V, W1 , . . . , W⌈log ℓ⌉ ),
+which, informally, “propagate” information from block U to block V corresponding to walks of length ℓ. We
+will make this interpretation precise later, for now, we focus on the definition and the key structural properties.
+
+
+                                                           3
+Base program. For ℓ = 1, define P (1) (U, V ) by
+ 1 for (u, v) ∈ E do
+ 2    V [v] ← V [v] + U [u] (mod q)
+
+Recursive program. For ℓ ≥ 2, we set r = r(ℓ) = ⌈log ℓ⌉ and define P (ℓ) (U, V, W1 , . . . , Wr ):
+ 1 P (⌈ℓ/2⌉) (U, Wr , W1 , . . . , Wr−1 )      // Propagate walks of length ⌈ℓ/2⌉ from U to Wr
+     (⌊ℓ/2⌋)
+ 2 P         (Wr , V, W1 , . . . , Wr−1 )     // Propagate walks of length ⌊ℓ/2⌋ from Wr to V
+      (⌈ℓ/2⌉) −1
+              
+ 3 P               (U, Wr , W1 , . . . , Wr−1 )    // Uncompute register Wr
+   Both programs are reversible. For P (1) , the inverse is obtained by replacing “+” with “−” in the up-
+date rule. For ℓ ≥ 2, the inverse of P (ℓ) is obtained by replacing the middle call P (⌊ℓ/2⌋) with its in-
+                −1
+verse P (⌊ℓ/2⌋)     , since the first and third lines already form a compute–uncompute pair.
+
+Claim 3. For every ℓ ≥ 1, executing P (ℓ) (U, V, W1 , . . . , Wr ) leaves all registers unchanged except those in
+block V .
+Proof. We argue by induction on ℓ. For ℓ = 1, the program P (1) (U, V ) updates only registers in V by
+definition.
+    Assume the claim holds for all lengths smaller than ℓ ≥ 2 and consider P (ℓ) (U, V, W1 , . . . , Wr ). By the
+induction hypothesis, the first call P (⌈ℓ/2⌉) (U, Wr , W1 , . . . , Wr−1 ) can modify only registers in Wr . The second
+call P (⌊ℓ/2⌋) (Wr , V, W1 , . . . , Wr−1 ) can modify only registers in V . Finally, the third line applies the inverse
+of the first call, restoring Wr to its previous contents. Therefore, overall, only registers in V may differ from
+their initial values.
+    For ℓ ∈ N∗ , v ∈ [n], and τ = (τ1 , . . . , τn ) ∈ Znq , let αℓ,v (τ ) ∈ Zq denote the value added to the register V [v]
+by executing P (ℓ) (U, V, W1 , . . . , Wr ) when the initial contents of U are given by U [i] = τi for all i ∈ [n] (and
+all other blocks are initialized by some fixed content). We also write Nℓ (i, j) for the number of walks from i
+to j of length exactly ℓ, where by a walk we mean a sequence of neighboring vertices potentially containing
+loops.
+Claim 4. For every ℓ ∈ N∗ , τ, b ∈ Znq , and v ∈ [n],
+                                                               X
+                                  αℓ,v (τ + b) − αℓ,v (τ ) ≡           bi Nℓ (i, v) (mod q).
+                                                               i∈[n]
+
+In particular, if bs = 1 and bi = 0 for all i ̸= s, then
+
+                                      αℓ,t (τ + b) − αℓ,t (τ ) ≡ Nℓ (s, t)          (mod q).
+
+Proof. We proceed by induction on ℓ.
+Base case ℓ = 1. For any v ∈ [n] and τ ∈ Znq , the program P (1) (U, V ) adds to V [v] the value
+                                                            X
+                                             α1,v (τ ) ≡             τi   (mod q).
+                                                           (i,v)∈E
+
+Hence, for any τ, b ∈ Znq ,
+                                                                          X
+                                     α1,v (τ + b) − α1,v (τ ) ≡                bi   (mod q).
+                                                                     (i,v)∈E
+              P
+This equals     i∈[n] bi N1 (i, v) (mod q), since N1 (i, v) = 1 iff (i, v) ∈ E.
+Inductive step. Assume the claim holds for all lengths smaller than ℓ ≥ 2. Let r = ⌈log ℓ⌉. By Claim 3,
+the first line of P (ℓ) updates only the block Wr , and in particular transforms its contents from some initial
+vector σ ∈ Znq to
+                                              σ + α⌈ℓ/2⌉,· (τ ) ∈ Znq ,
+where α⌈ℓ/2⌉,· (τ ) denotes the vector whose ith entry is α⌈ℓ/2⌉,i (τ ). The second line then applies P (⌊ℓ/2⌋) (Wr , V, . . . ),
+so the net value added to V [v] is
+                                                                              
+                                        αℓ,v (τ ) = α⌊ℓ/2⌋,v σ + α⌈ℓ/2⌉,· (τ ) ,
+
+
+                                                               4
+since the third line uncomputes Wr without touching V .
+    Therefore,
+                                                                                                
+           αℓ,v (τ + b) − αℓ,v (τ ) ≡ α⌊ℓ/2⌋,v σ + α⌈ℓ/2⌉,· (τ + b) − α⌊ℓ/2⌋,v σ + α⌈ℓ/2⌉,· (τ )                   (mod q).
+
+Applying the induction hypothesis to the length-⌊ℓ/2⌋ program (with input difference α⌈ℓ/2⌉,· (τ + b) −
+α⌈ℓ/2⌉,· (τ )) gives
+                                             X                                 
+                  αℓ,v (τ + b) − αℓ,v (τ ) ≡   α⌈ℓ/2⌉,i (τ + b) − α⌈ℓ/2⌉,i (τ ) N⌊ℓ/2⌋ (i, v) (mod q).
+                                              i∈[n]
+
+Applying the induction hypothesis again, now to each term α⌈ℓ/2⌉,i (τ + b) − α⌈ℓ/2⌉,i (τ ), yields
+                                             XX                   
+                  αℓ,v (τ + b) − αℓ,v (τ ) ≡       bj N⌈ℓ/2⌉ (j, i) N⌊ℓ/2⌋ (i, v) (mod q)
+                                                      i∈[n] j∈[n]
+                                                      X            X                                 
+                                                ≡             bj           N⌈ℓ/2⌉ (j, i) N⌊ℓ/2⌋ (i, v)  (mod q).
+                                                      j∈[n]        i∈[n]
+                                                                         P
+The inner sum counts length-ℓ walks from j to v, by walk-concatenation i∈[n] Nℓ1 (j, i) Nℓ2 (i, v) = Nℓ1 +ℓ2 (j, v),
+and since ⌈ℓ/2⌉ + ⌊ℓ/2⌋ = ℓ. We obtain:
+                                                        X
+                             αℓ,v (τ + b) − αℓ,v (τ ) ≡    bj Nℓ (j, v) (mod q),
+                                                                      j∈[n]
+
+which completes the induction.
+    Claim 4 immediately yields a simple catalytic procedure for counting length-ℓ st-walks modulo q. The
+idea is to run the propagation program twice: once with the initial contents of U unchanged, and once after
+incrementing U [s] by 1. The difference in the resulting values of V [t] isolates Nℓ (s, t) mod q. We formalize
+this as follows.
+Algorithm 1: Catalytic Savitch.
+ 1 for c ∈ {0, 1} do
+ 2    U [s] ← U [s] + c (mod q);
+ 3    P (ℓ) (U, V, W1 , . . . , Wr );
+ 4    αc ← V [t];
+              −1
+ 5      P (ℓ)     (U, V, W1 , . . . , Wr );
+ 6    U [s] ← U [s] − c (mod q);
+ 7   return α1 − α0 (mod q)
+
+Claim 5. For all ℓ ∈ [n], Algorithm 1 runs in CSPACE(O(log n), O(n log2 n)) and outputs Nℓ (s, t) (mod q).
+Proof. We first show correcteness of the algorithm and then analyze its complexity.
+    Correctness. Let τ ∈ Znq denote the initial contents of U , and τt′ ∈ Zq the initial content of V [t]. Further,
+let b ∈ Znq be the vector with bs = 1 and bi = 0 for i ̸= s. By definition of αℓ,t (·), the two runs of P (ℓ) produce
+
+                     α0 ≡ τt′ + αℓ,t (τ )     (mod q)              and        α1 ≡ τt′ + αℓ,t (τ + b) (mod q).
+
+Therefore,
+                                 α1 − α0 ≡ αℓ,t (τ + b) − αℓ,t (τ ) ≡ Nℓ (s, t)             (mod q),
+where the last congruence is Claim 4.
+    Complexity. We already observed, the catalyst consists of ⌈log n⌉ + 2 blocks of n registers over Zq ,
+with log q = O(log n), for a total of O(n · log2 n) catalytic bits. Further, Algorithm 1 restores the catalyst
+                                                                                         −1
+to its initial contents because each call to P (ℓ) is followed by the inverse call P (ℓ)     , and we also undo the
+increment of U [s].
+    It remains to bound the regular workspace. Outside the calls to P (ℓ) and its inverse, the algorithm
+stores α0 , α1 ∈ Zq and computes their difference, which requires O(log q) = O(log n) bits. To execute P (ℓ)
+
+
+                                                                      5
+(and its inverse), we maintain an explicit control stack for the recursion. At each recursion depth, there are
+only three stages to remember (corresponding to the three lines in the definition of P (ℓ) ), so the stack can be
+represented by a sequence (s1 , . . . , s⌈log ℓ⌉ ) with sd ∈ {1, 2, 3}. This uses O(log ℓ) = O(log n) bits. Given this
+control information, we can determine which blocks play the roles of the current input/output/intermediate
+blocks and iterate through the edge list to perform the required register updates. Hence the total regular
+workspace is O(log n).
+    We have shown how to compute Nℓ (s, t) mod q for any prime modulus q of O(log n) bits. Ultimately,
+however, we want the exact value of Nℓ (s, t), not just its residue modulo a single prime. Fortunately, obtaining
+the exact value is no harder: by evaluating Nℓ (s, t) modulo sufficiently many pairwise coprime moduli, we
+obtain its Chinese remainder representation, which can then be converted to binary in logspace using a result
+of Chiu, Davida and Litow [CDL01].
+                                                                  Qk
+    Recall that if m1 , . . . , mk are pairwise coprime and M := i=1 mi , then the Chinese remainder theorem
+implies that every integer x ∈ {0, 1, . . . , M − 1} is uniquely determined by the residue vector
+
+                                              (x mod m1 , . . . , x mod mk ).
+
+This residue vector is referred to as the Chinese remainder representation of x (with respect to m1 , . . . , mk ).
+   We will use the following finding of [CDL01].
+Lemma 6 ([CDL01, Theorem 3.3]). Conversion from Chinese remainder representation to binary is in NC1 .
+    Putting these ingredients together yields the catalytic endpoint of our trade-off.
+Theorem 7. Given a directed graph G of size n, vertices s, t ∈ V (G), and a length ℓ ∈ [n], there is an
+algorithm running in CSPACE(O(log n), O(n log2 n)) that outputs Nℓ (s, t). In particular, STCON is contained
+in CSPACE(O(log n), O(n log2 n)).
+Proof. For ℓ ∈ [n], the number of length-ℓ st-walks is at most nℓ ≤ nn . Let p1 , p2 , . . . denote the primes in
+                                  Q2n
+increasing order, and set M := i=1 pi . We easily find that Nℓ (s, t) ≤ nn ≤ M . Therefore, Nℓ (s, t) has a
+unique Chinese remainder representation with respect to the moduli p1 , . . . , p2n .
+    We compute this representation by iterating over p1 , . . . , p2n and running Algorithm 1 with modu-
+lus q = pi to obtain Nℓ (s, t) mod pi . The primes pi can easily be generated in O(log n) space via iterating
+through O(log n) bit integers and testing primality by checking divisibility by all smaller numbers using
+the space-efficient division algorithm from [CDL01]. Algorithm 1 restores the catalyst after each execution,
+so we may reuse the same catalytic tape across all moduli. Thus, we obtain the full Chinese remainder
+representation of Nℓ (s, t) using O(log n) regular workspace and O(n · log2 n) catalytic memory.
+    Finally, by Lemma 6, this Chinese remainder representation can be converted to the binary representation
+of Nℓ (s, t) in NC1 and hence in particular in logarithmic space.
+    To decide STCON within the same bounds, it suffices to add a self-loop at t and output whether Nn−1 (s, t)
+is nonzero.
+
+
+3     Our Space-space Trade-off
+In this section we prove our main result, the space-space trade-off for directed st-connectivity. As discussed
+in the introduction, the proof combines our catalytic Savitch variant with an idea from [BBRS98] based on
+partitioning the vertex set. Rather than iterating over all candidate vertex sequences directly, their approach
+iterates over sequences of parts that a walk may cross, and for each such sequence checks whether there
+actually exists an st-walk consistent with it. We adopt this viewpoint to “outsource” part of the bookkeeping
+from the catalyst of our Savitch variant to the regular workspace.
+    We partition the vertices v ∈ [n] into k groups of size roughly nk each, depending on their residue modulo k.
+Fixing a residue r, we can easily order all vertices with that residue. Note that each vertex can be written
+as v = λv · k + rv where λv = ⌊ kv ⌋ and rv ∈ {0, ..., k − 1}. As such, v can be seen as the λv -th vertex with
+residue rv .
+    Every length-ℓ walk (v0 , . . . , vℓ ) induces a residue sequence (r0 , . . . , rℓ ) ∈ {0, . . . , k − 1}ℓ+1 via ri ≡ vi
+(mod k). We say that a residue sequence (r0 , . . . , rℓ ) is consistent with an st-walk of length ℓ if there exists a
+walk (v0 , . . . , vℓ ) with v0 = s, vℓ = t, and vi ≡ ri (mod k) for all i. On a high level, our algorithm enumerates
+all residue sequences in a Savitch-style recursion using O(log ℓ · log k) bits of regular workspace, and for each
+fixed residue sequence checks using O( nk · log2 n) catalytic memory whether it is consistent with an st-walk.
+
+
+                                                             6
+    As before, the catalytic tape consists of ⌈log n⌉ + 2 blocks of registers U, V, W1 , . . . , W⌈log n⌉ , but now each
+block contains only ⌈n/k⌉ registers (rather than n), each storing an element of Zq in O(log q) = O(log n) bits,
+for a suitable prime modulus q. Intuitively, a block stores values indexed by the position λ within a residue
+class, rather than by the vertex label itself. This reduction in the number of registers per block is what yields
+the catalytic-memory savings.
+                                                                                                                (ℓ)
+    For ℓ ∈ N∗ and residues i, j ∈ {0, . . . , k − 1}, we define a family of reversible register programs Pi,j which
+propagate length-ℓ walk-information from vertices with residue i to vertices with residue j modulo k.
+                                                                             (1)
+Base Program. For ℓ = 1 and i, j ∈ {0, ..., k − 1}, we set Pi,j (U, V ):
+ 1   for (u, v) ∈ E with u ≡ i (mod k) and v ≡ j (mod k) do
+ 2      V [v] ← V [v] + U [u] (mod q)
+                                                                                                      (ℓ)
+Recursive Program. For ℓ ≥ 2 and i, j ∈ {0, ..., k −1}, we set r = ⌈log ℓ⌉ and define Pi,j (U, V, W1 , . . . , Wr ):
+ 1   for m ∈ {0, ..., k − 1} do
+          (⌈ℓ/2⌉)
+ 2      Pi,m (U, Wr , W1 , . . . , Wr−1 )         // Propagate walks of length ⌈ℓ/2⌉ from U to Wr
+          (⌊ℓ/2⌋)
+ 3      Pm,j (Wr , V, W1 , . . . , Wr−1 )         //   Propagate walks of length ⌊ℓ/2⌋ from Wr to V
+                   −1
+            (⌈ℓ/2⌉)
+ 4        Pi,m          (U, Wr , W1 , . . . , Wr−1 )      // Uncompute register Wr
+                                   (ℓ)
+   We will sometimes write Pu,v with u, v ∈ [n] being vertices rather than residues in {0, . . . , k − 1}. By this
+we mean
+                    (ℓ)
+                  Pu,v  := Pr(ℓ)
+                              u ,rv
+                                    ,  where ru ≡ u (mod k) and rv ≡ v (mod k).
+                                                   (ℓ)
+As in the previous section, the programs Pi,j are reversible, and their inverses are obtained by reversing the
+sequence of updates and replacing additions by subtractions. Moreover, the same argument shows that only
+block V is modified:
+                                                                       (ℓ)
+Claim 8. For every ℓ ∈ N∗ and i, j ∈ [n], executing Pi,j (U, V, W1 , . . . , Wr ) leaves all registers unchanged
+except those in block V .
+
+   Next we define the analogue of αℓ,v (·) for the residue-restricted programs. Fix ℓ ∈ N∗ and i, j ∈ [n]. For a
+                                       ⌈n/k⌉                                               (i,j)
+vector τ = (τ0 , . . . , τ⌈n/k⌉−1 ) ∈ Zq     and a vertex v ∈ [n] with v ≡ j (mod k), let αℓ,v (τ ) ∈ Zq denote the
+                                                             (ℓ)
+value added to the register V [λv ] by executing Pi,j (U, V, W1 , . . . , Wr ) when the input block U is initialized
+so that for every vertex u ≡ i (mod k), U [λu ] = τλu .
+                                                                   ⌈n/k⌉
+Claim 9. For every ℓ ∈ N∗ , i, j ∈ [n], vectors τ, b ∈ Zq , and every vertex v ∈ [n] with v ≡ j (mod k),
+                       (i,j)             (i,j)
+                                                        X
+                      αℓ,v (τ + b) − αℓ,v (τ ) ≡            bλu Nℓ (u, v) (mod q).
+                                                               u∈[n]:
+                                                             u≡i (mod k)
+
+In particular, if bλs = 1 and bλ = 0 for all λ ̸= λs , then
+                                         (s,t)             (s,t)
+                                      αℓ,t (τ + b) − αℓ,t (τ ) ≡ Nℓ (s, t)             (mod q).
+Proof. We prove the claim by induction on ℓ.
+Base case ℓ = 1. The argument is identical to the proof of Claim 4, restricted to edges (u, v) ∈ E with u ≡ i
+(mod k).
+Inductive step. Assume the statement holds for all lengths smaller than ℓ ≥ 2 and let r = ⌈log ℓ⌉.
+                 (ℓ)
+By definition, Pi,j loops over midpoint residues m ∈ {0, . . . , k − 1}. Fix such an m. The first sub-
+        (⌈ℓ/2⌉)
+call Pi,m         (U, Wr , W1 , . . . , Wr−1 ) writes into Wr information corresponding to length-⌈ℓ/2⌉ walks from
+                                                                             (⌊ℓ/2⌋)
+residue i vertices to residue m vertices. The second subcall Pm,j (Wr , V, W1 , . . . , Wr−1 ) then adds to V [λv ]
+the contributions of length-⌊ℓ/2⌋ walks from residue m vertices to residue j vertices, using Wr as its input
+block. The third subcall uncomputes Wr and does not affect V .
+                         ⌈n/k⌉
+    Formally, let σ ∈ Zq       denote the initial contents of Wr . Then
+                                                 k−1
+                                    (i,j)                (m,j)           (i,m)
+                                                 X                                     
+                                  αℓ,v (τ ) ≡          α⌊ℓ/2⌋,v σ + α⌈ℓ/2⌉,· (τ )          (mod q),
+                                                 m=0
+
+
+                                                                   7
+         (i,m)                                   ⌈n/k⌉                                                                   (i,m)
+where α⌈ℓ/2⌉,· (τ ) is the vector over Zq                whose entry at position λu (for u ≡ m (mod k)) equals α⌈ℓ/2⌉,u (τ ).
+   Using this, we can compute
+                                           k−1
+                                           X
+       (i,j)          (i,j)                       (m,j)        (i,m)             (m,j)        (i,m)        
+      αℓ,v (τ + b) − αℓ,v (τ ) ≡                 α⌊ℓ/2⌋,v σ + α⌈ℓ/2⌉,· (τ + b) − α⌊ℓ/2⌋,v σ + α⌈ℓ/2⌉,· (τ )    (mod q).
+                                       m=0
+
+Applying the induction hypothesis to the length-⌊ℓ/2⌋ programs gives
+                                           k−1                                                    
+         (i,j)              (i,j)                                   (i,m)              (i,m)
+                                           X          X
+        αℓ,v (τ + b) − αℓ,v (τ ) ≡                                 α⌈ℓ/2⌉,u (τ + b) − α⌈ℓ/2⌉,u (τ ) N⌊ℓ/2⌋ (u, v) (mod q).
+                                           m=0     u∈[n]:
+                                                 u≡m (mod k)
+
+                                                                                 (i,m)             (i,m)
+Applying the induction hypothesis again to each difference α⌈ℓ/2⌉,u (τ + b) − α⌈ℓ/2⌉,u (τ ) yields
+                                                                                                  
+                                           k−1
+         (i,j)             (i,j)
+                                           X         X                   X                        
+       αℓ,v (τ + b) − αℓ,v (τ ) ≡                              
+                                                                                                   N⌊ℓ/2⌋ (u, v)
+                                                                                  bλw N⌈ℓ/2⌉ (w, u)                  (mod q)
+                                           m=0     u∈[n]:            w∈[n]:
+                                                 u≡m (mod k)       w≡i (mod k)
+                                                                                                  
+                                                 X                 X
+                                       ≡                  bλw            N⌈ℓ/2⌉ (w, u) N⌊ℓ/2⌋ (u, v)     (mod q).
+                                             w∈[n]:               u∈[n]
+                                           w≡i (mod k)
+                                                                   P P              P
+In the last step we used that the residue classes partition [n], so m u≡m (·) = u∈[n] (·). Finally, by walk
+                P
+concatenation, u∈[n] Nℓ1 (w, u) Nℓ2 (u, v) = Nℓ1 +ℓ2 (w, v), and since ⌈ℓ/2⌉ + ⌊ℓ/2⌋ = ℓ, we obtain
+
+                               (i,j)                 (i,j)
+                                                                       X
+                             αℓ,v (τ + b) − αℓ,v (τ ) ≡                          bλw Nℓ (w, v)   (mod q),
+                                                                     w∈[n]:
+                                                                   w≡i (mod k)
+
+as desired to finish the induction.
+   The final algorithm for our space-space trade-off looks as follows:
+Algorithm 2: Catalytic Savitch for Space-space Trade-off.
+ 1 for c ∈ {0, 1} do
+ 2    U [s] ← U [s] + c
+          (ℓ)
+ 3      Ps,t (U, V, W1 , . . . , Wr )
+ 4      αc ← V [t]
+              −1
+           (ℓ)
+ 5        Ps,t     (U, V, W1 , . . . , Wr )
+ 6      U [s] ← U [s] − c
+ 7   return α1 − α0 (mod q)
+     We now state and prove the analogue of Claim 5 for the residue-restricted programs from this section.
+Claim 10. For any k ∈ [n] and ℓ ∈ [n], Algorithm 2 runs in CSPACE(O(log ℓ · log k + log n), O( nk · log2 n))
+and outputs Nℓ (s, t) (mod q).
+Proof. The correctness proof is essentially identical to the one for Claim 5.
+    For the complexity, note that each block on the catalytic tape contains ⌈n/k⌉ registers over Zq , with log q =
+O(log n), and we use r + 2 = O(log ℓ) = O(log n) such blocks. Hence the total catalyst size indeed
+is O nk · log2 n .
+    It remains to bound the regular workspace. The only difference to the proof of Claim 5 is the additional
+workspace overhead that is obtained by including the loop over midpoint residues m ∈ {0, . . . , k−1}. Keeping
+track of the current value of m requires O(log k) bits per recursion level. Thus the full control information
+can be stored in O(r · log k) = O(log ℓ · log k) bits of regular workspace. Given this control information, we
+can determine which residue-restricted base updates to apply and iterate through the edge list accordingly
+in space O(log n). Therefore, the total regular workspace is O(log ℓ · log k + log n), as claimed.
+
+
+                                                                       8
+  As in Section 2, we can recover the exact value of Nℓ (s, t) by evaluating its residues for sufficiently
+many primes to obtain a Chinese remainder representation, and then convert it to binary using Lemma 6.
+Completely analogously, we obtain our main result from the introduction, which we restate here:
+
+Theorem 1. Given a directed graph G of size n, vertices s, t ∈ V (G), a length ℓ ∈ [n] and a parameter k ∈ [n],
+there is an algorithm running in CSPACE(O(log ℓ · log k + log n), O( nk · log2 n)) that outputs the number of
+length-ℓ walks from s to t. In particular, for any k ∈ [n],
+                                                                       n          
+                       STCON ∈ CSPACE O (log n · log k + log n) , O         · log2 n .
+                                                                          k
+
+Acknowledgements
+The author thanks Simon Apers, Bruno Loff, Benjamin Mathieu-Bloise, Edward Pyne and Quinten Tupker for
+encouraging and insightful discussions. This work has received support under the program “Investissement
+d’Avenir” launched by the French Government and implemented by ANR, with the reference “ANR-22-
+CMAS-0001, QuanTEdu-France”.
+
+
+References
+[BBRS98]    Greg Barnes, Jonathan F. Buss, Walter L. Ruzzo, and Baruch Schieber. A sublinear space, poly-
+            nomial time algorithm for directed s-t connectivity. SIAM Journal on Computing, 27(5):1273–
+            1282, 1998.
+[BCK+ 14] Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, and Florian Speelman. Computing
+          with a full memory: catalytic space. In Proceedings of the Forty-Sixth Annual ACM Symposium
+          on Theory of Computing, STOC ’14, page 857–866, New York, NY, USA, 2014. Association for
+          Computing Machinery.
+[CDK+ 26] Petr Chmel, Aditi Dudeja, Michal Koucký, Ian Mertz, and Ninad Rajgopal. Frontier space-time
+          algorithms using only full memory. arXiv preprint, 2026.
+
+[CDL01]     Andrew Chiu, George Davida, and Bruce Litow. Division in logspace-uniform NC1 . RAIRO.
+            Theoretical Informatics and Applications, 35(3):259–275, 2001.
+[CM24]      James Cook and Ian Mertz. Tree evaluation is in space o(log n · log log n). In Proceedings of
+            the 56th Annual ACM Symposium on Theory of Computing, STOC 2024, page 1268–1278, New
+            York, NY, USA, 2024. Association for Computing Machinery.
+
+[CMW+ 12] Stephen A. Cook, Pierre McKenzie, Dustin Wehr, Mark Braverman, and Rahul Santhanam.
+          Pebbles and branching programs for tree evaluation. ACM Transactions on Computation Theory,
+          3(2), 2012.
+[CP26]      James Cook and Edward Pyne. Efficient catalytic graph algorithms. In 17th Innovations in
+            Theoretical Computer Science Conference (ITCS 2026), volume 362, pages 43:1–43:22. Schloss
+            Dagstuhl–Leibniz-Zentrum für Informatik, 2026.
+[Sav70]     Walter J. Savitch. Relationships between nondeterministic and deterministic tape complexities.
+            J. Comput. Syst. Sci., 4(2):177–192, April 1970.
+[Wig92]     Avi Wigderson. The complexity of graph connectivity. In Mathematical Foundations of Computer
+            Science 1992, pages 112–132. Springer, 1992.
+[Wil25]     R. Ryan Williams. Simulating time with square-root space. In Proceedings of the 57th Annual
+            ACM Symposium on Theory of Computing, STOC ’25, page 13–23, New York, NY, USA, 2025.
+            Association for Computing Machinery.
+
+
+
+
+                                                      9
+A     Dealing with Invalid Initial Registers
+Suppose a register program uses m registers R1 , . . . , Rm , each storing a value ri ∈ Zq . We can encode the
+entire register configuration as a single integer
+
+                                  x = r1 + r2 · q + · · · + rm · q m−1 ∈ Zqm .
+
+This encoding uses only ⌈m log q⌉ bits on the catalytic tape and is bijective between Zm  q and Zq m .
+   As for other encodings, it may happen that the catalytic tape initially encodes an invalid value, in this
+case this would be an integer x ≥ q m . However, since we store all registers in a single number, we can easily
+handle this case with just one bit of extra memory: First flip the most significant bit of the catalyst from 1
+to 0, and remember that you did so with one bit of memory. This flip forces the encoded value into the
+range [0, q m ). Then run the computation with the new valid initial tape, and finally flip the bit back to 1.
+   Observe that using space-efficient division with remainder from [CDL01], one can extract each ri ∈ Zq
+from x ∈ Zqm by computing                                 
+                                                        x
+                                            ri =             mod q.
+                                                     q i−1
+    We now show how to simulate register updates in this encoding.
+
+Lemma 11. Let x encode (r1 , . . . , rm ) as above. There is a procedure using O(log q + log m) additional
+workspace that transforms x into the encoding of the updated register tuple obtained by performing either
+
+                         Ri ← Ri ± Rj     (mod q)       or       Ri ← Ri ± c   (mod q),
+
+for a constant c ∈ Zq , while all other registers remain unchanged.
+Proof. First, we extract the value of ri , and also of rj if we are performing an update of the first type. We
+store these values in the regular workspace using O(log q) bits.
+    We then update x in-place on the catalytic tape via
+
+                                         x ← x ± u · q i−1    (mod q m ),
+
+where u ∈ {0, ..., q − 1} denotes either the value of rj or the constant c. Denote the resulting value by x′ and
+write its decomposition as
+                                        x′ = r1′ + r2′ · q + · · · + rm
+                                                                      ′
+                                                                        · q m−1 .
+It is easy to verify that ri′ has the correct value ri ± u (mod q).
+                                                                                 ′
+    However, if ri + u ≥ q or ri − u < 0, then the update produces a carry, and ri+1 will be ri+1 ± 1. Since
+we have access to both ri and u on our workspace, we can easily detect this though, and correct the carry
+by updating x in-place (if-needed) via
+
+                                           x ← x ∓ qi       (mod q m ).
+
+   The net effect is a correct simulation of the register update ri ← ri ± u (mod q) on the joint encoding x,
+using O(log q + log m) additional workspace.
+
+
+
+
+                                                       10
+

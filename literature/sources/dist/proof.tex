@@ -1,0 +1,58 @@
+\section{\texorpdfstring{Proof of \Cref{drep}}{Proof of Lemma~\ref{drep}}}\label{ap1}
+An undirected graph $D$ is an $(N,\Delta,\alpha)$-expander graph if it is a $\Delta$-regular connected graph on $N$ vertices, and the second largest eigenvalue (the absolute value) of its normalized adjacency matrix is bounded by $\alpha$ ($0\le \alpha\le 1$).
+
+\begin{lemma}[\cite{lubotzky1988ramanujan,morgenstern1994existence}]\label{expc}
+    For every prime $p$ and every positive integer $k$, there exists an infinite family of expander graphs $\left\{D_N\right\}_N$, such that each $D_N$ is an $(N, \Delta, \alpha)$-expander for $\Delta=p^k+1$ and $\alpha \leq \frac{2 \sqrt{\Delta-1}}{\Delta}$. Furthermore, there is a logspace algorithm (with simultaneous polylogarithmic runtime) that, given, $v\in\{0,1\}^{\log N}$ and $i\in[\Delta]$, computes the $i^{th}$ neighbor of $v$ in $D_N$.
+\end{lemma}
+\begin{definition}[Expander random walk]
+    For any $(N, \Delta, \alpha)$-expander $D=\left(V_D, E_D\right)$, an expander random walk of length $K-1$ is $\left(X_1, \ldots, X_K\right)$ where $X_1$ is the uniform distribution over $[N]$, and for every $i>1, X_i$ is the uniform distribution over the $\Delta$-sized neighborhood of the $(i-1)^{\text {th }}$-vertex in the random walk.
+\end{definition}
+
+Expander random walks of length $K$ over $[N]$ behaves similar to uniformly sampling $K$ elements from $[N]$, as follows:
+\begin{lemma}\label{exw}
+    Let $D$ be an $(N, \Delta, \alpha)$-expander, and let $\mathcal{B} \subset V_D$ with $\beta=\dfrac{|\mathcal{B}|}{N}$. Then, for every $K$, the probability that an expander random walk $\left(X_1, \ldots, X_K\right)$ of length $(K-1)$ in $D$ never leaves $\mathcal{B}$, is at most $\beta(\beta+\alpha \cdot(1-\beta))^{K-1}$.
+\end{lemma}
+\begin{lemma}[\cite{vadhan2012pseudorandomness}]
+    For every $m, n \in \mathbb{N}$, there exists a pairwise independent hash function family $\mathcal{H}_{m, n}$, where a random function can be sampled from $\mathcal{H}_{m, n}$ using a seed $r$ of bitlength $\max \{\log m, \log n\}+ \log n$.
+    
+    Moreover, given any $h \in \mathcal{H}_{m, n}$ (described by a string in $\{0,1\}^r$ ) and $x \in[m], h(x)$ can be computed in time $\poly(\log m,\log n)$ and space $\mathcal{O}(r)$.
+\end{lemma}
+Next, we have the following lemma about a pairwise independent hash function family $\mathcal{H}_{m, n}$. We say that a hash function $h$ hits a set $B \subseteq[n]$, if $\operatorname{Im}(h)$ intersects $B$. \cite{CDKMR} shows that a randomly chosen $h$ from $\mathcal{H}_{m, n}$, where $m= \mathcal{O}(n / \gamma)$, hits any $\gamma$-sized subset of $[n]$ with large probability.
+\begin{lemma}[\cite{CDKMR}]\label{hashi}
+    For any constant $0<\beta<1 / 2$, let $m=\frac{n(1 / \beta)}{\gamma}$, and let $\mathcal{H}_{m, n}$ be a pairwise independent hash function family from $[m]$ to $[n]$. Then, for any $B \subset[n]$ of size $\gamma$ we have,
+    
+    $$
+        \operatorname{Pr}_{h \sim \mathcal{H}_{m, n}}[h \text { hits } B] \geq 1-\beta .
+    $$
+    
+\end{lemma}
+Finally, we prove \Cref{drep}.
+
+
+\begin{proof}[Proof of \Cref{drep}]
+    For a fixed $\gamma=\Omega(\log n)$ and small enough $\beta\in(0,1/2)$ to be fixed later, let $m=\frac{n(1 / \beta)}{\gamma}$, $N=|\mcH_{m,n}|$, and $D=(V_D,E_D)$ be an $(N,\Delta=1+1/\beta^2,\alpha)$-expander given by \Cref{expc} (assume that $\beta^{-1} $ is a prime power). Observe that by the choice of $\Delta$ and the fact that $\alpha \leq \frac{2 \sqrt{\Delta-1}}{\Delta}$, we have $\alpha\le 2\beta$.
+    
+    In $\mcU$, $U_\sigma$ is constructed as follows: Use $\log N$ bits to identify a vertex $h_1$ of $D$, this is like uniformly sampling from $X_1$ which is the random variable for a vertex of $D$. Next, sample a $K-1$-expander random walk using $K\log \Delta$ bits to get $(h_1,\ldots,h_K)\sim(X_1,\ldots,X_K)$. This takes $\log N+K\log\Delta$ bits. $\log N\le 2\log n$ since $m<n$ for small enough $\beta$. Again it can be seen (as in \cite{CDKMR}) that for small enough $\beta$, setting $K=\frac {(2+\frac\eps8)\log n}{\log(\frac 1{3\beta})}$, we have $2\log n+K\log \Delta\le (\eps+6)\log n$ i.e. the seed $\sigma \in\{0,1\}^{(\eps+6)\log n}$. Finally, $U_\sigma=\cup_{i\in[K]}\opn{Im}h_i$, and thus we have $|U_\sigma|\le K\cdot m=\mcO\Big(\frac {n\log n}\gamma\Big)$.
+    
+    
+    
+    Let $\mathcal{B}$ be the subset of $V_D$ in $D$ that contains hash functions in $\mathcal{H}_{m, n}$ that do not hit $P_{1}$. Applying  \Cref{hashi} for subsets of size $\gamma$, we see that $|\mathcal{B}|/N\le \beta$.
+    
+    Now, using the property of an expander random walks, \Cref{exw} and the fact that $\alpha\le 2\beta$, we have
+    
+    $$
+        \begin{aligned}
+            \underset{\left(h_1, \ldots, h_K\right) \sim\left(X_1, \ldots, X_K\right)}{\operatorname{Pr}} & {\left[\forall i \in[K], \opn{Im}(h_i)\cap V(P_1)=\phi\right] }       \\
+                                                                                                          & \leq \beta \cdot(\beta+\alpha \cdot(1-\beta))^{K-1}                   \\
+                                                                                                          & \leq \beta \cdot(\beta+2 \beta \cdot(1-\beta))^{K-1} \leq(3 \beta)^K
+        \end{aligned}
+    $$
+    
+    
+    
+    
+    Again, since $K=\frac{\left(2+\frac{\varepsilon}{8}\right) \log (n)}{\log \left(\frac{1}{3 \beta}\right)}$, the probability that $P_{1}$ does not intersect with $U_\sigma$ is at most $\frac{1}{n^{2+\varepsilon / 8}}$. Applying the union bound over all paths $P_i\in\mcP$, we have that:
+    \[\Pr_{\sigma\in\{0,1\}^{(\eps+6)\log n}}[\forall i\le n^2: U_\sigma\cap V(P_i)\ne \phi]\ge 1-\frac{1}{n^{\varepsilon / 8}}>3/4.\]
+    
+\end{proof}
+

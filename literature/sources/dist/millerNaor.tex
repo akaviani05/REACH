@@ -1,0 +1,33 @@
+Our second application concerns planar bipartite perfect matching which builds on \Cref{sec:subd}.
+\subsection{Planar Bipartite Perfect Matching in sublinear $\CLP$} \label{subsec:mn}
+Let $G$ be a planar bipartite graph. Miller \& Naor \cite{MN} (see also
+\cite{DGKT}) had proved
+that detecting a perfect matching in an $n$ node graph reduces to
+detecting the absence of a negative cycle in a weighted version of the
+dual graph. Further, if there is no such negative cycle then shortest
+distances in the weighted dual yield an explicit representation of a
+perfect matching. Since the dual graph also has $\mcO(n)$ vertices,
+from Euler's relation, this yields a sublinear catalytic space algorithm for
+decision and search for bipartite planar perfect matching. The following is the
+version of the theorem proved in \Cref{app:MN}.
+
+\begin{theorem}[Miller \& Naor \cite{MN}]\label{thm:MN}
+    Given a planar flow network
+    $(G = (V,E),c: E \rightarrow \mathbb{N}\cup\{0\}, d: V \rightarrow \mathbb{Z})$
+    where the image of $c,d$ are in unary, the detection of a feasible flow
+    and its computation can be Logspace reduced to finding the existence of a
+    negative cycle in a planar digraph on $O(|V|)$ vertices
+    with unary integer weights and to distance
+    in a planar digraph on $O(|V|)$ vertices without negative cycles with unary
+    integer weights.
+\end{theorem}
+
+Therefore we get the following.
+\begin{theorem}\label{thm:MWPlBPM}
+    There is an algorithm that, given a bipartite planar graph
+    on $n$ vertices, can find a perfect matching
+    of the graph in sublinear $\CLP$.
+\end{theorem}
+\begin{proof}
+    Immediate from \Cref{thm:dist,cor:negCycle}, sublinear weighted distance and negative cycle detection, combined with \Cref{thm:MN}.
+\end{proof}

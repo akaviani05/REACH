@@ -1,0 +1,15 @@
+\contentsline {section}{\numberline {1}A short-walk problem sufficient for the target}{2}{section.1}%
+\contentsline {paragraph}{How short can the walks be?}{2}{section*.2}%
+\contentsline {paragraph}{The classical alternative.}{2}{section*.3}%
+\contentsline {section}{\numberline {2}What the automaton lower bound actually excludes}{3}{section.2}%
+\contentsline {section}{\numberline {3}What catalytic memory changes}{3}{section.3}%
+\contentsline {paragraph}{Subtract two executions.}{4}{section*.4}%
+\contentsline {paragraph}{Compose two updates.}{4}{section*.5}%
+\contentsline {section}{\numberline {4}Checking the deterministic catalytic benchmark}{4}{section.4}%
+\contentsline {paragraph}{A list of landmarks.}{5}{section*.6}%
+\contentsline {paragraph}{The outer graph.}{5}{section*.7}%
+\contentsline {paragraph}{Implementation.}{5}{section*.8}%
+\contentsline {section}{\numberline {5}What tree evaluation suggests, and what it does not}{6}{section.5}%
+\contentsline {paragraph}{A failed shortcut.}{6}{section*.9}%
+\contentsline {paragraph}{What sharing a cell means.}{7}{section*.10}%
+\contentsline {paragraph}{The remaining question.}{7}{section*.11}%

@@ -1,0 +1,42 @@
+\section{An overview of Miller \& Naor in our context}\label{app:MN}
+We now make the sketch from \Cref{subsec:mn} more precise. Miller \& Naor \cite{MN} deal
+more generally with the problem of finding a feasible flow in a capacitated
+planar network with designated demands for every vertex. In the case of
+planar bipartite matching, every vertex in one bipartition $A$ has a negative
+demand of $-1$ (i.e. a surplus of $1$) and every vertex in the other bipartition
+$B$ a positive demand of $+1$. On the other hand every arc $(a,b)$ has capacity
+$c(a,b) = 1$ while the reverse arc $(b,a)$ has a capacity $c(a,b) = 0$
+$a \in A, b \in B$.
+
+In order to construct such a flow function $f$, they first ignore the capacities
+and find a flow $f^{(0)}$ in the network $G^{(0)}$ satisfying the demands.
+To do so, they
+construct a spanning tree $T$ in the network and make sure that every edge
+$e = \{u,v\}$ carries a flow equal to the sum of the demands in the subtree
+containing $v$ formed by deleting the edge $e$ from the tree. Notice that the
+tacit assumption is that the total demand in the network is zero and hence the
+flow on the edge matches the surplus on the $u$ side subtree of $T - e$. It
+also means $f^{(0)}$ is skew-symmetric.
+
+They then construct a new flow network $G^{(1)}$ with the capacity of edge $e$
+being $c_1(e) = c(e) - f^{(0)}(e)$ (and for the reverse edge $e^R$,
+$c_1(e^R) = c(e^R) - f^{(0)}(e^R) = c(e^R) + f^{(0)}(e)$). They go on to
+construct the directed dual
+of this network where the dual $e^*$ of the edge $e$ is obtained by turning
+the edge $e$, clockwise. The weight $w(e^*) = c_1(e)$. They show that the
+original flow network has a valid flow iff the dual flow network under the
+weights $w$ has no negative cycle.
+
+If the dual does not have a negative cycle, shortest paths are well defined
+in the dual. Let $s^*$ be an arbitrary vertex in the dual (i.e. a face in the
+primal). Compute the shortest distance $d(s^*,v^*)$ from $s^*$ to every
+vertex $v^*$. Define $f^{(1)}(e) = d(s^*,v^*) - d(s^*,u^*)$ where
+$(u^*,v^*)$ is the directed dual edge of $e$. Then, \cite{MN} show that
+$f^{(1)}$ is a valid flow in the residual graph $c - f^{(0)}$ i.e.
+$f^{(1)}$ is skew-symmetric and $f^{(1)}(e) \leq c(e) - f^{(0)}(e)$ for every
+edge $e$. In other words, $f = f^{(0)} + f^{(1)}$ is a valid flow in the
+original network $G$. This is because it is skew-symmetric from the
+skew-symmetry of $f^{(0)}, f^{(1)}$ and satisfies
+$f(e) = f^{(0)}(e) + f^{(1)}(e) \leq c(e)$.
+
+Therefore in conclusion we obtain \Cref{thm:MN}.

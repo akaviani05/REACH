@@ -1,0 +1,185 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{CDK{\etalchar{+}}26b}
+
+\bibitem[AAV26]{AAV26}
+Aryan Agarwala, Yaroslav Alekseev, and Antoine Vinciguerra.
+\newblock Linear matroid intersection is in catalytic logspace.
+\newblock In {\em 17th Innovations in Theoretical Computer Science Conference, {ITCS} 2026, Bocconi University, Milan, Italy, January 27-30, 2026}, pages 3:1--3:23, 2026.
+
+\bibitem[ACD26]{ACD}
+V.~Arvind, Srijan Chakraborty, and Samir Datta.
+\newblock Derandomizing isolation in catalytic logspace.
+\newblock 2026.
+
+\bibitem[AM04]{AM04}
+Eric Allender and Meena Mahajan.
+\newblock The complexity of planarity testing.
+\newblock {\em Inf. Comput.}, 189(1):117--134, 2004.
+
+\bibitem[AM25]{AM}
+Aryan Agarwala and Ian Mertz.
+\newblock Bipartite matching is in catalytic logspace.
+\newblock In {\em 66th {IEEE} Annual Symposium on Foundations of Computer Science, {FOCS} 2025, Sydney, Australia, December 14-17, 2025}, pages 360--372. {IEEE}, 2025.
+
+\bibitem[BBRS98]{BBRS}
+Greg Barnes, Jonathan~F. Buss, Walter~L. Ruzzo, and Baruch Schieber.
+\newblock A sublinear space, polynomial time algorithm for directed s-t connectivity.
+\newblock {\em SIAM Journal on Computing}, 27(5):1273--1282, 1998.
+
+\bibitem[BC92]{BC}
+Michael Ben{-}Or and Richard Cleve.
+\newblock Computing algebraic formulas using a constant number of registers.
+\newblock {\em {SIAM} J. Comput.}, 21(1):54--58, 1992.
+
+\bibitem[BCK{\etalchar{+}}14]{BCKLS}
+Harry Buhrman, Richard Cleve, Michal Kouck{\'{y}}, Bruno Loff, and Florian Speelman.
+\newblock Computing with a full memory: catalytic space.
+\newblock In David~B. Shmoys, editor, {\em Symposium on Theory of Computing, {STOC} 2014, New York, NY, USA, May 31 - June 03, 2014}, pages 857--866. {ACM}, 2014.
+
+\bibitem[Ber84]{Berkowitz84}
+Stuart~J. Berkowitz.
+\newblock On computing the determinant in small parallel time using a small number of processors.
+\newblock {\em Inf. Process. Lett.}, 18(3):147--150, 1984.
+
+\bibitem[BTV09]{BTV}
+Chris Bourke, Raghunath Tewari, and N.~V. Vinodchandran.
+\newblock Directed planar reachability is in unambiguous log-space.
+\newblock {\em ACM Trans. Comput. Theory}, 1(1):1--17, 2009.
+
+\bibitem[CDK{\etalchar{+}}26a]{CDKMS}
+Srijan Chakraborty, Samir Datta, Aryan Kusre, Partha Mukhopadhyay, and Amit Sinhababu.
+\newblock Maximum matching and related problems in catalytic logspace, 2026.
+
+\bibitem[CDK{\etalchar{+}}26b]{CDKMR}
+Petr Chmel, Aditi Dudeja, Michal Kouck\'{y}, Ian Mertz, and Ninad Rajgopal.
+\newblock {Frontier Space-Time Algorithms Using Only Full Memory}.
+\newblock In Dana Moshkovitz, editor, {\em 41st Computational Complexity Conference (CCC 2026)}, volume 383 of {\em Leibniz International Proceedings in Informatics (LIPIcs)}, pages 29:1--29:23, Dagstuhl, Germany, 2026. Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik.
+
+\bibitem[CDL01]{CDL}
+Andrew Chiu, George~I. Davida, and Bruce~E. Litow.
+\newblock Division in logspace-uniform \emph{NC}\({}^{\mbox{1}}\).
+\newblock {\em {RAIRO} Theor. Informatics Appl.}, 35(3):259--275, 2001.
+
+\bibitem[CGG{\etalchar{+}}26]{CGGRT26}
+Abhranil Chatterjee, Sumanta Ghosh, Rohit Gurjar, Roshan Raj, and Thomas Thierauf.
+\newblock Bipartite matching is in {NC}.
+\newblock {\em Electron. Colloquium Comput. Complex.}, {TR26}, 2026.
+
+\bibitem[CP26]{CP}
+James Cook and Edward Pyne.
+\newblock Efficient catalytic graph algorithms.
+\newblock In Shubhangi Saraf, editor, {\em 17th Innovations in Theoretical Computer Science Conference, {ITCS} 2026, Bocconi University, Milan, Italy, January 27-30, 2026}, LIPIcs, pages 43:1--43:22. Schloss Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik, 2026.
+
+\bibitem[DGKT12]{DGKT}
+Samir Datta, Arjun Gopalan, Raghav Kulkarni, and Raghunath Tewari.
+\newblock Improved bounds for bipartite matching on surfaces.
+\newblock In {\em 29th International Symposium on Theoretical Aspects of Computer Science, {STACS} 2012, Paris, France, February 29 - March 3, 2012}, pages 254--265, 2012.
+
+\bibitem[DLN{\etalchar{+}}22]{DLNTW}
+Samir Datta, Nutan Limaye, Prajakta Nimbhorkar, Thomas Thierauf, and Fabian Wagner.
+\newblock Planar graph isomorphism is in log-space.
+\newblock {\em {ACM} Trans. Comput. Theory}, 14(2):8:1--8:33, 2022.
+
+\bibitem[DP11]{DP}
+Samir Datta and Gautam Prakriya.
+\newblock Planarity testing revisited.
+\newblock In {\em Theory and Applications of Models of Computation - 8th Annual Conference, {TAMC} 2011, Tokyo, Japan, May 23-25, 2011. Proceedings}, pages 540--551, 2011.
+
+\bibitem[Ede26]{Edenhofer}
+Roman Edenhofer.
+\newblock A space-space trade-off for directed st-connectivity.
+\newblock 2026.
+
+\bibitem[EJT10]{EJT}
+Michael Elberfeld, Andreas Jakoby, and Till Tantau.
+\newblock Logspace versions of the theorems of bodlaender and courcelle.
+\newblock In {\em FOCS}, pages 143--152, 2010.
+
+\bibitem[EK14]{EK}
+Michael Elberfeld and Ken{-}ichi Kawarabayashi.
+\newblock Embedding and canonizing graphs of bounded genus in logspace.
+\newblock In David~B. Shmoys, editor, {\em Symposium on Theory of Computing, {STOC} 2014, New York, NY, USA, May 31 - June 03, 2014}, pages 383--392. {ACM}, 2014.
+
+\bibitem[ES17]{ES}
+Michael Elberfeld and Pascal Schweitzer.
+\newblock Canonizing graphs of bounded tree width in logspace.
+\newblock {\em {ACM} Trans. Comput. Theory}, 9(3):12:1--12:29, 2017.
+
+\bibitem[HAB02]{HAB}
+William Hesse, Eric Allender, and David A.~Mix {Barrington}.
+\newblock Uniform constant-depth threshold circuits for division and iterated multiplication.
+\newblock {\em Journal of Computer and System Sciences}, 65(4):695--716, 2002.
+\newblock Special Issue on Complexity 2001.
+
+\bibitem[Kas67]{Kastelyn}
+P~W Kastelyn.
+\newblock Graph theory and crystal physics.
+\newblock In F~Harary, editor, {\em Graph Theory and Theoretical Physics}, pages 43--110. Academic Press, 1967.
+
+\bibitem[KMPS25]{KMPS}
+Michal Kouck{\'{y}}, Ian Mertz, Edward Pyne, and Sasha Sami.
+\newblock Collapsing catalytic classes.
+\newblock {\em CoRR}, abs/2504.08444, 2025.
+
+\bibitem[Koz92]{Kozen1992}
+Dexter~C. Kozen.
+\newblock {\em Csanky's Algorithm}, pages 166--170.
+\newblock Springer New York, New York, NY, 1992.
+
+\bibitem[LPS88]{lubotzky1988ramanujan}
+Alexander Lubotzky, Ralph Phillips, and Peter Sarnak.
+\newblock Ramanujan graphs.
+\newblock {\em Combinatorica}, 8(3):261--277, 1988.
+
+\bibitem[MN95]{MN}
+Gary~L. Miller and Joseph Naor.
+\newblock Flow in planar graphs with multiple sources and sinks.
+\newblock {\em {SIAM} J. Comput.}, 24(5):1002--1017, 1995.
+
+\bibitem[Mor94]{morgenstern1994existence}
+Moshe Morgenstern.
+\newblock Existence and explicit constructions of {$q+1$}-regular ramanujan graphs for every prime power {$q$}.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 62(1):44--62, 1994.
+
+\bibitem[MSV04]{MSV}
+Meena Mahajan, P.~R. Subramanya, and V.~Vinay.
+\newblock The combinatorial approach yields an \({}_{\mbox{nc}}\) algorithm for computing pfaffians.
+\newblock {\em Discret. Appl. Math.}, 143(1-3):1--16, 2004.
+
+\bibitem[Nis94]{Nis94}
+Noam Nisan.
+\newblock {RL} {$\subseteq$}= {SC}.
+\newblock {\em Comput. Complex.}, 4:1--11, 1994.
+
+\bibitem[Pyn24]{Pyne}
+Edward Pyne.
+\newblock Derandomizing logspace with a small shared hard drive.
+\newblock In Rahul Santhanam, editor, {\em 39th Computational Complexity Conference, {CCC} 2024, July 22-25, 2024, Ann Arbor, MI, {USA}}, volume 300 of {\em LIPIcs}, pages 4:1--4:20. Schloss Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik, 2024.
+
+\bibitem[RA00]{RA}
+Klaus Reinhardt and Eric Allender.
+\newblock Making nondeterminism unambiguous.
+\newblock {\em SIAM Journal of Computing}, 29:1118--1131, 2000.
+\newblock An earlier version appeared in FOCS 1997, pp. 244--253.
+
+\bibitem[Rei08]{Reingold08}
+Omer Reingold.
+\newblock Undirected connectivity in log-space.
+\newblock {\em J. ACM}, 55(4), September 2008.
+
+\bibitem[She25]{Sheff}
+Nathan Sheffield.
+\newblock A quick-and-dirty intro to {CL}, September 2025.
+\newblock Expository note, September 2025.
+
+\bibitem[Sta99]{Stanley99ec2}
+Richard~P. Stanley.
+\newblock {\em Enumerative Combinatorics, Volume 2}, volume~62 of {\em Cambridge Studies in Advanced Mathematics}.
+\newblock Cambridge University Press, Cambridge, 1999.
+
+\bibitem[Vad12]{vadhan2012pseudorandomness}
+Salil Vadhan.
+\newblock Pseudorandomness.
+\newblock {\em Foundations and Trends in Theoretical Computer Science}, 7(1--3):1--336, 2012.
+
+\end{thebibliography}

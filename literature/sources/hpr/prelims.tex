@@ -1,0 +1,232 @@
+\section{Preliminaries}
+
+\paragraph{Notation.} For an integer $N$, we write $[N]$ to be the set $\{1, 2, \dots, N\}$.
+We  use $\mathsf{reg} \gets \mathsf{state}$ to indicate that the register $\mathsf{reg}$ is updated to hold the contents of $\mathsf{state}$.
+We  let $\exp(\cdot)$ and $\log(\cdot)$ denote the base-two exponential and logarithm, though the choice of base will not affect our results.
+
+\subsection{The Catalytic-Space Model}
+\label{sec:bg:cat}
+
+We first define catalytic machines:
+\begin{definition}
+    A \textit{catalytic machine} $M$ is defined as a Turing machine in the usual sense---i.e.,~a read-only input tape, a write-only output tape, and a (space-bounded) read-write work tape---with an additional read-write tape known as the \textit{catalytic tape}. Unlike the ordinary work tape, the catalytic tape is initialized to hold an arbitrary string $\tau$, and $M$ has the restriction that for any initial setting of the catalytic tape, at the end of its computation the catalytic tape must be returned to the original state $\tau$. 
+\end{definition}
+
+\noindent We parameterize such a catalytic computation by three resources: time, space, and catalytic space.
+\begin{definition}
+    Let $\CT{C(n)}{S(n)}{T(n)}$ be the class of languages recognized by catalytic machines that, on inputs of size $n \in \N$, use $O(S(n))$ workspace and $O(C(n))$ catalytic space and run in time $O(T(n))$ in the worst case. 
+\end{definition}
+
+\begin{remark}[Representations of rings on the catalytic tape]\label{rmk:bitrep}
+    Our algorithms (and those of Cook and Mertz and many others) interpret the catalytic tape as holding a vector in $\Z_m^{3d}$---the three registers of~\cref{thm:TEPonelevel}---though the definition of catalytic space gives a tape that consists of bits, with arbitrary initial contents that must be restored exactly. This translation requires care: for example, if we naively represent $\Z_3$ with $2$ bits, the tape could hold values that do not correspond to an element of the ring.
+    A standard trick (cf.~\cite{CP25}) handles this at the cost of $B := \lceil \log(3dm) \rceil + 1$ bits per element and an additive $\poly(dm)$ term in the runtime. Partition the tape into $3d$ blocks of $B$ bits and let $K := \lfloor 2^B/m \rfloor$. Call a block holding the integer $z \in [0, 2^B)$ \emph{valid} if $z < Km$, and write a valid block as $z = qm + r$ with $0 \leq r < m$: the block represents the ring element $r$, and an update $r \gets r + c \bmod m$ leaves $q$ untouched, so it keeps the block valid and is invertible. Each block has fewer than $m$ invalid values, so fewer than $3dm < 2^B$ of the shifts $\Delta \in [0, 2^B)$ make some block $(z + \Delta) \bmod 2^B$ invalid; the algorithm finds a shift $\Delta$ making every block valid by exhaustive search in time $\poly(dm)$, applies it to every block, and stores $\Delta$ in $B = O(\log(dm))$ bits of workspace. It then runs with all register operations acting on the $r$-parts. Since the algorithm restores every register modulo $m$, each $r$-part returns to its initial value, and the frozen $q$-parts never change; subtracting $\Delta$ modulo $2^B$ from every block at the end therefore restores the tape to its initial bit contents exactly.
+\end{remark}
+
+\subsection{Existing Algorithms for Tree Evaluation}
+\label{sec:bg:tep}
+
+We recall prior algorithms for tree evaluation. The lowest-space procedure for tree evaluation is a brilliant algorithm due to Cook and Mertz:
+
+\begin{theorem}[\cite{CM23}]
+    $ \tephlmathmode \in \Space[O(\log(n)\cdot \log\log(n))]$. 
+\end{theorem}
+\noindent A further result of Stoeckl~\cite{Stoeckl}, written up by Goldreich~\cite{Gol24TE}, reduces the space by a $\log\log\log(n)$ factor.
+
+Furthermore, the one-hot algorithm of Cook and Mertz~\cite[Theorem 1]{CM20} is a register program over $\F_2$ with three registers of $2^\ell$ bits each that works from arbitrary initial register contents and restores them; run on a catalytic tape, it gives:
+\begin{theorem}[{\cite[Theorem 1]{CM20}}]
+    $\tephlmathmode \in \CT{O(2^\ell)}{O(h+\ell)}{\poly(n)}$; in particular, \tep $\in \CT{O(\sqrt{n})}{O(\log n)}{\poly(n)}$.
+\end{theorem}
+\noindent Alternatively, the observation that \tephl can be computed by an unbounded fan-in circuit of depth $O(h)$ and size $\poly(n)$, combined with the catalytic circuit-evaluation algorithm of~\cite{BCKLS14}, gives the weaker bound $\tephlmathmode \in \CT{n^c}{O(\log n)}{n^c}$.
+
+Finally, we can reduce from \tep with constant (but greater than $2$) fan-in to \tep with fan-in $2$, at a mild cost to the height. The instances of interest in~\cref{sec:timespace} are exponentially large and presented implicitly, so we state the reduction at the level of single bits: it converts access to individual entries of the $r$-ary instance into access to individual entries of a binary instance.
+\begin{lemma}\label{lem:fanintwo}
+    Let $r \geq 2$. There is an algorithm that, given access to individual truth-table entries and leaf values of a $\mathsf{TreeEval}_{h,\ell,r}$ instance $I$ (\cref{def:tephlr}), computes any requested bit of a $\mathsf{TreeEval}_{h\lceil \log r\rceil,\,\ell \cdot \lceil r/2\rceil,\,2}$ instance $I'$ whose root value is the root value of $I$ padded with zeros. It uses $O(h \log r +\ell r)$ bits of workspace beyond that access, and makes at most one access to $I$ per requested bit.
+\end{lemma}
+\begin{proof}
+    We set $\ell'=\ell \cdot \lceil r/2\rceil$ and think of every value as an $\ell$-bit string padded to length $\ell'$. For every internal node $u$ of $I$ with children $u_1,\ldots,u_r$, we place a complete binary gadget tree of height $\lceil \log r\rceil$ whose leaves are the gadgets of $u_1,\ldots,u_r$ together with dummy slots, assigning the $r$ original children to the gadget's leaves by splitting them as evenly as possible at every level (the first $\lceil a/2 \rceil$ of $a$ children to the left subtree, the rest to the right). A dummy slot below a bottom-level node of $I$ is a leaf of $I'$ valued $0^{\ell'}$; a dummy slot elsewhere is filled with a complete subtree of gates that ignore their children and output $0^{\ell'}$, over $0^{\ell'}$-valued leaves, so that $I'$ is a complete binary tree of height $h\lceil \log r\rceil$. Every non-root node of the gadget collects the values passed from its children: a gadget node at distance $j \geq 1$ from the gadget root then holds the concatenation of the (unpadded) $\ell$-bit values of the at most $\lceil r/2^{j}\rceil \leq \lceil r/2 \rceil$ original children below it---iterated halving, since $\lceil \lceil a/2 \rceil /2\rceil = \lceil a/4 \rceil$---padded to length $\ell'$, which fits. (A naive left-to-right assignment would not fit: for $r = 5$, one child of the gadget root would hold four values.) The gadget root, whose collected inputs are $v_{u_1},\ldots,v_{u_r}$, has output $f_u(v_{u_1},\ldots,v_{u_r})$ padded by $0^{\ell'-\ell}$. This preserves the value at the root of $I$, up to the padding.
+
+    For the bit access: from the index of a requested bit of $I'$, identify the original node $u$, the position within its gadget, and the position within an $\ell'$-bit value, by integer arithmetic on the index. A collection gate's entry is a fixed selection of the bits of its two arguments, computed directly from the index; a gadget-root entry requires reading one truth-table entry of $I$, at an argument tuple extracted from the index; a constant-$0^{\ell'}$ gate's entry is computed from the index alone; and a leaf of $I'$ is a leaf of $I$, padded, or $0^{\ell'}$. The index has length $O(h\log r + \ell r)$, and the arithmetic above needs no more workspace than that.
+\end{proof}
+
+\subsection{Matching Vector Families}
+\label{sec:bg:mv}
+
+We next define matching-vector families and verify  useful facts about them. Let $m > 1$ be a positive integer modulus.
+
+\begin{definition}[Log-space uniformity]
+    Recall the definition of $S$-matching-vector families in~\Cref{def:smvfoverview}. 
+    We say such a (sequence of) families $\{\uv^{(N)}_i, \vecv^{(N)}_i: N \in \N, i \in [N]\}$ is log-space uniform if there is an algorithm that, on input $(1^N,i,j,m)$ where $i,j\in [N]$, prints $(\vec u_i,\vec v_j)$ to the output tape and runs in space $O(\log N+\log d+\log m)$.\footnote{Note that we allow space logarithmic in the modulus (versus doubly logarithmic). This does not affect the ultimate complexity of any of our constructions.}
+\end{definition}
+
+\begin{remark}[Space-$s$ uniformity and coordinate access]\label{rmk:uniformaccess}
+    More generally, we say such a family is \emph{space-$s$ uniform} if the printing algorithm above runs in space $O(s)$; log-space uniformity is the case $s = \log N + \log d + \log m$. When a construction depends on auxiliary parameters (such as a list of prime factors of $m$, or the digit bound and width in~\cref{s-matching-CM}), the printing algorithm receives them as part of its input; each construction below states its parameters. Two standard observations about this interface will be used without further comment. First, an algorithm that needs a single coordinate $(\uv_i)_c$ or $(\vecv_j)_c$, rather than the whole vector, can run the printing algorithm, suppress all output before the $c$th coordinate, and stop after producing it; this costs $O(\log d)$ additional space for a counter. Second, a space-$O(s)$ algorithm runs in time $2^{O(s)}$ (assuming the input has length at most $2^{O(s)}$), which suffices for all of our running-time claims.
+\end{remark}
+
+We  describe two well-known instantiations of $S$-matching-vector families, which will be a crucial ingredient in our construction and in our unified presentation with the Cook-Mertz algorithm.
+
+\itpara{Construction 1: An $S$-matching-vector family with a composite modulus $m$ and restricted set $S$.}
+
+\begin{definition}[Canonical set]\label{def:canonicalset}
+    Let $t \geq 1$ and suppose $p_1, \ldots, p_t$ are distinct primes and $m = p_1p_2\ldots p_t$.
+    We say that the canonical set of $\ZZ_m$ is the set $S^*_m \subseteq \ZZ_m$ of residues that are either 0 or 1 mod $p_i$ for all $i \in [t]$; in particular $0 \in S^*_m$. The $2^t$ patterns of residues give distinct elements by the Chinese remainder theorem, so $|S^*_m| = 2^t$.
+\end{definition}
+
+\begin{theorem}[\cite{Barrington1994,DBLP:journals/combinatorica/Grolmusz00,DGY11}]\label{thm:mvgeneral}
+    Let $m = p_1p_2\ldots p_t$ be a product of $t \geq 1$ distinct primes, given as input, let $S$ be the canonical set of $\ZZ_m$, and let $H \geq w \geq 1$ be integers.
+    Then, there exists a space-$O\!\left(\log N + (mw)^{1/t}\log(H+1) + \log m\right)$-uniform $S$-matching-vector family over $\Z_m^d$ of size $N$, where:
+    \begin{align*}
+        N = \binom{H}{w} && \text{and} &&
+        d \leq \sum_{j = 0}^{\lfloor (mw)^{1/t} \rfloor} \binom{H}{j}.
+    \end{align*}
+    In both parameter regimes of~\cref{cor:mvspecific}, the space bound is $O(\log N + \log m)$, so those families are log-space uniform; this is verified in~\cref{sec:mvspecificproof}.
+\end{theorem}
+\begin{proof}[Proof sketch]
+    This follows from setting parameters suitably in~\cref{lem:dgyuniform}, our account of~\cite[Lemma 11]{DGY11}.
+    For each $i \in [t]$, take $e_i$ to be minimal such that $p_i^{e_i} > (mw)^{1/t}/p_i$ (possibly $e_i = 0$, when $p_i > (mw)^{1/t}$).
+    This implies that $\prod_i p_i^{e_i} > mw/\prod_i p_i = w$, and moreover for any $i$ we have $p_i^{e_i} \leq (mw)^{1/t}$, so the dimension $\sum_{j < \max_i p_i^{e_i}} \binom{H}{j}$ given by~\cref{lem:dgyuniform} is at most the bound displayed above, and the space bound $O(\log N + \delta \log H + \log m)$ of~\cref{lem:dgyuniform} is at most the one displayed above since $\delta \leq (mw)^{1/t}$ and $\log H \leq \log(H+1)$. While~\cite[Lemma 11]{DGY11} does not state any uniformity, it is immediate from their construction; we verify this in~\Cref{app:unif}.
+\end{proof}
+\noindent
+The following corollary is straightforward; we defer its proof to~\cref{sec:mvspecificproof}.
+\begin{corollary}\label{cor:mvspecific}
+    All of the following hold:
+    \begin{enumerate}
+        \item\label{item:grolmusz} (\cite{DBLP:journals/combinatorica/Grolmusz00}) Let $t \geq 2$ be a constant, $p_1, \ldots, p_t$ be $t$ fixed odd primes, $m = p_1p_2\ldots p_t$, and $S$ be the canonical set of $\ZZ_m$.
+        Then, for any $\ell \geq 1$, there exists a log-space-uniform $S$-matching-vector family over $\Z_m^d$ of size exactly $2^\ell$ with dimension $d = \exp\left(O_m\left(\ell^{1/t} (\log (\ell+2))^{1-1/t}\right)\right)$, where the implied constant depends on the fixed primes.
+
+        \item\label{item:manyprimes}
+        For any $\ell$ larger than an absolute constant, let $t = \left\lceil\sqrt{\log \ell}\right\rceil$, $p_1, \ldots, p_t$ be the first $t$ odd primes, $m = p_1p_2\ldots p_t$, and $S$ be the canonical set of $\ZZ_m$.
+        Then, there exists a log-space-uniform $S$-matching-vector family over $\Z_{m}^d$ of size exactly $2^\ell$ with dimension $d = \exp(\exp(O(\sqrt{\log \ell})))$.
+    \end{enumerate}
+\end{corollary}
+
+\itpara{Construction 2: An $S$-matching-vector family with an arbitrary, odd modulus $m$ and a larger set $S$.}
+
+\begin{lemma}\label{s-matching-CM}
+    Let $M, w$ be positive integers and let $S = \{0, 1, \ldots, wM^2\}$. Let $m > wM^2$ be an odd prime, with $M$, $w$, and $m$ given as input. Then there exists a space-$O(\log N + \log m)$ uniform $S$-matching-vector family over $\Z_m^{w+2}$ of size $N = M^w$.
+\end{lemma}
+\begin{proof}
+    Index the elements of $[N]$ as vectors in $[M]^w$, identifying $i \in [N]$ with the base-$M$ digit vector of $i - 1$ (with digits shifted into $[M]$); both directions of this identification are computable in space $O(\log N)$ by standard arithmetic. For $x \in [M]^w$, define:
+    \begin{align*}
+        \uv_x &:= \left(1, x_1, \ldots, x_w, \sum_{c = 1}^w x_c^2\right),\text{ and}\\
+        \vecv_x &:= \left(\sum_{c = 1}^w x_c^2, -2x_1, \ldots, -2x_w, 1\right).
+    \end{align*}
+    For any $x, y \in [M]^w$, we have $\langle \uv_x, \vecv_y \rangle = \sum_{c = 1}^w (x_c - y_c)^2 \in [0, wM^2]$, where the containment holds over the integers. Since $m > wM^2$, it follows that the inner product is 0 mod $m$ if and only if $x = y$, so this is an $S$-matching-vector family.
+
+    For uniformity: on input $(1^N, i, j, m)$, the algorithm recovers the digit vectors $x$ of $i$ and $y$ of $j$ and prints the $w+2$ coordinates of $\uv_x$ and $\vecv_y$ in order. Each coordinate is $1$, a digit $x_c \in [M]$, a value $-2y_c$ reduced mod $m$, or the sum $\sum_c x_c^2$, which is a nonnegative integer smaller than $m$ and is computed by accumulation. All quantities involved are at most $m^2$, so the space used is $O(\log N + \log m)$.
+\end{proof}
+\begin{remark}\label{rmk:squarednoncancel}
+    The score set $S$ above contains $0$, as our convention requires, and the hypothesis $m > wM^2$ makes the diagonal inner products the only ones that vanish. The noncancellation property $S \cap (-S) = \{0\}$ required by our main theorem is stronger: it holds if and only if $m > 2wM^2$. The instantiations in~\cref{sec:tep} choose the prime $m$ accordingly.
+\end{remark}
+
+\noindent The instantiations generate the prime $m$ themselves, using the following standard fact.
+\begin{lemma}[Prime selection]\label{lem:primeselect}
+    Given a positive integer $D$ in binary, the least prime in $(2D, 4D)$ exists and can be found in space $O(\log D)$.
+\end{lemma}
+\begin{proof}
+    Existence follows from Bertrand's postulate (for every $n > 1$ there is a prime strictly between $n$ and $2n$), applied with $n = 2D$. The algorithm tests the integers in $(2D, 4D)$ in increasing order by trial division; every quantity involved is at most $4D$, so the algorithm runs in space $O(\log D)$ (and time $\poly(D)$).
+\end{proof}
+
+\subsection{\ts{$A$}{A}-Decoders}
+
+Our decoders are applied to sums of scores, so we first fix notation for sumsets.
+
+\begin{definition}[Sumsets and noncancellation]\label{def:sumset}
+    For $S \subseteq \ZZ_m$ and an integer $r \geq 1$, the \emph{$r$-fold sumset} of $S$ is $rS := \{s_1 + \cdots + s_r : s_1, \ldots, s_r \in S\}$; we write $S + S := 2S$. We say $S$ is \emph{$r$-noncancelling} if $s_1 + \cdots + s_r = 0$ with $s_1, \ldots, s_r \in S$ implies $s_1 = \cdots = s_r = 0$. When $0 \in S$, being $2$-noncancelling is equivalent to $S \cap (-S) = \{0\}$.
+\end{definition}
+
+A second ingredient of our construction is a family of sparse $A$-decoders, which we defined in~\Cref{def:adecoderintro} and is heavily inspired by the $S$-decoding polynomials defined by Efremenko~\cite{Efr09}.
+Our algorithm must evaluate decoder terms on demand, so we also fix an access interface and count its cost.
+
+\begin{definition}[Uniform $A$-decoder]\label{def:uniformdecoder}
+    Let $(\varphi_1, \ldots, \varphi_k; b_1, \ldots, b_k)$ be an $A$-decoder over $\ZZ_m$ (\cref{def:adecoderintro}), presented together with a parameter string; for the constructions below, the parameters are the prime factors $p_1, \ldots, p_t$ of $m$ (Construction 1) or $m$ itself (Construction 2). We say the decoder is \emph{space-$s$ uniform} if there is an algorithm that, given the parameters, an index $j \in [k]$, and $z \in \ZZ_m$, outputs the shift $b_j$ and the value $\varphi_j(z)$ in space $O(s)$.
+\end{definition}
+
+Our $A$-decoders are distilled from the following polynomial formulation, a ring-valued counterpart of the field-valued \cref{def:decpolyoverview}, which is how decoding is organized in the matching-vector-codes literature~\cite{Efr09,DGY11}. We call it \emph{weak} because its second condition asks only that the constant coefficient of $P(1)$ be $1$, rather than that $P(1) = 1$; over the ring $\calR$ below, the stronger requirement cannot be met once $A$ contains an element of prime-power additive order (\cref{lem:nodecoder}), as every set $A$ we use does. We record the formulation and then the exact correspondence.
+
+\begin{definition}[Weak $A$-decoding polynomials]\label{def:weakdecpoly}
+    Let $m > 1$ be a positive integer, let $A \subseteq \ZZ_m$ be a subset containing 0, and let $\calR = \ZZ_m[X]/(X^m-1)$.
+    We say a polynomial $P \in \calR[Z]$ is a \emph{weak $A$-decoding polynomial} if:
+    \begin{enumerate}
+        \item for every $a \in A \setminus \{0\}$, we have $P(X^a) = 0$, and
+        \item $P(X^0) = P(1)$ has constant coefficient equal to 1.
+        (The \emph{constant coefficient} of an element of $\calR$ is the coefficient of $X^0$ in its canonical representative $\sum_{u=0}^{m-1} c_u X^u$.)
+    \end{enumerate}
+    The sparsity of $P$ is its number of non-zero coefficients (equivalently, its number of monomials).
+\end{definition}
+
+The definition of $A$-decoders may look ad hoc next to the polynomial formulation above, but the two notions contain exactly the same information: an $A$-decoder is a weak decoding polynomial with its coefficients extracted. The following lemma makes this precise.
+
+\begin{lemma}[Equivalence of decoders and weak decoding polynomials]\label{lem:decoderequiv}
+    Let $m > 1$, let $A \subseteq \ZZ_m$ be a set containing $0$, and let $\calR = \ZZ_m[X]/(X^m-1)$. For every $k \geq 1$, there exists an $A$-decoder over $\ZZ_m$ of sparsity at most $k$ if and only if there exists a weak $A$-decoding polynomial over $\calR$ of sparsity at most $k$. The translation preserves the shifts: the decoder $(\varphi_1, \ldots, \varphi_k; b_1, \ldots, b_k)$ and the polynomial $P(Z) = \sum_{j=1}^k C_j Z^{b_j}$ correspond via $C_j = \sum_{y \in \ZZ_m} \varphi_j(y) X^{-y}$, i.e., $\varphi_j(y)$ is the coefficient of $X^{-y}$ in $C_j$.
+\end{lemma}
+\begin{proof}
+    First suppose $(\varphi_1, \ldots, \varphi_k; b_1, \ldots, b_k)$ is an $A$-decoder, and define $C_j$ and $P$ as in the statement, merging any terms with equal shifts (which only lowers the sparsity). For any $a \in \ZZ_m$, substituting $y = z + ab_j$ in each term gives
+    \begin{equation}\label{eq:decoderequiv}
+        P(X^a) = \sum_{j=1}^k \sum_{y \in \ZZ_m} \varphi_j(y)\, X^{ab_j - y} = \sum_{z \in \ZZ_m} \left(\sum_{j=1}^k \varphi_j(z + ab_j)\right) X^{-z}.
+    \end{equation}
+    For $a \in A \setminus \{0\}$, every inner sum on the right vanishes by the first decoder condition, so $P(X^a) = 0$. For $a = 0$, the constant coefficient of $P(1)$ is the $z = 0$ inner sum, namely $\sum_j \varphi_j(0) = 1$ by the second condition. Hence $P$ is a weak $A$-decoding polynomial of sparsity at most $k$.
+
+    Conversely, given a weak $A$-decoding polynomial $P(Z) = \sum_{j=1}^k C_j Z^{b_j}$ with distinct shifts $b_j$, write $C_j = \sum_{u \in \ZZ_m} c_{j,u} X^u$ and define $\varphi_j(y) := c_{j,-y}$, so that~\eqref{eq:decoderequiv} again holds: the coefficient of $X^{-z}$ in $P(X^a)$ is $\sum_j \varphi_j(z + ab_j)$. Then $P(X^a) = 0$ for all $a \in A \setminus \{0\}$ gives the first decoder condition for every $z \in \ZZ_m$, and the constant coefficient of $P(1)$ being $1$ gives $\sum_j \varphi_j(0) = 1$.
+\end{proof}
+
+We next give two constructions of $A$-decoders, corresponding to the parameter regimes for the $S$-matching-vector family constructions given above. Although our definition of $A$-decoders is new (to the best of our knowledge), these decoders are assembled from standard ingredients (cf.~\cite{Efr09}).
+
+\itpara{Construction 1: An $A$-decoder for composite $m$ and the sumset of the canonical set.}
+
+\begin{lemma}\label{lem:compositedecoder}
+    Let $p_1, \ldots, p_t$ be $t$ distinct odd primes, given as input, and let $m = p_1p_2\ldots p_t$. Let $A = S^*_m + S^*_m$ (\cref{def:sumset}); equivalently, $A$ is the set of residues in $\ZZ_m$ that are in $\{0, 1, 2\} \bmod{p_i}$ for all $i \in [t]$.
+    Then, there exists a space-$O(\log m)$ uniform $A$-decoder over $\ZZ_m$ with sparsity $\leq 3^t$, whose term-access algorithm moreover runs in time $\poly(\log m)$.
+\end{lemma}
+\begin{proof}
+    We first check that the two descriptions of $A$ agree. An element of $S^*_m + S^*_m$ is, modulo each $p_i$, a sum of two residues in $\{0,1\}$, hence lies in $\{0,1,2\} \bmod p_i$. Conversely, given $a$ in $\{0,1,2\}$ mod every $p_i$, decompose $a \bmod p_i$ as $0+0$, $1+0$, or $1+1$ for each $i$, and combine the first and the second components by the Chinese remainder theorem into $s, s' \in S^*_m$ with $s + s' = a$.
+
+    For each $i \in [t]$, define $\varphi^{(i)}_0, \varphi^{(i)}_1, \varphi^{(i)}_2: \ZZ_{p_i} \to \ZZ$ by:
+    \begin{align*}
+        \varphi^{(i)}_0(z) &= -\one[z = -2] \\
+        \varphi^{(i)}_1(z) &= \one[z = 0] + \one[z = -1] \\
+        \varphi^{(i)}_2(z) &= -\one[z = 1].
+    \end{align*}
+    The relevant facts about $\varphi^{(i)}$ are the following:
+    \begin{itemize}
+        \item We have:
+        \begin{equation}\label{eq:h0condition}
+            \sum_{c = 0}^2 \varphi_c^{(i)}(0) = 1.
+        \end{equation}
+        Note that this relies on $p_i$ being odd.
+        \item For $a \in \{1, 2\}$, we have:
+        \begin{equation}\label{eq:weirdcancellation}
+        \sum_{c = 0}^2 \varphi_c^{(i)}(z+ac) = -\one[z = -2] + \one[z+a = 0] + \one[z+a = -1] - \one[z+2a = 1] = 0.
+        \end{equation}
+        Indeed, when $a = 1$, the above holds because the RHS is $-\one[z = -2] + \one[z = -1] + \one[z = -2] - \one[z = -1] = 0$, and when $a = 2$ it holds because the RHS is $-\one[z = -2] + \one[z = -2] + \one[z = -3] - \one[z = -3] = 0$.
+    \end{itemize}
+    Both facts hold as identities of integer-valued functions on $\ZZ_{p_i}$.
+    With this in mind, we define our $A$-decoder as follows: we index the terms by elements $\beta = (\beta_1, \ldots, \beta_t) \in \{0, 1, 2\}^t$, and define $b_{\beta} = \CRT(\beta_1, \ldots, \beta_t)$ and $\varphi_\beta(z) := \prod_{i \in [t]} \varphi_{\beta_i}^{(i)}(z) \bmod{m}$. Note that this is well-defined as each factor is periodic modulo a divisor of $m$. Now, for any $z \in \ZZ_m$ and $a \in \ZZ_m$, we have, modulo $m$,
+    \begin{align*}
+        \sum_{\beta \in \{0, 1, 2\}^t} \varphi_\beta(z+ab_\beta) &\equiv \sum_{\beta \in \{0, 1, 2\}^t} \prod_{i \in [t]} \varphi_{\beta_i}^{(i)}(z+ab_\beta) && \\
+        &\equiv \sum_{\beta \in \{0, 1, 2\}^t} \prod_{i \in [t]} \varphi_{\beta_i}^{(i)}(z+a\beta_i) && \text{($b_\beta \equiv \beta_i \bmod p_i$)} \\
+        &\equiv \prod_{i \in [t]} \left(\sum_{c \in \{0, 1, 2\}} \varphi_{c}^{(i)}(z+ac)\right). && \text{(distributivity)}
+    \end{align*}
+    Now, if $a \in A \backslash \{0\}$, there exists an $i \in [t]$ such that $a \equiv 1 \text{ or }2\pmod{p_i}$ (if $a \equiv 0$ modulo every prime factor then $a = 0$), and by~\eqref{eq:weirdcancellation} that factor in the above product is zero for every $z$, over the integers and hence modulo $m$.
+    On the other hand, if $z = a = 0$, the above simplifies to $\prod_{i \in [t]} \left(\sum_{c \in \{0, 1, 2\}} \varphi_{c}^{(i)} (0)\right) = \prod_{i \in [t]} 1 = 1$ by~\eqref{eq:h0condition}. This verifies both conditions of~\cref{def:adecoderintro}, so this is an $A$-decoder of sparsity $\leq 3^t$.
+
+    Finally, uniformity. Identify the index set $[3^t]$ with $\{0,1,2\}^t$ by base-$3$ counting, in space $O(t)$. Given $\beta$ and $z \in \ZZ_m$, the shift is computed as $b_\beta = \sum_{i \in [t]} \beta_i \cdot \tfrac{m}{p_i} \cdot \left(\left(\tfrac{m}{p_i}\right)^{-1} \bmod p_i\right) \bmod m$, where each inverse is obtained by the extended Euclidean algorithm; the value $\varphi_\beta(z)$ is computed by reducing $z$ modulo each $p_i$, evaluating $\varphi^{(i)}_{\beta_i}$ by comparing the residue against $0$, $\pm 1$, and $-2$, and multiplying the $t$ factors modulo $m$. Every intermediate quantity is at most $m^2$, so the space used is $O(\log m)$, and since $t \leq \log_3 m$, the total time is $\poly(\log m)$.
+\end{proof}
+
+\itpara{Construction 2: A full-residue $A$-decoder for an odd prime $m$.}
+
+\begin{lemma}\label{s-decoding-CM}
+    Let $m$ be an odd prime, given as input, and let $A = \ZZ_m$. Then, there exists a space-$O(\log m)$ uniform $A$-decoder over $\ZZ_m$ with sparsity $\leq m$.
+\end{lemma}
+\begin{proof}
+    Index the terms by $j \in \ZZ_m$, and define $b_j = j$ and $\varphi_j: \ZZ_m \to \ZZ_m$ by:
+    \[
+    \varphi_j(z) = \one[z \neq 0] + \one[j = 0].
+    \]
+    Now for any $a \in \ZZ_m$ and any $z \in \ZZ_m$, we have:
+    \begin{align*}
+        \sum_{j \in \ZZ_m} \varphi_j(z+aj) &= 1 + \sum_{j \in \ZZ_m} \one[z+aj \neq 0] \\
+        &= 1 + \left|\{j \in \ZZ_m: z+aj \neq 0\}\right|.
+    \end{align*}
+    When $a \not\equiv 0 \pmod{m}$, the map $j \mapsto z+aj$ is a bijection on $\ZZ_m$ because $m$ is prime, so the count is $m - 1$ and the sum is $m \equiv 0 \pmod{m}$.
+    When $z = a = 0$, the sum is equal to $1$. It follows that this is an $A$-decoder as desired. Uniformity is immediate: given $j$ and $z$, the shift $b_j = j$ and the value $\varphi_j(z)$ are computed by two comparisons in space $O(\log m)$ (and time $\poly(\log m)$).
+\end{proof}

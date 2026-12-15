@@ -1,0 +1,162 @@
+\begin{thebibliography}{KRW95}
+
+\bibitem[adH79]{meyeraufderheide}
+F.~Meyer auf~der Heide.
+\newblock A comparison between two variations of a pebble game on graphs.
+\newblock Master's thesis, Universit{\"a}t Bielefeld, Fakult{\"a}t f{\"u}r
+  Mathematik, 1979.
+
+\bibitem[BSSV03]{BSSV03}
+P.~Beame, M.~Saks, X.~Sun, E.~Vee.
+\newblock Time-space tradeoff lower bounds for randomized computation
+of decision problems.
+\newblock {\em JACM}, 50(2):154--195, 2003.
+
+\bibitem[BC82]{boco82}
+A.~Borodin and S.~Cook.
+\newblock A time-space tradeoff for sorting on a general sequential model of
+  computation.
+\newblock {\em SIAM J. Comput.}, 11(2):287--297, 1982.
+
+\bibitem[BRS93]{borasm93}
+A.~Borodin, A.~Razborov, and R.~Smolensky.
+\newblock On lower bounds for read-k-times branching programs.
+\newblock {\em Computational Complexity}, 3:1--18, 1993.
+
+\bibitem[BCMSW09]{BCMSW09}
+M.~Braverman, S.~Cook, P.~McKenzie, R.~Santhanam, D.~Wehr.
+\newblock
+Branching programs for tree evaluation.
+\newblock In
+{\em 34th International Symposium, Mathematical Foundations of Computer
+Science} (MFCS 2009), LNCS 5734, Springer, 175--186, 2009.
+
+\bibitem[BCMSW.A09]{BCMSWA09}
+M.~Braverman, S.~Cook, P.~McKenzie, R.~Santhanam, D.~Wehr.
+\newblock Fractional pebbling and thrifty brancing programs.
+\newblock In
+{\em Foundations of Software Technology and Theoretical Computer
+Science} (FSTTCS 2009), LIPIcs, pp. 109--120, 2009.
+
+
+\bibitem[Coo74]{co74}
+S.~Cook.
+\newblock An observation on time-storage trade off.
+\newblock {\em J. Comput. Syst. Sci.}, 9(3):308--316, 1974.
+
+\bibitem[CS76]{cose76}
+S.~Cook and R.~Sethi.
+\newblock Storage requirements for deterministic polynomial time recognizable
+  languages.
+\newblock {\em J. Comput. Syst. Sci.}, 13(1):25--37, 1976.
+
+\bibitem[EIRS01]{edimrusg01}
+J.~Edmonds, R.~Impagliazzo, S.~Rudich, and J.~Sgall.
+\newblock Communication complexity towards lower bounds on circuit depth.
+\newblock {\em Computational Complexity}, 10(3):210--246, 2001.
+\newblock An abstract appeared in the \emph{32nd IEEE FOCS (1991)}.
+
+\bibitem[GKM08]{gakomc08}
+A.~G{\'a}l, M.~Kouck{\'y}, and P.~McKenzie.
+\newblock Incremental branching programs.
+\newblock {\em Theory Comput. Syst.}, 43(2):159--184, 2008.
+
+\bibitem[Gol08]{go08}
+O.~Goldreich.
+\newblock {\em Computational Complexity: A Conceptual Perspective}.
+\newblock Cambridge University Press, 2008.
+
+\bibitem[HW93]{hawi93}
+J.~H{\aa}stad and A.~Wigderson.
+\newblock Composition of the universal relation.
+\newblock {\em Advances in Computational Complexity Theory, AMS-DIMACS},
+  13:119--134, 1993.
+
+\bibitem[Kla85]{klawe}
+M.~Klawe.
+\newblock A tight bound for black and white pebbles on the pyramid.
+\newblock {\em J. ACM}, 32(1):218--228, 1985.
+
+\bibitem[KRW95]{karawi95}
+M.~Karchmer, R.~Raz, and A.~Wigderson.
+\newblock Super-logarithmic depth lower bounds via direct sum in communication
+  complexity.
+\newblock {\em Computational Complexity}, 5:191--204, 1995.
+\newblock An abstract appeared in the \emph{6th Structure in Complexity Theory
+  Conference (1991)}.
+
+\bibitem[Lou79]{loui}
+M.C. Loui.
+\newblock The space complexity of two pebble games on trees.
+\newblock Technical Report LCS 133, MIT, Cambridge, Massachussetts, 1979.
+
+\bibitem[LT80]{lengauer-tarjan}
+T.~Lengauer and R.~Tarjan.
+\newblock The space complexity of pebble games on trees.
+\newblock {\em Inf. Process. Lett.}, 10(4/5):184--188, 1980.
+
+\bibitem[Mah07]{ma07}
+M.~Mahajan.
+\newblock Polynomial size log depth circuits: between \ncone and \acone.
+\newblock {\em Bulletin of the EATCS}, 91:30--42, February 2007.
+
+\bibitem[Ne{\u{c}}66]{ne66}
+{\`{E}}.~Ne{\u{c}}iporuk.
+\newblock On a boolean function.
+\newblock {\em Doklady of the Academy of the USSR}, 169(4):765--766, 1966.
+\newblock English translation in \emph{Soviet Mathematics Doklady} 7:4, pp.\
+  999-1000.
+
+\bibitem[Nor09]{nordstrom}
+J.~Nordstr\"{o}m.
+\newblock New wine into old wineskins: A survey of some pebbling classics with
+  supplemental results.
+\newblock Available on line at
+  {\verb+http://people.csail.mit.edu/jakobn/research/+}, 2009.
+
+\bibitem[PH70]{pahe70}
+M.~Paterson and C.~Hewitt.
+\newblock Comparative schematology.
+\newblock In {\em Record of Project MAC Conference on Concurrent Systems and
+  Parallel Computations}, pages 119--128, 1970.
+\newblock (June 1970) ACM. New Jersey.
+
+\bibitem[Pud87]{pu87}
+P.~Pudl{\'a}k.
+\newblock The hierarchy of boolean circuits.
+\newblock {\em Computers and artificial intelligence}, 6(5):449--468, 1987.
+
+\bibitem[Raz91]{ra91}
+A.~Razborov.
+\newblock Lower bounds for deterministic and nondeterministic branching
+  programs.
+\newblock In {\em 8th Internat. Symp. on Fundamentals of Computation Theory},
+  pages 47--60, 1991.
+
+\bibitem[Sud78]{su78}
+H.~Sudborough.
+\newblock On the tape complexity of deterministic context-free languages.
+\newblock {\em J. ACM}, 25(3):405--414, 1978.
+
+\bibitem[Tai05]{ta05}
+M.A. Taitslin.
+\newblock An example of a problem from {PTIME} and not in {NLogSpace}.
+\newblock In {\em Proceedings of Tver State University}, volume 6(12) of {\em
+  Applied Mathematics, issue 2, Tver State University, Tver}, pages 5--22,
+  2005.
+
+\bibitem[Weg00]{we00}
+I.~Wegener.
+\newblock {\em Branching Programs and Binary Decision Diagrams}.
+\newblock SIAM Monographs on Discrete Mathematics and Applications. Soc. for
+  Industrial and Applied Mathematics, Philadelphia, 2000.
+
+\bibitem[Wehr10]{wehr}
+D.~Wehr.
+\newblock Pebbling and branching programs solving the tree evaluation
+problem.
+\newblock MSc research paper, Department of Computer Science, University
+of Toronto, Feb. 2010.
+\newblock arXiv:1002.4676.
+
+\end{thebibliography}

@@ -1,0 +1,63 @@
+\begin{tikzpicture}[
+    >=Stealth,
+    vertex/.style={
+        circle,
+        fill=black,
+        inner sep=0pt,
+        minimum size=4pt
+    },
+    label/.style={
+        font=\ttfamily\large,
+        draw=none
+    },
+    horizontal/.style={
+        -{Stealth[length=2mm]},
+        very thick,
+        %color=blue!70,
+        shorten >=3pt,
+        shorten <=3pt
+    },
+    vertical/.style={
+        -{Stealth[length=2mm]},
+        very thick,
+        %color=red!70,
+        shorten >=3pt,
+        shorten <=3pt
+    },
+    diagonal/.style={
+        -{Stealth[length=2mm]},
+        ultra thick,
+        %color=green!60!black,
+        shorten >=3pt,
+        shorten <=3pt
+    }
+]
+
+% Create vertices
+\foreach \i in {0,...,5} {
+    \foreach \j in {0,1} {
+        \node[vertex,color=red, minimum size=4.5pt] (n-\i-\j) at (1.25*\i, -1-1*\j) {};
+    }
+    \foreach \j in {2,3} {
+        \node[vertex, rectangle, color=green!80!black] (n-\i-\j) at (1.25*\i, -1-1*\j) {};
+    }
+    \foreach \j in {4,5} {
+        \node[vertex,regular polygon, regular polygon sides=3, minimum size=6pt, color=blue] (n-\i-\j) at (1.25*\i, -1-1*\j) {};
+    }
+}
+
+
+\foreach \i in {0,...,4} {
+    \foreach \j in {0,...,5} {
+        \draw[horizontal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+    \foreach \j in {0,...,4} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j+1\relax);
+    }
+    \foreach \j in {1,...,5} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j-1\relax);
+    }
+}
+    
+
+\end{tikzpicture}

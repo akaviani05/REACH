@@ -1,0 +1,148 @@
+\input{header.tex}
+
+\title{Where directed reachability spends its space}
+\author{Reachability project}
+\date{15 December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Two polynomial-time algorithms save a factor exponential in the square root of the logarithm of the vertex count. Both split a walk at its midpoint and enumerate the block containing that midpoint. The catalytic algorithm reuses the same three vectors throughout this recursion, but still repeats the enumeration at every depth. We isolate the resulting time cost, reconstruct the deterministic algorithm with explicit counting bounds, and identify the input-access restriction behind the known automaton lower bound. Tree evaluation illustrates how to escape a related restriction and why a direct transfer would still cost too much time.
+\end{abstract}
+
+\reportcontents
+
+\section{A short-walk problem sufficient for the target}
+
+Given a read-only directed graph on $n$ vertices, decide whether $s$ reaches $t$, including by a walk of length zero. We want worst-case polynomial time and $O(n^{1-\varepsilon})$ writable bits for a fixed $\varepsilon>0$. Count the stack and all borrowed bits. We can scan the adjacency matrix instead of using unit-cost neighbor queries at polynomial overhead. All logarithms are binary.
+
+The midpoint recursion of Savitch \cite{sav} stores only two endpoints, a trial midpoint and a control record at each level. For distance at most one, test equality or adjacency; for distance at most $2^j$, try \emph{all} vertices as midpoints of two walks of length at most $2^{j-1}$. These tests are equivalent by splitting and concatenation. Taking $j=\lceil\log n\rceil$ suffices by simplicity of a shortest path. The recursion uses $O(\log^2 n)$ bits but allows $(2n)^j$ leaf calls. This is a reconstruction from the standard formulation (compare \cite[Section 4]{lec}); the original article was unavailable.
+
+\paragraph{How short can the walks be?}
+For any fixed $0<a<1$, put $D=2^{\lfloor a\log n\rfloor}$. Suppose we can test distance at most $D$ in polynomial time and $O(n^{1-b})$ bits for some fixed $0<b<1$. Then general reachability has a polynomial-time algorithm in
+\[
+ O\big((n/D+1)\log n+n^{1-b}\big)
+\]
+bits. In fact this holds even if the test handles only this one threshold.
+
+To see this, add loops and use the test to define an implicit graph with an arc for each distance at most $D$. Take a set of landmarks hitting every full block of $D/2$ consecutive vertices on one fixed simple witness path, and add $s,t$. Consecutive hits, including the endpoints, can be chosen at distance at most $D$; a final incomplete block causes no problem. Conversely each arc expands to a real walk. Section~\ref{sec:sample} gives a polynomial list of candidate sets of size $O((n/D)\log n)$, computable from short seeds. Ordinary search on each set needs only a visited bit per occurrence: repeatedly scan all pairs and mark reachable neighbors until no change. Reuse the threshold tester between arcs. For bounded $D$ handle the finitely many small sizes directly. Thus even a small fixed saving for a small fixed power of the distance suffices. The reverse implication for the \emph{distance} predicate is not assumed.
+
+\paragraph{The classical alternative.}
+Barnes, Buss, Ruzzo and Schieber \cite[Sections 2--4]{bbrs} avoid sampling. Partition the finite breadth-first distances from $s$ by residue modulo $D$. Some class contains at most $n/D$ vertices. Try each offset $j$, abandoning an attempt on overflow. Keep $s$ and all levels of that class found so far, starting with level $j$. If the last level is $d$, the vertices at minimum distance exactly $D$ from the stored set form level $d+D$. Indeed a shortest path to that level passes through level $d$, and no stored vertex is deeper. Every earlier vertex is within $D-1$ of $s$ or a stored level, and later ones are too far. Use a separate buffer for the next level. Check $t$ within $D$ of the stored set each round. This implementation uses thresholds $j,j-1,D,D-1$ (negative means false).
+
+For the local test, partition vertices into $C$ balanced classes. For an input subset of one class, compute the entire output subset of another at distance at most $2^r$. At depth zero scan edges and loops. Otherwise, for each middle class, recursively propagate the input to that class, propagate the resulting vector to the target class, and union into the answer. Induction follows by the midpoint split. Keep only the current middle vector and accumulator at each depth. General endpoints or input sets cost polynomially many calls. For other thresholds split into floor and ceiling halves, with equality at zero. This spells out the vector refinement following Figure 2 of \cite{bbrs}.
+
+With $D=2^r$, the recursion has $(2C)^r$ base calls for the full schedule and uses $O((r+1)(\lceil n/C\rceil+\log n))$ bits. The outer search stores $O((1+n/D)\log n)$ bits. Hence $r\asymp\log C\asymp\sqrt{\log n}$ gives polynomial time and $n/2^{\Omega(\sqrt{\log n})}$ bits. For a fixed power saving in both arrays we would need $r,\log C=\Omega(\log n)$. The schedule would then have $2^{\Omega(\log^2 n)}$ calls. This is a cost of the schedule, not a lower bound for distance testing.
+
+\section{What the automaton lower bound actually excludes}
+
+In the node-named jumping automaton on graphs (NNJAG) of \cite[Sections 2--3]{epa}, all $p$ pebbles start at $s$. A nonuniform transition sees their vertex names and one of $q$ states. It may follow an outgoing port from a pebbled vertex or copy another pebble's position. Knowing a vertex name does not authorize reading its outgoing edges. Space is $S=p\log n+\log q$. The probabilistic model samples a deterministic machine, with worst-case space and error at most $1/4$ on each input.
+
+This model accommodates much more than local exploration. Breadth-first and depth-first search, Savitch's recursion and the classical sublinear-space algorithm all admit pebble implementations \cite[Section 1.1]{epa}; see also \cite[footnote 1]{dptw}. Even Reingold's undirected connectivity algorithm has a uniform logarithmic-space implementation \cite[Section 4.2]{lzpc}. A pebble tracks the original vertex; constant-size labels per level track the virtual vertex in the iterated graph. At the base, keep a pebble at the previous endpoint and probe ports at the new endpoint until finding the return edge. This uses undirectedness. The simulation does not need to read arbitrary vertex names.
+
+Theorem 3.1 of \cite{epa} gives worst-input expected time
+\[
+ T\ \ge\ 2^{\Omega(\log^2(n/S))}\qquad
+ \text{if } S=O(n^{1-\delta})\text{ for fixed }\delta>0.
+\]
+Thus even randomization in that model fails at our target. In the general regime the bound is
+\[
+ \Omega\big(\sqrt{nS/\log n}\big)\,
+ 2^{\Omega(\log^2(n\log n/S)/\log\log n)}.
+\]
+Polynomial time there implies $S\ge n\log n/2^{O(\sqrt{\log n\log\log n})}$. One cannot substitute the benchmark space into the first formula. Section 13 explicitly leaves the gap near linear space open.
+
+The hard distribution explains why the restriction matters. In Sections 4--6 a random special terminal among many reachable ``super goals'' has an edge to an otherwise isolated $t$ with probability half. Until the machine pebbles that terminal, it cannot distinguish the paired inputs. In contrast, on \emph{this distribution} an unrestricted algorithm just scans the column of $t$ for a one. This solves the promise problem in logarithmic space, not general reachability.
+
+The proof recursively replaces vertices by hidden paths. Once a path is entered, a wrong outgoing label can lead into decoys. Lemma 8.1 bounds the probability that a short section makes large progress, with room to union bound over starting configurations. A goal exposes at most $f$ edges of the collapsed graph (Lemma 6.2). Fixing the base gadgets lets a machine simulate the collapsed instance (Lemma 8.2); Lemma 8.3 iterates the loss over the levels. We use the published progress estimate, without a fresh verification of every collision bound in Sections 10--12. The crucial implication fails for arbitrary row queries: reading a collapsed edge need not be paid for by first reaching its tail.
+
+\section{What catalytic memory changes}
+
+A catalytic algorithm must work for every initial tape and restore it exactly. A transparent update adds the answer to an arbitrary register and restores the others. Inverting the program subtracts the answer. This is stronger than returning a decision bit and permits nesting \cite[Sections 3--4]{cat}. A polynomial worst-case time bound permits ordinary simulation on zero-filled storage. Without it, the disjoint-configuration argument of Theorem 19 only bounds time \emph{averaged over uniform initial tapes}: distinct initial tapes cannot merge because their final tapes differ.
+
+\paragraph{Subtract two executions.}
+Cook and Pyne \cite[Theorems 13 and 18]{cp} push values along edges by reversible additions. Run once with the starting register incremented and once without, undoing each run before the next. Taking the difference eliminates the initial tape. With separate layers the difference counts exact-length walks. With two alternating banks the old destination is still present. For loop-augmented adjacency $A$ the difference instead obeys
+\[
+ z_{-1}=0,\qquad z_0=e_s,\qquad z_{i+1}=z_{i-1}+z_i A.
+\]
+Over the integers its support is precisely the vertices at distance at most $i+1$, by induction using loops. Use a single loop per vertex; each coordinate is at most $(n+1)^{i+1}$. Modular execution computes the residues of this nonnegative statistic.
+
+Theorem 1 uses wide registers and $\widetilde O(n^2)$ catalyst bits. Theorem 2 states one-sided randomized $\widetilde O(n)$ bits and $\widetilde O(nm)$ time for $m\ge n$ edges with oracle access. There is a width discrepancy on page 43:13: $B_n=(n+1)^n+1$ and the printed $5\lceil\log B_n\rceil$ bits per register would be too many. Here is a sufficient fix. Take $P=\lceil n\log(n+1)\rceil+1$ (or an integer upper bound within a factor two), sample a positive modulus up to $P^2$, and use $w=\lceil\log(4n^4P^2)\rceil$ bits. A uniform common shift modulo $2^w$ leaves any given register outside the largest whole number of modulus blocks with probability at most $1/(4n^4)$. Test validity before use, undo the shift on every exit, and treat a failed trial as no evidence. For a positive answer at most $P$ distinct primes divide the statistic; the prime number theorem gives success $\Omega(1/\log n)$ per trial. Repeat independently $O(\log n)$ times. This repair also works deterministically in polynomial time by enumeration.
+
+\paragraph{Compose two updates.}
+For the full version of Chmel et al.\ \cite[Lemma 3.4]{front}, let $A_1,A_2$ be the two half-walk blocks for one middle class. On row vectors $x,y,z$, perform
+\[
+ z\gets z-yA_2,\quad y\gets y+xA_1,\quad
+ z\gets z+yA_2,\quad y\gets y-xA_1.
+\]
+The net effect is $z\gets z+xA_1A_2$. Each call can borrow the third vector because it restores it for every initial content. Summing over the $C$ midpoint classes gives the full block. Three vectors of $\lceil n/C\rceil$ field elements suffice at all depths. A stack recording the class and one of four instructions per level determines register permutations, endpoints and direction by replay from the root. It takes $O(r\log(4C)+\log n)$ clean bits. The base-call count is exactly $(4C)^r$.
+
+Edenhofer \cite[Section 3]{eden} uses three calls per class, omitting the initial subtraction and retaining separate scratch blocks by depth. The additive offset is allowed because a difference of two runs recovers the answer. For length $L\le n$, the bounds are $O(\log n+\log L\log C)$ clean bits and $O((n/C)\log^2 n)$ catalyst bits. At powers of two the schedule has $(3C)^{\log L}$ base calls. The space tradeoff alone therefore does not yield polynomial time for $C,L$ both polynomial powers.
+
+\section{Checking the deterministic catalytic benchmark}\label{sec:sample}
+
+Here we reconstruct Theorem 1 of the conference paper \cite{front} using the full version's Sections 3--5. We allow any polynomial slowdown. This avoids needing its sharper seed constant or randomized running time.
+
+\paragraph{A list of landmarks.}
+Let $D$ be an even power of two at most $n$. Choose a prime $q$ between $n$ and $2n$ by trial division and identify vertices with distinct field elements. A uniform pair $(a,b)\in\mathbb F_q^2$ generates $M=\lceil 16q/D\rceil$ samples $ai+b$ for distinct $i$ (use all vertices directly if $M>q$). Ignore out-of-range values or replace them by $s$. For a fixed set of $D/2$ vertices, the number of hits before replacement has mean at least eight and variance at most its mean by pairwise independence. The bad pairs missing the set have density at most $1/8$.
+
+Use the eight-neighbor graph on $\mathbb Z_q^2$ in \cite[Construction 8.1 and Theorem 8.2]{hlw}. Its neighbors are two coordinate shears by twice the other coordinate, with optional unit translation in the changed coordinate, and their inverses. We import its constant spectral gap. Make the walk lazy and take a constant power so the norm on mean-zero vectors is at most $1/4$. For bad-set projection $B$ and this transition $P$, $\|BPB\|\le 1/8+1/4$ by separating the uniform projection. Starting uniformly, the chance of staying bad for $j$ samples is at most $(1/8)(3/8)^{j-1}$ by multiplying these restricted operators. With $j=O(\log n)$ a union bound covers every full block on one fixed simple witness. The same seed need not work for different graphs. Enumerate starts and neighbor choices; each description has $O(\log n)$ bits and each occurrence can be regenerated by replay. This is a version of the sampling argument of \cite[Section 5]{front}.
+
+\paragraph{The outer graph.}
+Keep occurrences distinct. Include $s,t$, and pad with isolated dummies to a power of two $H=O((n/D)\log n+1)$. For real occurrences $i,j$ of vertices $u_i,u_j$ set
+\[
+ W_{ij}=(A^D)_{u_i,u_j}
+\]
+over the integers, and set dummy rows and columns to zero. A good seed gives a walk between designated occurrences by the block argument in Section 1. Shorten it to a simple path and pad to exactly $H$ steps with loops. Conversely a positive term of $(W^H)_{st}$ expands into a genuine walk. Thus some seed gives a positive integer exactly on yes instances.
+
+The last equality in the full version's Section 4.3 identifies this weighted sum with a count of length-$n$ walks. In general the expanded length is $DH$, and a projected walk can have several lifts. For example, with only $s\to u\to t$ and added loops, two occurrences of $u$ give two choices for the first intermediate occurrence even for a fixed expansion through $u$ at the first boundary. Instead use
+\[
+ 0\le (W^H)_{st}\le H^{H-1}n^{DH}.
+\]
+Its bit length is $O(n\log^2 n)$ here. Testing modulo every prime up to $n^4$ suffices for large $n$ by the prime number theorem, with small cases handled directly. No reconstruction or probabilistic zero test is needed.
+
+\paragraph{Implementation.}
+Use the three-vector recursion with one class on $W$ and $H$ steps. A base call must add $xW$ to an arbitrary output vector. For each pair of original vertex classes, aggregate $x$ over input copies into a dirty vector by addition, run the inner block update for $A^D$, and distribute its destination to all output copies by addition. To remove the dirt, first subtract the old inner destination from the outer output before distributing the new one; undo the inner update and the aggregation. Repeat the same operation with \emph{no} aggregation and opposite output signs. The difference is exactly the required block contribution by linearity. Ignore dummies. A unit source and observed target can likewise be implemented by differencing two restored outer evaluations. This realizes the interfaces in Lemmas 4.3--4.4 of \cite{front}.
+
+For each prime choose a valid common shift as in Section 3 by enumeration, enlarging the word size so $2^w$ exceeds twice the number of registers times the modulus. The union bound ensures existence. Preserve the quotient of each shifted word and update only its residue. Undo the translation after all registers have been restored. All addressing, seed replay and modular arithmetic require $O(\log n)$ clean space beyond the stacks. At $C=D=2^{\lfloor\sqrt{\log n}\rfloor}$,
+\[
+ \begin{aligned}
+ \text{catalyst bits}&=O((H+\lceil n/C\rceil)\log n),\\
+ \text{clean bits}&=O(\log n+\log D\log(4C)),\\
+ \text{time}&\le n^{O(1)}H^2 C^2(4C)^{\log D}.
+ \end{aligned}
+\]
+The first is $n/2^{\Omega(\sqrt{\log n})}$, the second logarithmic, and the third polynomial. The $H^2$ factor is $4^{\log H}$. The recent distance extension \cite[Section 4]{dist} uses the same witness segmentation for a shortest path; it does not remove the repeated middle-class loop.
+
+\section{What tree evaluation suggests, and what it does not}
+
+Write $N$ for explicit tree input length, $k$ for the alphabet size and $h$ for height. In a thrifty program a query to an internal function must use the true child values. The last useful child queries before parent queries induce a pebbling with a bottleneck of $h$ nodes. At that state, subsequent parent arguments reveal $h$ values that can be omitted from an encoding of the input. Counting gives $k^h$ states for deterministic thrifty binary tree evaluation \cite[Theorem 33]{tree}; see also \cite[Section 3]{liu}. Semantic read-once lower bounds use different hypotheses: for example \cite[Theorem 3]{emp} fixes hard ternary functions and varies the leaves.
+
+Cook and Mertz \cite[Lemmas 4.4--4.5, Theorem 5.2]{cm} avoid both constraints. Extend each output bit of the local table to a multilinear polynomial $F$ of degree at most $2\lceil\log k\rceil$. For the nonzero elements of a field $K$ with $m=|K|-1>\deg F$,
+\[
+ m^{-1}\sum_{a\in K^\times}F(x+a\tau)=F(x).
+\]
+Every positive power through the degree sums to zero. Scale the dirty child registers, add the true children recursively, evaluate the extended table, then undo the additions and scaling. This needs repeated reads and arbitrary table entries. Packing digits over a subfield yields $O(h\log\log k+\log k)$ space for large $k$, hence $O(\log N\log\log N)$ in the usual binary setting. The repeated evaluations can cost $\exp(O(h\log\log k))$ times polynomial overhead, too large when both $h$ and $\log k$ grow as $\log N$.
+
+Henzinger, Pyne and Ragavan \cite[Theorem 1.1]{hpr} use matching-vector encodings: a sparse decoder isolates the true child pair while scanning the table. The number of recursive oracle calls per level is constant for fixed $\eta>0$, giving polynomial time, $O(\log N)$ clean bits and $2^{O(\log^\eta N)}$ catalytic bits. This is an imported result. A midpoint recurrence on a graph has $n$ possible middle vertices for each pair. The literal expansion has $(2n)^{\lceil\log n\rceil}$ leaf occurrences. A polynomial in that tree size does not meet the graph time budget. Williams \cite[Sections 3 and 5]{will} shows how to use implicit trees for a space simulation, without guaranteeing polynomial time for the simulation.
+
+\paragraph{A failed shortcut.}
+Asadi and Cleve withdrew their proposed blocked algorithm \cite{peb}. The distinction is between extending the Boolean function of a whole subtree and composing local extensions. For two-bit labels, let each of two children output twice the same bit, the product of its four input bits. Let the parent multiply all four received bits. On Boolean inputs the result is the product of eight bits. As a composition over a field it is the \emph{square} of that product. With $x=0$, all offsets one, and $K=\mathbb F_{17}$, every nonzero sample gives $a^{16}=1$, although the desired constant is zero. This refutes the degree justification for the shortcut, not the possibility of blocking. Computing the multilinear extension directly by enumerating a block's boundary assignments can itself take superpolynomial time.
+
+\paragraph{What sharing a cell means.}
+The relevant saving is simultaneous use, not lossless compression of independent bits. In the four updates of Section 3, $y$ may already hold a value needed by a suspended call. We never need to decode the new contribution $xA_1$ from $y+xA_1$ alone. The two applications of $A_2$ make the old contribution cancel in the destination. As Chmel et al.\ suggest in their future-work discussion \cite{front}, this is a candidate for getting beyond pebbling. But an NNJAG can itself do modular arithmetic in its state. If every graph read still comes from a pebbled tail and all moves are legal, initializing the catalyst to zero and charging its bits to the state gives an ordinary NNJAG. A successful use of sharing must also evade this simulation.
+
+\paragraph{The remaining question.}
+At distance $D=n^{\Theta(1)}$ and with $C=n^{\Theta(1)}$ classes, a procedure that computes a single threshold bit in polynomial time with a fixed power saving in space suffices. It need not expose the whole matrix or restore arbitrary registers. The sharper algebraic challenge is to implement the block update without paying for all $C$ choices anew at each depth. This is a sufficient interface, not a necessary condition on solutions.
+
+% \subsection*{Acknowledgments}
+
+\clearpage
+\printbibliography
+
+% \appendix
+% \section{Appendix}
+
+\end{document}

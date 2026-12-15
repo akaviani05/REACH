@@ -1,0 +1,343 @@
+\section{Matrix Powering and Branching Programs} \label{sec:mpbp}
+In this section we give space-space tradeoff algorithms for matrix powering and branching programs.
+
+\subsection{Matrix Powering}
+We first present the space-space tradeoff result for matrix powering.
+
+\begin{theorem}\label{thm:apow}
+	Given an $n\times n$ matrix $A$, and indices $s, t \in \Z_n$, a parameter $\ell \in \N^+$ and a parameter $k \in[1, n]$, there is an algorithm running in time $\poly(n,(3k)^{\log \ell})$.
+	, work space $\mcO(\log \ell\cdot \log{(3k)}+\log n)$ and catalytic space $\mcO(\frac n k \cdot \log n \cdot \log \ell)$, that outputs $A^\ell[s,t]$. In particular, For any $k \in[1, n]$, $A^\ell[s,t]$ can be computed in
+	
+	$$
+		\C\TISP\left[\poly(n,(3k)^{\log \ell}),\mcO(\log \ell \cdot \log{(3k)}+\log n), \mcO\left(\frac{n}{k} \cdot \log n \cdot \log \ell \right)\right].
+	$$
+\end{theorem}
+
+Let $k \in [1, n]$ be a parameter. We partition the set of vertices, $\Z_n$, into $k$ parts each of size $n/k$ (assume, for brevity that $k$ divides $n$) as $\Z_n=\sqcup_{i\in\bbZ_k}\{v\in \Z_n:v\equiv i\mod k\}$. Each index $v$ can be uniquely written as $\lambda_vk+r_v$ where $\lambda_v=\floor{v/k},r_v\in \bbZ_k$.
+
+Fix a prime modulus $q$ with $\log q = \mcO(\log n)$. The algorithm will use
+$\lceil \log \ell \rceil + 2$ blocks of registers each on the catalytic tape, denoted
+$U, V, W_1, \ldots, W_{r = \lceil \log \ell \rceil}$, and each block will contain $n/k$ registers. Each register stores an element of $\mathbb{Z}_q$ as in the encoding defined in \cite[Appendix~A]{Edenhofer} and so the total catalytic tape is $\mcO((n/k) \log n \log \ell)$ bits. 
+
+Consider the register programs $P^\ell_{i,j}$ for $\ell \in \bbN^+, i,j \in \{0, \dots, k-1\}$, as described in \Cref{nl:P23}.
+\begin{algorithm}
+	\caption{$P^{\ell}_{i,j}(U,V,W_1,\ldots,W_{r=\ceil{\log \ell}})$ for $i,j \in \{0, \dots, k-1\}$}\label{nl:P23}
+	\begin{algorithmic}[1]
+		\State \textbf{Input:} $A$.
+		\If {$\ell=1$}
+		\For {$u,v\in\Z_n$ such that $r_u=i,r_v=j$}
+		\State $V[\lambda_v]=V[\lambda_v]+A[u,v]\cdot U[\lambda_u] \pmod{q}$
+		\EndFor
+		\Else
+		\For {$m \in \{0, \dots, k-1\}$}
+		\State $P^{\ceil{\ell/2}}_{i,m}(U,W_r,W_1,\ldots,W_{r-1})$ \Comment{Call this step $1$}
+		\State $P^{\floor{\ell/2}}_{m,j}(W_r,V,W_1,\ldots,W_{r-1})$ \Comment{Step $2$}
+		\State $P^{\ceil{\ell/2}}_{i,m}(U,W_r,W_1,\ldots,W_{r-1})^{-1}$\Comment{Step $3$: The inverse of step $1$ i.e line $8$.}
+		\EndFor
+		\EndIf
+	\end{algorithmic}
+\end{algorithm}
+
+The programs $P^{\ell}_{i,j}$ are reversible. $(P^{\ell}_{i,j})^{-1}$ can be obtained by two changes in the above algorithm, replacing "+" with "-" in line 4 and $P^{\floor{\ell/2}}_{m,j}$ with $(P^{\floor{\ell/2}}_{m,j})^{-1}$ in line 9.
+
+Fix $\ell \in \mathbb{N}^+$ and $i, j \in \{0, \dots, k-1\}$. For a vector $\tau=\left(\tau_0, \ldots, \tau_{(n / k)-1}\right) \in \mathbb{Z}_q^{n / k}$ and an index $v \in \Z_n$ with $v \equiv j(\bmod k)$, let $\alpha_{\ell, v}^{(i, j)}(\tau) \in \mathbb{Z}_q$ denote the value added to the register $V\left[\lambda_v\right]$ by executing $P_{i, j}^{(\ell)}\left(U, V, W_1, \ldots, W_r\right)$ when the input block $U$ is initialized so that for every index $u \equiv i(\bmod k), U\left[\lambda_u\right]=\tau_{\lambda_u}$.
+
+\begin{claim} \label{claim:matpowregunchanged}
+	For every $\ell \in \bbN^+$ and $i, j \in \{0, \dots, k-1\}$, executing $P^{\ell}_{i,j}(U,V,W_1,\ldots,W_r)$ leaves all registers unchanged except those in block $V$.
+\end{claim}
+The proof of the above follows the same as of \cite{Edenhofer} Claim 3, thus we refer to that for more details.
+
+
+\begin{claim}[Matrix powering analogue of \cite{Edenhofer} Claim 9]\label{claim:cl11}
+	
+	Let $A \in \mathbb{Z}_q^{n \times n}$. For every $\ell \in \mathbb{N}^+$, $i,j \in \{0, \dots, k-1\}$, vectors $\tau, b \in \mathbb{Z}_q^{n/k}$, and every vertex $v \in \Z_n$ with $v \equiv j \pmod{k}$,
+	\[
+		\alpha_{\ell, v}^{(i, j)}(\tau+b)-\alpha_{\ell, v}^{(i, j)}(\tau)
+		\equiv
+		\sum_{\substack{u \in \Z_n :\\ u \equiv i \,(\mathrm{mod}\, k)}}
+		b_{\lambda_u}\,(A^\ell)_{u,v}
+		\pmod{q}.
+	\]
+	
+	In particular, if $b_{\lambda_s}=1$ and $b_{\lambda}=0$ for all $\lambda\ne \lambda_s$, then
+	\[
+		\alpha_{\ell, v}^{(i=r_s, j)}(\tau+b)-\alpha_{\ell, v}^{(i=r_s, j)}(\tau)
+		\equiv (A^\ell)_{s,v} \pmod{q}.
+	\]
+\end{claim}
+
+
+\begin{proof}
+	We proceed by induction on $\ell$.
+	
+	\textbf{Base case $\ell=1$.}
+	By definition of $P^{1}_{i,j}$, for every $v$ with $r_v=j$,
+	\[
+		\alpha^{(i,j)}_{1,v}(\tau)
+		=
+		\sum_{\substack{u \in \Z_n :\\ r_u = i}}
+		A[u,v]\cdot \tau_{\lambda_u}.
+	\]
+	Hence,
+	\[
+		\alpha^{(i,j)}_{1,v}(\tau+b) - \alpha^{(i,j)}_{1,v}(\tau)
+		=
+		\sum_{\substack{u \in \Z_n \\ r_u = i}}
+		b_{\lambda_u} A[u,v].
+	\]
+	
+	
+	\textbf{Inductive step.}
+	Assume the statement holds for all lengths strictly smaller than $\ell \ge 2$, and let
+	$r=\lceil \log \ell \rceil$.
+	
+	Fix $m \in \{0, \dots, k-1\}$. By definition of $P^{\ell}_{i,j}$, the first recursive call
+	$
+		P^{\lceil \ell/2 \rceil}_{i,m}(U,W_r, 	W_1,\ldots,W_{r-1})
+	$
+	produces intermediate contributions stored in $W_r$ corresponding to length-$\lceil \ell/2 \rceil$
+	matrix propagation from residue $i$ to residue $m$. The second call
+	$
+		P^{\lfloor \ell/2 \rfloor}_{m,j}(W_r,V, W_1,\ldots,W_{r-1})
+	$
+	uses $W_r$ to add contributions corresponding to length-$\lfloor \ell/2 \rfloor$ propagation
+	from residue $m$ to residue $j$. The third call uncomputes $W_r$ and does not affect $V$.
+	
+	Let $\sigma \in \mathbb{Z}_q^{n/k}$ denote the initial contents of $W_r$. Then
+	\[
+		\alpha^{(i,j)}_{\ell,v}(\tau)
+		\equiv
+		\sum_{m \in \Z_k}
+		\alpha^{(m,j)}_{\lfloor \ell/2 \rfloor, v}
+		\big(\sigma + \alpha^{(i,m)}_{\lceil \ell/2 \rceil,\cdot}(\tau)\big)
+		\pmod{q}.
+	\]
+	where $\alpha^{(i,m)}_{\lceil \ell/2 \rceil,\cdot}(\tau)$ -- notice the dot in the subscript of $\alpha^{(i,m)}_{\lceil \ell/2 \rceil,\cdot}(\tau)$ -- denotes a vector in
+	$\mathbb{Z}_q^{n/k}$ indexed by the block variable $\lambda_u \in [n/k]$. Therefore,
+	\begin{align*}
+		\alpha^{(i,j)}_{\ell,v}(\tau+b) - \alpha^{(i,j)}_{\ell,v}(\tau)
+		 & \equiv
+		\sum_{m \in \Z_k}
+		\Big(
+		\alpha^{(m,j)}_{\lfloor \ell/2 \rfloor, v}
+		(\sigma + \alpha^{(i,m)}_{\lceil \ell/2 \rceil,\cdot}(\tau+b)) \\
+		 & \quad -
+		\alpha^{(m,j)}_{\lfloor \ell/2 \rfloor, v}
+		(\sigma + \alpha^{(i,m)}_{\lceil \ell/2 \rceil,\cdot}(\tau))
+		\Big)
+		\pmod{q}.
+	\end{align*}
+	
+	Applying the induction hypothesis to the outer level gives
+	\[
+		\equiv
+		\sum_{m \in \Z_k}
+		\sum_{\substack{u \in \Z_n :\\ r_u = m}}
+		\Big(
+		\alpha^{(i,m)}_{\lceil \ell/2 \rceil, u}(\tau+b)
+		-
+		\alpha^{(i,m)}_{\lceil \ell/2 \rceil, u}(\tau)
+		\Big)
+		(A^{\lfloor \ell/2 \rfloor})_{u,v}
+		\pmod{q}.
+	\]
+	
+	Applying the induction hypothesis again to the inner term yields
+	\[
+		\equiv
+		\sum_{m \in \Z_k}
+		\sum_{\substack{u \in \Z_n :\\ r_u = m}}
+		\sum_{\substack{w \in \Z_n :\\ r_w = i}}
+		b_{\lambda_w}
+		(A^{\lceil \ell/2 \rceil})_{w,u}
+		(A^{\lfloor \ell/2 \rfloor})_{u,v}
+		\pmod{q}.
+	\]
+	
+	Reordering sums, we get
+	\[
+		\equiv
+		\sum_{\substack{w \in \Z_n :\\ r_w = i}}
+		b_{\lambda_w}
+		\sum_{u \in \Z_n}
+		(A^{\lceil \ell/2 \rceil})_{w,u}
+		(A^{\lfloor \ell/2 \rfloor})_{u,v}
+		\pmod{q}.
+	\]
+	
+	Using matrix multiplication,
+	\[
+		\sum_{u \in \Z_n}
+		(A^{\lceil \ell/2 \rceil})_{w,u}
+		(A^{\lfloor \ell/2 \rfloor})_{u,v}
+		=
+		(A^\ell)_{w,v}.
+	\]
+	
+	Thus,
+	\[
+		\alpha^{(i,j)}_{\ell,v}(\tau+b) - \alpha^{(i,j)}_{\ell,v}(\tau)
+		\equiv
+		\sum_{\substack{w \in \Z_n :\\ r_w = i}}
+		b_{\lambda_w}(A^\ell)_{w,v}
+		\pmod{q},
+	\]
+	completing the proof.
+\end{proof}
+
+We now give the algorithm for computing $A^\ell[s, t]$ and subsequently prove \Cref{thm:apow}.
+
+\begin{algorithm}
+	\caption{$A^\ell[s,t]$ modulo $q$}\label{nl:alg23}
+	\begin{algorithmic}[1]
+		\For{$c \in \{0,1\}$}
+		\State $U[\lambda_s] \leftarrow U[\lambda_s] + c$
+		\State run $P^{\ell}_{r_s,r_t}(U,V,W_1,\ldots,W_r)$
+		\State $\alpha_c \leftarrow V[\lambda_t]$
+		\State run $P^{\ell}_{r_s,r_t}(U,V,W_1,\ldots,W_r)^{-1}$
+		\State $U[\lambda_s] \leftarrow U[\lambda_s] - c$
+		\EndFor
+		\State return $\alpha_1 - \alpha_0 \pmod{q}$
+	\end{algorithmic}
+\end{algorithm}
+
+\begin{proof}[Proof of \Cref{thm:apow}]
+	For a fixed parameter $k$, and prime $q$, notice that \Cref{nl:alg23} computes $A^{\ell}[s,t]\pmod{q}$ using catalytic space $(n/k)\log \ell \log q=\mcO((n/k)\log{\ell} \log n)$. Further, observe that the recursion in \Cref{nl:P23} has branching $k$, and recursion depth $\log \ell$, thus the time taken is $\poly(n,(3k)^{\log \ell})$, and workspace used is $\mcO(\log n+ \log \ell \log{(3k)})$. Computing $A^\ell[s,t]\pmod{q}$ for various primes $q$, and applying chinese remaindering in logspace through \cite{HAB}, gives us the desired result.
+\end{proof}
+
+\subsection{Branching Program}
+The space-space tradeoff result for branching program is as follows.
+
+\begin{theorem}[Catalytic evaluation of branching programs]\label{thm:abp}
+	Let $G$ be a layered branching program of length $\ell$ over vertex set $\Z_n$, where each layer $\ell_i \in \{1, \dots ,\ell\}$ is described by a transition matrix
+	$
+		A^{(\ell_i)} \in \mathbb{Z}_q^{n\times n}.
+	$
+	Given start state $s$ and target state $t$, and a parameter $k \in [1, n]$, there is an algorithm computing the weight
+	\[
+		\sum_{\pi: s \leadsto t} \prod_{r=1}^{\ell} A^{(r)}_{\pi_{r-1},\pi_r}
+		\;=\;
+		(A^{(1)}A^{(2)}\cdots A^{(\ell)})[s,t]
+	\]
+	in time $\poly(n,(3k)^{\log \ell})$, work space $\mathcal{O}(\log n + \log (3k) \cdot \log \ell)$, and catalytic space $\mathcal{O}\!\left(\frac{n}{k}\log n \log \ell \right)$.
+	
+	
+	\begin{algorithm}
+		\caption{$P^{\ell}_{i,j}(U,V,W_1,\ldots,W_r)[A^{(1..\ell)}]$ for layered branching programs}
+		\label{alg:BP-P}
+		\begin{algorithmic}[1]
+			\State \textbf{Input:} layer sequence $A^{(1)},\dots,A^{(\ell)}$
+			\If {$\ell=1$}
+			\For {$u,v \in \Z_n$ with $r_u=i,\ r_v=j$}
+			\State $V[\lambda_v] \leftarrow V[\lambda_v] + A^{(1)}[u,v]\cdot U[\lambda_u] \pmod{q}$
+			\EndFor
+			\Else
+			\For {$m \in \Z_k$}
+			\State run $P^{\lceil \ell/2\rceil}_{i,m}( U, W_r,W_1,\ldots,W_{r-1})[A^{(1..\ell_1)}]$\Comment{$\ell_1=\ceil{\ell/2}$}
+			\State run $P^{\lfloor \ell/2\rfloor}_{m,j}( W_r, V, W_1, \ldots,W_{r-1})[A^{(\ell_1+1..\ell)}]$
+			\State uncompute $W_r$
+			\EndFor
+			\EndIf
+		\end{algorithmic}
+	\end{algorithm}
+	
+\end{theorem}
+
+Here, for brevity of notation, we denote $A^{(i..j)}=A^{(i)}\ldots A^{(j)}$ for $i<j$. We remind from the previous discussion that we partition $[0, n-1]$ as $[0, n-1]=\sqcup_{i\in\bbZ_k}\{v\in [0, n-1]:v\equiv i\mod k\}$ and each index $v$ can be uniquely written as $\lambda_vk+r_v$ where $\lambda_v=\floor{v/k},r_v\in \bbZ_k$.
+
+We again note that the programs $P^{\ell}_{i,j}$ are reversible and executing $P^{\ell}_{i,j}(U,V,W_1,\ldots,W_r)$ leaves all registers unchanged except those in block $V$, as mentioned in \ref{claim:matpowregunchanged} and their proofs are analogous. 
+
+\begin{claim}[Branching program analogue of \cite{Edenhofer} Claim 9]
+	Let $A^{(1)},\dots,A^{(\ell)}$ be a layered branching program.
+	For all $\ell \ge 1$, $i,j \in \{0, \dots, k-1\}$, vectors $\tau,b \in \mathbb{Z}_q^{n/k}$, and $v \equiv j \pmod{k}$,
+	\[
+		\alpha^{(i,j)}_{\ell,v}(\tau+b)-\alpha^{(i,j)}_{\ell,v}(\tau)
+		\equiv
+		\sum_{\substack{u \in \Z_n\\ r_u=i}}
+		b_{\lambda_u}\cdot (A^{(1)}A^{(2)}\cdots A^{(\ell)})_{u,v}
+		\pmod{q}.
+	\]
+\end{claim}
+
+\begin{proof}
+	We proceed by induction on $\ell$.
+	
+	\textbf{Base case $\ell=1$.}
+	Immediate from linearity of the transition step:
+	\[
+		\alpha^{(i,j)}_{1,v}(\tau)
+		\equiv
+		\sum_{\substack{u \in \Z_n:\\ r_u=i}}
+		A^{(1)}[u,v]\cdot \tau_{\lambda_u}
+		\pmod{q}.
+	\]
+	
+	\textbf{Inductive step.}
+	Let $\ell_1=\lceil \ell/2\rceil$, $\ell_2=\lfloor \ell/2\rfloor$.
+	By definition of layered branching programs, any length-$\ell$ path decomposes uniquely at layer $\ell_1$, giving
+	$
+		A^{(1..\ell)} = A^{(1..\ell_1)} \cdot A^{(\ell_1+1..\ell)}.
+	$
+	
+	Thus the recursive computation satisfies,
+	\[
+		\alpha^{(i,j)}_{\ell,v}(\tau)
+		\equiv
+		\sum_{m \in \Z_k}
+		\alpha^{(m,j)}_{\ell_2,v}
+		\big(\sigma + \alpha^{(i,m)}_{\ell_1,\cdot}(\tau)\big)
+		\pmod{q},
+	\]
+	where $\alpha^{(i,m)}_{\lceil \ell/2 \rceil,\cdot}(\tau)$ denotes a vector in $\mathbb{Z}_q^{n/k}$ indexed by the block variable $\lambda_u \in [n/k]$.Therefore,
+	\begin{align*}
+		\alpha^{(i,j)}_{\ell,v}(\tau+b) - \alpha^{(i,j)}_{\ell,v}(\tau)
+		 & \equiv
+		\sum_{m \in \Z_k}
+		\Big(
+		\alpha^{(m,j)}_{\ell_2,v}
+		\big(\sigma + \alpha^{(i,m)}_{\ell_1,\cdot}(\tau + b)\big)
+		-
+		\alpha^{(m,j)}_{\ell_2,v}
+		\big(\sigma + \alpha^{(i,m)}_{\ell_1,\cdot}(\tau)\big)
+		\Big)
+		\pmod{q}.
+	\end{align*}
+	
+	Applying the induction hypothesis successively twice to the inner term, we get
+	\[
+		\equiv
+		\sum_{m \in \Z_k}
+		\sum_{\substack{u\in\Z_n:\\ r_u=m}}
+		\sum_{\substack{w\in\Z_n:\\ r_w=i}}
+		b_{\lambda_w}
+		(A^{(1..\ell_1)})_{w,u}
+		(A^{(\ell_1+1..\ell)})_{u,v} \pmod{q}.
+	\]
+	
+	Reordering sums,
+	\[
+		\equiv
+		\sum_{\substack{w\in\Z_n:\\ r_w=i}}
+		b_{\lambda_w}
+		\sum_{u\in\Z_n}
+		(A^{(1..\ell_1)})_{w,u}(A^{(\ell_1+1..\ell)})_{u,v} \pmod{q}.
+	\]
+	
+	By matrix multiplication,
+	\[
+		\equiv
+		\sum_{\substack{w\in\Z_n:\\ r_w=i}}
+		b_{\lambda_w}
+		(A^{(1..\ell)})_{w,v} \pmod{q}.
+	\]
+	
+	
+	Hence,
+	\[
+		\alpha^{(i,j)}_{\ell,v}(\tau+b)-\alpha^{(i,j)}_{\ell,v}(\tau)
+		\equiv
+		\sum_{\substack{w \in \Z_n:\\ r_w=i}}
+		b_{\lambda_w}\cdot (A^{(1)}A^{(2)}\cdots A^{(\ell)})_{w,v} \pmod{q}.
+	\]
+\end{proof}
+With the above proved, the proof of \Cref{thm:abp} follows in the same way as the proof of \Cref{thm:apow}.

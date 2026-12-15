@@ -1,0 +1,329 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{FLvMV05}
+
+\bibitem[AB09]{AB09}
+Sanjeev Arora and Boaz Barak.
+\newblock {\em Computational Complexity - {A} Modern Approach}.
+\newblock Cambridge University Press, 2009.
+\newblock URL: \url{http://www.cambridge.org/catalogue/catalogue.asp?isbn=9780521424264}.
+
+\bibitem[AL81]{DBLP:journals/mst/AdlemanL81}
+Leonard~M. Adleman and Michael~C. Loui.
+\newblock Space-bounded simulation of multitape turing machines.
+\newblock {\em Math. Syst. Theory}, 14:215--222, 1981.
+\newblock URL: \url{https://doi.org/10.1007/BF01752397}.
+
+\bibitem[CIP09]{DBLP:conf/iwpec/CalabroIP09}
+Chris Calabro, Russell Impagliazzo, and Ramamohan Paturi.
+\newblock The complexity of satisfiability of small depth circuits.
+\newblock In {\em Parameterized and Exact Computation, 4th International Workshop, {IWPEC}}, volume 5917 of {\em Lecture Notes in Computer Science}, pages 75--85. Springer, 2009.
+\newblock URL: \url{https://doi.org/10.1007/978-3-642-11269-0\_6}.
+
+\bibitem[CM20]{DBLP:conf/stoc/CookM20}
+James Cook and Ian Mertz.
+\newblock Catalytic approaches to the tree evaluation problem.
+\newblock In {\em Proceedings of {STOC}}, pages 752--760. {ACM}, 2020.
+\newblock URL: \url{https://doi.org/10.1145/3357713.3384316}.
+
+\bibitem[CM21]{DBLP:journals/eccc/CookM21}
+James Cook and Ian Mertz.
+\newblock Encodings and the tree evaluation problem.
+\newblock {\em Electron. Colloquium Comput. Complex.}, {TR21-054}, 2021.
+\newblock URL: \url{https://eccc.weizmann.ac.il/report/2021/054}.
+
+\bibitem[CM22]{DBLP:conf/coco/CookM22}
+James Cook and Ian Mertz.
+\newblock Trading time and space in catalytic branching programs.
+\newblock In {\em 37th Computational Complexity Conference, {CCC}}, volume 234 of {\em LIPIcs}, pages 8:1--8:21. Schloss Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik, 2022.
+\newblock URL: \url{https://doi.org/10.4230/LIPIcs.CCC.2022.8}.
+
+\bibitem[CM24]{DBLP:conf/stoc/CookM24}
+James Cook and Ian Mertz.
+\newblock Tree evaluation is in space {O}(log n {\(\cdot\)} log log n).
+\newblock In {\em Proceedings of the 56th Annual {ACM} Symposium on Theory of Computing ({STOC})}, pages 1268--1278. {ACM}, 2024.
+\newblock URL: \url{https://doi.org/10.1145/3618260.3649664}.
+
+\bibitem[CMW{\etalchar{+}}12]{DBLP:journals/toct/CookMWBS12}
+Stephen~A. Cook, Pierre McKenzie, Dustin Wehr, Mark Braverman, and Rahul Santhanam.
+\newblock Pebbles and branching programs for tree evaluation.
+\newblock {\em {ACM} Trans. Comput. Theory}, 3(2):4:1--4:43, 2012.
+\newblock URL: \url{https://doi.org/10.1145/2077336.2077337}.
+
+\bibitem[CW06]{DBLP:journals/algorithmica/CaiW06}
+Jin{-}yi Cai and Osamu Watanabe.
+\newblock Random access to advice strings and collapsing results.
+\newblock {\em Algorithmica}, 46(1):43--57, 2006.
+\newblock URL: \url{https://doi.org/10.1007/s00453-006-0078-8}.
+
+\bibitem[DL78]{DBLP:journals/ipl/DemilloL78}
+Richard~A. DeMillo and Richard~J. Lipton.
+\newblock A probabilistic remark on algebraic program testing.
+\newblock {\em Inf. Process. Lett.}, 7(4):193--195, 1978.
+\newblock URL: \url{https://doi.org/10.1016/0020-0190(78)90067-4}.
+
+\bibitem[DT85]{DBLP:journals/jcss/DymondT85}
+Patrick~W. Dymond and Martin Tompa.
+\newblock Speedups of deterministic machines by synchronous parallel machines.
+\newblock {\em J. Comput. Syst. Sci.}, 30(2):149--161, 1985.
+\newblock URL: \url{https://doi.org/10.1016/0022-0000(85)90011-X}.
+
+\bibitem[EPA99]{EdmondsPA99}
+Jeff Edmonds, Chung~Keung Poon, and Dimitris Achlioptas.
+\newblock Tight lower bounds for st-connectivity on the {NNJAG} model.
+\newblock {\em {SIAM} J. Comput.}, 28(6):2257--2284, 1999.
+
+\bibitem[FLvMV05]{DBLP:journals/jacm/FortnowLMV05}
+Lance Fortnow, Richard~J. Lipton, Dieter van Melkebeek, and Anastasios Viglas.
+\newblock Time-space lower bounds for satisfiability.
+\newblock {\em J. {ACM}}, 52(6):835--865, 2005.
+\newblock URL: \url{https://doi.org/10.1145/1101821.1101822}.
+
+\bibitem[Gol08]{Goldreich08}
+Oded Goldreich.
+\newblock {\em Computational complexity - a conceptual perspective}.
+\newblock Cambridge University Press, 2008.
+\newblock URL: \url{https://doi.org/10.1017/CBO9780511804106}.
+
+\bibitem[Gol24]{Goldreich-CM24}
+Oded Goldreich.
+\newblock On the {Cook-Mertz} {Tree Evaluation} procedure.
+\newblock {\em Electron. Colloquium Comput. Complex.}, {TR24-109}, 2024.
+\newblock URL: \url{https://eccc.weizmann.ac.il/report/2024/109}.
+
+\bibitem[GS02]{GrandjeanS02}
+Etienne Grandjean and Thomas Schwentick.
+\newblock Machine-independent characterizations and complete problems for deterministic linear time.
+\newblock {\em {SIAM} J. Comput.}, 32(1):196--230, 2002.
+\newblock \href {https://doi.org/10.1137/S0097539799360240} {\path{doi:10.1137/S0097539799360240}}.
+
+\bibitem[HCC{\etalchar{+}}93]{DBLP:series/wsscs/HartmanisCCRR93}
+Juris Hartmanis, Richard Chang, Suresh Chari, Desh Ranjan, and Pankaj Rohatgi.
+\newblock Relativization: a revisionistic retrospective.
+\newblock In {\em Current Trends in Theoretical Computer Science - Essays and Tutorials}, volume~40 of {\em World Scientific Series in Computer Science}, pages 537--548. World Scientific, 1993.
+\newblock URL: \url{https://doi.org/10.1142/9789812794499\_0040}.
+
+\bibitem[HLMW86]{DBLP:journals/mst/HalpernLMW86}
+Joseph~Y. Halpern, Michael~C. Loui, Albert~R. Meyer, and Daniel Weise.
+\newblock On time versus space {III}.
+\newblock {\em Math. Syst. Theory}, 19(1):13--28, 1986.
+\newblock URL: \url{https://doi.org/10.1007/BF01704903}.
+
+\bibitem[HPV75]{DBLP:journals/jacm/HopcroftPV77}
+John~E. Hopcroft, Wolfgang~J. Paul, and Leslie~G. Valiant.
+\newblock On time versus space.
+\newblock {\em J. {ACM}}, 24(2):332--337, 1977. Conference version in FOCS'75.
+\newblock URL: \url{https://doi.org/10.1145/322003.322015}.
+
+\bibitem[HS66]{DBLP:journals/jacm/HennieS66}
+F.~C. Hennie and Richard~Edwin Stearns.
+\newblock Two-tape simulation of multitape turing machines.
+\newblock {\em J. {ACM}}, 13(4):533--546, 1966.
+\newblock URL: \url{https://doi.org/10.1145/321356.321362}.
+
+\bibitem[HU68]{DBLP:journals/jacm/HopcroftU68a}
+John~E. Hopcroft and Jeffrey~D. Ullman.
+\newblock Relations between time and tape complexities.
+\newblock {\em J. {ACM}}, 15(3):414--427, 1968.
+\newblock URL: \url{https://doi.org/10.1145/321466.321474}.
+
+\bibitem[IM83]{DBLP:journals/siamcomp/IbarraM83}
+Oscar~H. Ibarra and Shlomo Moran.
+\newblock Some time-space tradeoff results concerning single-tape and offline {TM's}.
+\newblock {\em {SIAM} J. Comput.}, 12(2):388--394, 1983.
+\newblock URL: \url{https://doi.org/10.1137/0212025}.
+
+\bibitem[IP01]{DBLP:journals/jcss/ImpagliazzoP01}
+Russell Impagliazzo and Ramamohan Paturi.
+\newblock On the complexity of k-sat.
+\newblock {\em J. Comput. Syst. Sci.}, 62(2):367--375, 2001.
+\newblock URL: \url{https://doi.org/10.1006/jcss.2000.1727}, \href {https://doi.org/10.1006/JCSS.2000.1727} {\path{doi:10.1006/JCSS.2000.1727}}.
+
+\bibitem[Juk12]{Jukna}
+Stasys Jukna.
+\newblock {\em Boolean Function Complexity - Advances and Frontiers}, volume~27 of {\em Algorithms and combinatorics}.
+\newblock Springer, 2012.
+\newblock URL: \url{https://doi.org/10.1007/978-3-642-24508-4}.
+
+\bibitem[KLRS12]{DBLP:journals/tcs/KalyanasundaramLRS12}
+Subrahmanyam Kalyanasundaram, Richard~J. Lipton, Kenneth~W. Regan, and Farbod Shokrieh.
+\newblock Improved simulation of nondeterministic turing machines.
+\newblock {\em Theor. Comput. Sci.}, 417:66--73, 2012.
+\newblock URL: \url{https://doi.org/10.1016/j.tcs.2011.05.018}.
+
+\bibitem[KLV03]{DBLP:journals/tcs/KarakostasLV03}
+George Karakostas, Richard~J. Lipton, and Anastasios Viglas.
+\newblock On the complexity of intersecting finite state automata and {NL} versus {NP}.
+\newblock {\em Theor. Comput. Sci.}, 302(1-3):257--274, 2003.
+\newblock URL: \url{https://doi.org/10.1016/S0304-3975(02)00830-7}.
+
+\bibitem[Kur64]{Kuroda64}
+S.-Y. Kuroda.
+\newblock Classes of languages and linear-bounded automata.
+\newblock {\em Information and control}, 7(2):207--223, 1964.
+
+\bibitem[LL90]{DBLP:journals/siamcomp/LiskiewiczL90}
+Maciej Liskiewicz and Krzysztof Lorys.
+\newblock Fast simulations of time-bounded one-tape turing machines by space-bounded ones.
+\newblock {\em {SIAM} J. Comput.}, 19(3):511--521, 1990.
+\newblock URL: \url{https://doi.org/10.1137/0219034}.
+
+\bibitem[Lou81]{DBLP:journals/tcs/Loui81}
+Michael~C. Loui.
+\newblock A space bound for one-tape multidimensional turing machines.
+\newblock {\em Theor. Comput. Sci.}, 15:311--320, 1981.
+\newblock URL: \url{https://doi.org/10.1016/0304-3975(81)90084-0}.
+
+\bibitem[Lou83]{DBLP:journals/siamcomp/Loui83}
+Michael~C. Loui.
+\newblock Optimal dynamic embedding of trees into arrays.
+\newblock {\em {SIAM} J. Comput.}, 12(3):463--472, 1983.
+\newblock \href {https://doi.org/10.1137/0212030} {\path{doi:10.1137/0212030}}.
+
+\bibitem[LT82]{DBLP:journals/jacm/LengauerT82}
+Thomas Lengauer and Robert~Endre Tarjan.
+\newblock Asymptotically tight bounds on time-space trade-offs in a pebble game.
+\newblock {\em J. {ACM}}, 29(4):1087--1130, 1982.
+\newblock \href {https://doi.org/10.1145/322344.322354} {\path{doi:10.1145/322344.322354}}.
+
+\bibitem[LW13]{DBLP:journals/cc/LiptonW13}
+Richard~J. Lipton and Ryan Williams.
+\newblock Amplifying circuit lower bounds against polynomial time, with applications.
+\newblock {\em Comput. Complex.}, 22(2):311--343, 2013.
+\newblock URL: \url{https://doi.org/10.1007/s00037-013-0069-5}.
+
+\bibitem[LZPC05]{DBLP:conf/isaac/LuZPC05}
+Pinyan Lu, Jialin Zhang, Chung~Keung Poon, and Jin{-}yi Cai.
+\newblock Simulating undirected \emph{st}-connectivity algorithms on uniform {JAGs} and {NNJAGs}.
+\newblock In {\em Proceedings of 16th International Symposium on Algorithms and Computation {(ISAAC)}}, volume 3827 of {\em Lecture Notes in Computer Science}, pages 767--776. Springer, 2005.
+\newblock URL: \url{https://doi.org/10.1007/11602613\_77}.
+
+\bibitem[MW17]{DBLP:conf/coco/MurrayW17}
+Cody~D. Murray and R.~Ryan Williams.
+\newblock Easiness amplification and uniform circuit lower bounds.
+\newblock In {\em 32nd Computational Complexity Conference ({CCC})}, volume~79 of {\em LIPIcs}, pages 8:1--8:21. Schloss Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik, 2017.
+\newblock URL: \url{https://doi.org/10.4230/LIPIcs.CCC.2017.8}.
+
+\bibitem[NW94]{DBLP:journals/jcss/NisanW94}
+Noam Nisan and Avi Wigderson.
+\newblock Hardness vs randomness.
+\newblock {\em J. Comput. Syst. Sci.}, 49(2):149--167, 1994.
+\newblock URL: \url{https://doi.org/10.1016/S0022-0000(05)80043-1}.
+
+\bibitem[Pat72]{DBLP:journals/jcss/Paterson72}
+Mike Paterson.
+\newblock Tape bounds for time-bounded turing machines.
+\newblock {\em J. Comput. Syst. Sci.}, 6(2):116--124, 1972.
+\newblock URL: \url{https://doi.org/10.1016/S0022-0000(72)80017-5}.
+
+\bibitem[PF79]{DBLP:journals/jacm/PippengerF79}
+Nicholas Pippenger and Michael~J. Fischer.
+\newblock Relations among complexity measures.
+\newblock {\em J. {ACM}}, 26(2):361--381, 1979.
+\newblock URL: \url{https://doi.org/10.1145/322123.322138}.
+
+\bibitem[Pip77]{Pippenger77}
+Nicholas Pippenger.
+\newblock Fast simulation of combinational logic networks by machines without random-access storage.
+\newblock In {\em Proceedings of the Fifteenth Annual Allerton Conference on Communication, Control and Computing}, pages 25--33, 1977.
+
+\bibitem[Poo93]{DBLP:conf/focs/Poon93}
+Chung~Keung Poon.
+\newblock Space bounds for graph connectivity problems on node-named jags and node-ordered jags.
+\newblock In {\em 34th Annual Symposium on Foundations of Computer Science {(FOCS)}}, pages 218--227. {IEEE} Computer Society, 1993.
+\newblock URL: \url{https://doi.org/10.1109/SFCS.1993.366865}.
+
+\bibitem[Poo00]{DBLP:journals/tcs/Poon00}
+Chung~Keung Poon.
+\newblock A space lower bound for st-connectivity on node-named jags.
+\newblock {\em Theor. Comput. Sci.}, 237(1-2):327--345, 2000.
+\newblock URL: \url{https://doi.org/10.1016/S0304-3975(00)00019-0}.
+
+\bibitem[PPST83]{DBLP:conf/focs/PaulPST83}
+Wolfgang~J. Paul, Nicholas Pippenger, Endre Szemer{\'{e}}di, and William~T. Trotter.
+\newblock On determinism versus non-determinism and related problems (preliminary version).
+\newblock In {\em 24th Annual Symposium on Foundations of Computer Science ({FOCS})}, pages 429--438. {IEEE} Computer Society, 1983.
+
+\bibitem[PR80]{DBLP:journals/acta/PaulR80}
+Wolfgang~J. Paul and R{\"{u}}diger Reischuk.
+\newblock On alternation {II.} {A} graph theoretic approach to determinism versus nondeterminism.
+\newblock {\em Acta Informatica}, 14:391--403, 1980.
+\newblock URL: \url{https://doi.org/10.1007/BF00286494}.
+
+\bibitem[PR81]{DBLP:journals/jcss/PaulR81}
+Wolfgang~J. Paul and R{\"{u}}diger Reischuk.
+\newblock On time versus space {II.}
+\newblock {\em J. Comput. Syst. Sci.}, 22(3):312--327, 1981.
+\newblock URL: \url{https://doi.org/10.1016/0022-0000(81)90035-0}.
+
+\bibitem[PV76]{DBLP:journals/tcs/PatersonV76}
+Mike Paterson and Leslie~G. Valiant.
+\newblock Circuit size is nonlinear in depth.
+\newblock {\em Theor. Comput. Sci.}, 2(3):397--400, 1976.
+\newblock URL: \url{https://doi.org/10.1016/0304-3975(76)90090-6}.
+
+\bibitem[Raz91]{DBLP:conf/fct/Razborov91}
+Alexander~A. Razborov.
+\newblock Lower bounds for deterministic and nondeterministic branching programs.
+\newblock In Lothar Budach, editor, {\em 8th International Symposium on Fundamentals of Computation Theory ({FCT})}, volume 529 of {\em Lecture Notes in Computer Science}, pages 47--60. Springer, 1991.
+\newblock URL: \url{https://doi.org/10.1007/3-540-54458-5\_49}.
+
+\bibitem[Rei08]{DBLP:journals/jacm/Reingold08}
+Omer Reingold.
+\newblock Undirected connectivity in log-space.
+\newblock {\em J. {ACM}}, 55(4):17:1--17:24, 2008.
+\newblock \href {https://doi.org/10.1145/1391289.1391291} {\path{doi:10.1145/1391289.1391291}}.
+
+\bibitem[SHL65]{DBLP:conf/focs/StearnsHL65}
+Richard~Edwin Stearns, Juris Hartmanis, and Philip~M. {Lewis II}.
+\newblock Hierarchies of memory limited computations.
+\newblock In {\em 6th Annual Symposium on Switching Circuit Theory and Logical Design}, pages 179--190. {IEEE} Computer Society, 1965.
+\newblock URL: \url{https://doi.org/10.1109/FOCS.1965.11}.
+
+\bibitem[Sip88]{DBLP:journals/jcss/Sipser88}
+Michael Sipser.
+\newblock Expanders, randomness, or time versus space.
+\newblock {\em J. Comput. Syst. Sci.}, 36(3):379--383, 1988.
+\newblock URL: \url{https://doi.org/10.1016/0022-0000(88)90035-9}.
+
+\bibitem[SM73]{DBLP:conf/stoc/StockmeyerM73}
+Larry~J. Stockmeyer and Albert~R. Meyer.
+\newblock Word problems requiring exponential time: Preliminary report.
+\newblock In {\em Proceedings of {STOC}}, pages 1--9. {ACM}, 1973.
+\newblock URL: \url{https://doi.org/10.1145/800125.804029}.
+
+\bibitem[SSZ98]{DBLP:journals/jacm/SaksSZ98}
+Michael~E. Saks, Aravind Srinivasan, and Shiyu Zhou.
+\newblock Explicit or-dispersers with polylogarithmic degree.
+\newblock {\em J. {ACM}}, 45(1):123--154, 1998.
+\newblock URL: \url{https://doi.org/10.1145/273865.273915}.
+
+\bibitem[SvEB88]{DBLP:journals/iandc/SlotB88}
+Cees~F. Slot and Peter van Emde~Boas.
+\newblock The problem of space invariance for sequential machines.
+\newblock {\em Inf. Comput.}, 77(2):93--122, 1988.
+\newblock URL: \url{https://doi.org/10.1016/0890-5401(88)90052-1}.
+
+\bibitem[Swa78]{DBLP:phd/us/Swamy78}
+Sowmitri Swamy.
+\newblock {\em On Space-Time Tradeoffs}.
+\newblock PhD thesis, Brown University, {USA}, 1978.
+\newblock URL: \url{https://cs.brown.edu/research/pubs/theses/phd/1978/swamy.pdf}.
+
+\bibitem[Tre86]{DBLP:conf/coco/Tretkoff86}
+Carol Tretkoff.
+\newblock Bounded oracles and complexity classes inside linear space.
+\newblock In Alan~L. Selman, editor, {\em Proceedings of Structure in Complexity Theory}, volume 223 of {\em Lecture Notes in Computer Science}, pages 347--361. Springer, 1986.
+\newblock URL: \url{https://doi.org/10.1007/3-540-16486-3\_110}.
+
+\bibitem[vEB90]{DBLP:books/el/leeuwen90/Boas90}
+Peter van Emde~Boas.
+\newblock Machine models and simulation.
+\newblock In Jan van Leeuwen, editor, {\em Handbook of Theoretical Computer Science, Volume {A:} Algorithms and Complexity}, pages 1--66. Elsevier and {MIT} Press, 1990.
+
+\bibitem[Wil08]{DBLP:journals/eccc/Williams08}
+Ryan Williams.
+\newblock Non-linear time lower bound for (succinct) quantified boolean formulas.
+\newblock {\em Electron. Colloquium Comput. Complex.}, {TR08-076}, 2008.
+\newblock URL: \url{https://eccc.weizmann.ac.il/eccc-reports/2008/TR08-076/index.html}.
+
+\end{thebibliography}

@@ -1,0 +1,307 @@
+\section{Sublinear Catalytic Space for Distances}\label{sec:subd}
+In this section we prove that distance in polynomially weighted graphs can be computed in sublinear $\CLP$. The main result is stated in the following.
+
+\begin{theorem}\label{thm:dist}
+	Given an $n$ vertex directed graph $G=(V,E)$ with polynomially bounded edge weights $W:E\to \bbZ$, and any two designated vertices
+	$s,t\in V$, we can compute the minimum weight of an $s$-$t$ walk in sublinear $\CLP$,
+	assuming there is no negative cycle in the graph.
+\end{theorem}
+
+From \Cref{thm:apow}, we know that we can compute $A^\ell$ where $A$ is an
+$n\times n$ matrix and $\ell\le n$, in
+$\C\TISP\Big[\poly(n,k^{\log \ell}),
+		\mcO(\log \ell\cdot \log k+\log n),
+		\mcO\Big(\dfrac n k \cdot \log^2 n\Big)\Big].$
+
+Therefore, we can compute $A^{2^{\sqrt{\log n}}}$ in
+$\C\TISP\Big[\poly(n),\mcO(\log n),
+		\mcO\Big(\dfrac{n}{2^{\Theta(\sqrt {\log n})}} \Big)\Big]$
+(by setting $k=2^{\mcO(\sqrt{\log n})}$). Thus we have the following lemma for short length walks:
+
+\begin{lemma}\label{short}
+	Given a directed graph $G$ on $n$ vertices (without self-loops) 
+	with polynomially bounded edge weights, we can compute the minimum weight of
+	a walk from $s$ to $t$ that uses at most $2^{c\sqrt{\log n}}$ edges in sublinear $\CLP$
+	for any constant $c$.
+\end{lemma}
+
+\begin{proof}
+	Let $A$ be the weighted adjacency matrix over $\mathbb Z[x]$ given by
+	\[
+		A[u,v]=
+		\begin{cases}
+			x^{w(u,v)} & (u,v)\in E,       \\[2mm]
+			1          & u=v               \\[2mm]
+			0          & \text{otherwise.}
+		\end{cases}
+	\]
+	
+	We can compute $A^\ell$ in\footnote{Notice that the exponents in the
+		entries of $A$ may be negative but are upper bounded by some $W_{\max}$ in 
+		magnitude.  Thus if we multiply each entry of $A$ by 
+		$x^{W_{\max}}$ and interpolate to get the polynomial corresponding to an entry
+		-- then subtracting $\ell W_{\max}$ from each exponent will reveal the original 
+		Laurent polynomial. Henceforth we will not
+		allude to this artifice for dealing with Laurent polynomials.}
+	sublinear $\CLP$
+	for all $\ell\le 2^{c\sqrt{\log n}}$.
+	Observe that every monomial appearing in
+	$A^\ell[s,t]$ corresponds to an $s$-$t$ walk using at most $\ell$
+	edges, and the degree of the monomial equals the total weight of the
+	walk. Therefore, the least degree appearing in $A^\ell[s,t]$ equals the
+	minimum weight of an $s$-$t$ walk using at most $\ell$ edges. This least degree monomial can be interpolated in logspace through \cite{HAB}.
+	Setting $\ell=2^{c\sqrt{\log n}}$ proves the claim.
+\end{proof}
+
+Let $G=(V,E)$ be a digraph, and $U\subset V$ be a multiset. Then for a
+path $P$ of $G$, we say that $U$ hits $P$, if
+$V(P)\cap U\ne \phi$. We shall use the following sparsification lemma, which is very similar to \cite[Theorem 4.1]{CDKMR}.
+
+\begin{lemma}\label{drep}
+	There is an algorithm $\mcU$ such that for any directed graph
+	$G=(V,E)$ on $n$ vertices, a value $\gamma=\Omega(\log n)$, and seed
+	$\sigma\in\{0,1\}^{(\eps+6)\log n}$ for $\eps>0$, satisfies:
+	
+	\begin{enumerate}
+		\item $\mcU(G,\gamma,\sigma,\eps)$ returns a multiset
+		      $U_\sigma\subset V$ of size
+		      $\mcO\Big(\frac {n\log n}\gamma\Big)$, in logspace
+		      
+		\item For any set of at most $n^2$ paths each of length $\gamma$, namely
+		      $\mcP=(P_1,\ldots,P_{n^2})$ of $G$, we have
+		      \[
+			      \Pr_{\sigma\in\{0,1\}^{(\eps+6)\log n}}
+			      [\forall i\le n^2: U_\sigma\text{ hits }P_i]>3/4.
+		      \]
+	\end{enumerate}
+\end{lemma}
+
+We push the proof of the above to \Cref{ap1}, it is essentially the same as that of \cite[Theorem 4.1]{CDKMR}. We now prove our main result.
+
+\begin{algorithm}
+	\caption{$\opn{DIST}_n$}\label{nl2:alg1}
+	\begin{algorithmic}[1]
+		\State \textbf{Input:} $G=(V,E),|V|=n,s,t\in V$.
+		\State Fix $\eps>6$, $\lambda\gets2^{100\sqrt{\log n}}$.
+		\State $\mu\gets\infty$
+		\For {$\sigma\in\{0,1\}^{(\eps+6)\log n}$}
+		\State $U_\sigma\gets\mcU(G,\lambda/2,\sigma,\eps)$
+		\State $V_\sigma\gets \{s,t\}\cup U_\sigma$
+		\State $E_\sigma$ is defined by the following loop:
+		\For {$u,v\in V_\sigma$}
+		\State $(u,v)\in E_\sigma$ if there is a path from $u$ to $v$
+		using at most $\lambda$ edges
+		\State $W_\sigma(u,v)\gets$ min weight of a path from
+		$u$ to $v$ using $\le\lambda$ edges
+		\Comment{\Cref{short}}
+		\EndFor
+		\State $G_\sigma\gets(V_\sigma,E_\sigma)$
+		\State $A_\sigma\gets$ weighted adjacency matrix of $G_\sigma$
+		with self-loops.
+		\State $\mu_\sigma\gets$ degree of the minimum-degree term in
+		$A_{\sigma}^{|V_\sigma|}[s,t]$
+		\Comment{$\mu_\sigma=\infty$ if no such term exists.}
+		\State $\mu\gets\min(\mu,\mu_\sigma)$
+		\EndFor
+		\State \Return $\mu$
+	\end{algorithmic}
+\end{algorithm}
+
+\begin{proof}[Proof of \Cref{thm:dist}]
+	We describe the algorithm in \Cref{nl2:alg1}, and discuss the proof of
+	correctness here.
+	
+	Fix $\lambda=2^{c\sqrt{\log n}}$ for some constant $c$ to be chosen
+	later. Let $\eps>6$ be fixed, and let
+	$U_\sigma=\mcU(G,\gamma=\lambda/2,\sigma,\eps),$
+	where $\sigma\in\{0,1\}^{(\eps+6)\log n}$ is as in
+	\Cref{drep}.
+	
+	Define
+	$
+		V_\sigma=\{s,t\}\cup U_\sigma,
+	$
+	and let $G_\sigma$ be a graph on vertex set $V_\sigma$ where
+	$
+		(u,v)\in E_\sigma
+	$
+	iff there is a walk from $u$ to $v$ in $G$ containing at most
+	$\lambda$ edges.
+	
+	Notice that
+	$|V_\sigma|
+		=
+		\mcO\Big(\frac{n\log n}{\gamma}\Big).$
+	
+	Let
+	$
+		\rho_{st}=(s=u_0,u_1,\ldots,u_\ell=t)
+	$
+	be a minimum-weight simple path from $s$ to $t$.
+	Such a path exists whenever
+	$t$ is reachable from $s$, and satisfies $\ell\le n-1$.
+	
+	Divide $\rho_{st}$ into consecutive segments of $\gamma$ edges
+	(except the last which is at most $\gamma$).
+	Let
+	$
+		\ell'
+		=
+		\Big\lfloor\frac{\ell}{\gamma}\Big\rfloor.
+	$
+	For $i\in\{0,1,\ldots,\ell'-1\}$, let $\rho^i$ denote the segment between vertices
+	$w_i = u_{\gamma\dot i}$ and $w_{i+1} = u_{\gamma(i+1)}$
+	consisting of exactly $\gamma$ edges. Let $\rho^{\ell'}$ consist of the edges 
+	after $w_{\ell'}$ i.e. $u_{\ell - {\ell}\bmod{\gamma}},\ldots,u_\ell = t$ -- 
+	which consists of less than $\gamma$ edges.
+	
+	Let $\mcP=\{\rho^i\}_{0\leq i< \ell'}$.
+	By \Cref{drep}, with probability at least $3/4$, every segment
+	$\rho^i$ contains a vertex $v_i\in U_\sigma$ (for $i \in {0,..,\ell'-1}$).
+	
+	For consecutive vertices $v_i,v_{i+1}$, the subpath of $\rho_{st}$
+	between them uses at most $2\gamma=\lambda$ edges. Hence
+	$
+		(v_i,v_{i+1})\in E_\sigma.
+	$
+	Notice that the number of edges between $s,v_0$ is at most $\gamma$
+	and the number of edges between $v_{\ell'-1},t$ is at most $2\gamma$. 
+	All other pairs $v_i,v_{i+1}$ are separated by at most $2\gamma$ edges.
+	$
+		(s,v_0,\ldots,v_{\ell'-1},t)
+	$
+	is a path in $G_\sigma$.
+	Assign weights to edges of $G_\sigma$ by
+	$
+		W_\sigma:E_\sigma\to\mathbb \mathbb{Z},
+	$
+	where $W_\sigma(u,v)$ is the minimum weight of a path from $u$ to $v$
+	using at most $\lambda$ edges.
+	
+	The subpath of $\rho_{st}$ between any two consecutive vertices among
+	$
+		s,v_0,\ldots,v_{\ell'-1},t
+	$
+	uses at most $\lambda$ edges. Hence the corresponding edge of
+	$G_\sigma$ has weight at most the weight of that subpath.
+	Summing over all segments shows that the minimum-weight path from
+	$s$ to $t$ in $G_\sigma$ has weight at most the minimum-weight path
+	weight in $G$.
+	
+	Conversely, every edge $(u,v)\in E_\sigma$ corresponds to a path in
+	$G$ from $u$ to $v$ of weight exactly $W_\sigma(u,v)$. Therefore any path in
+	$G_\sigma$ can be expanded into a walk in $G$ of the same total weight
+	from which deleting cycles (necessarily non-negative) yields a path of weight
+	at most the weight of the original compressed path.
+	
+	It follows that the minimum-weight path from $s$ to $t$ in $G_\sigma$
+	has weight at least the minimum-weight path weight in $G$.
+	Hence the minimum-weight path from $s$ to $t$ in $G_\sigma$ has exactly
+	the same weight as the minimum-weight path from $s$ to $t$ in $G$.
+	
+	Let $A_\sigma$ be the weighted adjacency matrix of $G_\sigma$ given by
+	\[
+		A_\sigma[u,v]
+		=
+		\begin{cases}
+			x^{W_\sigma(u,v)} & u \neq v \text{and} (u,v)\in E_\sigma, \\[2mm]
+			1                 & u=v,                                   \\[2mm]
+			0                 & \text{otherwise.}
+		\end{cases}
+	\]
+	
+	Using \Cref{short}, we can compute $A_\sigma$ in sublinear $\CLP$.
+	
+	We now compute
+	$
+		A_\sigma^{|V_\sigma|}[s,t].
+	$ Let this polynomial be $p_\sigma(x)$.
+	The least degree appearing in $p_\sigma(x)$ equals the minimum weight
+	of an $s$-$t$ path in $G_\sigma$.
+	Suppose this degree is $\mu_\sigma$. If
+	$p_\sigma\equiv0$, we set $\mu_\sigma=\infty$.
+	We enumerate all seeds
+	$
+		\sigma\in\{0,1\}^{(\eps+6)\log n}
+	$
+	and return
+	$
+		\mu=\min_\sigma \mu_\sigma.
+	$
+	For at least one good seed, the previous argument shows that
+	$\mu_\sigma$ equals the minimum weight of an $s$-$t$ path in $G$.
+	Therefore $\mu$ is exactly the minimum weight of an $s$-$t$ path in
+	$G$.
+	The catalytic space used is
+	\[
+		\mcO(|U_\sigma|\poly(\log n))
+		=
+		\dfrac n {2^{\Theta(\sqrt{\log n})}}
+	\]
+	for a sufficiently large choice of $c$.
+	The workspace is clearly $\mcO(\log n)$, and the running time is
+	polynomial.
+\end{proof}
+
+\begin{corollary}\label{cor:negCycle}(Negative cycle detection)
+	Given an $n$-vertex directed graph $G=(V,E)$ with polynomially bounded integer edge weights, we can decide whether $G$ contains a negative-weight cycle in sublinear $\CLP$.
+\end{corollary}
+
+\begin{proof}
+	We use the same construction as in Theorem~\ref{thm:dist}, building for each seed $\sigma$ the compressed graph
+	$G_\sigma=(V_\sigma,E_\sigma)$ with weights $W_\sigma(u,v)$ defined as the minimum weight of a $u$-$v$ walk using at most $\lambda$ edges.
+	But before that if $\mathrm{tr}(A^\lambda)$ already contained a monomial with
+	a negative exponent then we have detected a negative cycle.
+	
+	Let $A_\sigma$ be the weighted adjacency matrix:
+	\[
+		A_\sigma[u,v] =
+		\begin{cases}
+			x^{W_\sigma(u,v)} & (u,v)\in E_\sigma, \\
+			1                 & u=v,               \\
+			0                 & \text{otherwise.}
+		\end{cases}
+	\]
+	
+	Consider
+	$p_\sigma(x) = \operatorname{tr}(A_\sigma^{|V_\sigma|}),$
+	i.e., the sum of diagonal entries of $A_\sigma^{|V_\sigma|}$.
+	
+	\begin{observation}
+		Every monomial in $p_\sigma(x)$ corresponds to a closed walk in $G_\sigma$ of length at most $|V_\sigma|$, and the degree of the monomial equals the total weight of the walk.
+	\end{observation}
+	\begin{claim}
+		$G$ contains a negative-weight cycle iff for some seed $\sigma$, the polynomial 
+		$p_\sigma(x)$ contains a monomial of negative degree \emph{or}
+		$\operatorname{tr}(A^\lambda)$ contains one such monomial where $A$ is the adjacency
+		matrix of the original graph.
+	\end{claim}
+	\begin{proof}	
+		\textbf{(1) If a negative cycle exists.}
+		Let $C$ be a negative-weight cycle in $G$.
+		By the same hitting-set argument as in Theorem~\ref{thm:dist}, with probability at least $3/4$, all segments of $C$ are represented in $G_\sigma$, so $C$ induces a corresponding closed walk in $G_\sigma$ with total weight upper 
+		bounded by that of $C$.
+		
+		Since $C$ has negative weight, repeating it yields closed walks of negative total weight. In particular, within the length bound $|V_\sigma|$, there exists a closed walk whose corresponding monomial in $p_\sigma(x)$ has negative degree, since self loops are allowed.
+		
+		
+		\textbf{(2) If no negative cycle exists.}
+		Then every cycle in $G$ has nonnegative weight. Hence every closed walk decomposes into simple cycles of nonnegative total weight, implying every closed walk has nonnegative weight. Therefore all monomials in $p_\sigma(x)$ have nonnegative degree.
+	\end{proof}
+	
+	Thus no negative-degree monomial appears.
+	Therefore, $G$ contains a negative cycle iff for some seed $\sigma$, the polynomial
+	$p_\sigma(x)$ contains a monomial of negative degree or there is a short
+	negative cycle containing at most $\lambda$ edges.
+	We enumerate all seeds $\sigma \in \{0,1\}^{(\epsilon+6)\log n}$ and accept iff such a negative-degree monomial exists.
+	
+	The complexity is identical to Theorem~\ref{thm:dist}.
+\end{proof}
+\begin{corollary}[Shortest Path]
+	There is an algorithm which, given a positively weighted directed graph 
+	$G=(V,E)$, polynomially bounded $W:E\to \bbN_{>0}$ and vertices $s,t \in V$, 
+	outputs a shortest $s$ to $t$ path (if it exists) in sublinear $\CLP$.
+\end{corollary}
+\begin{proof}
+	We shall in fact show how to find the lexicographically first $s$ to $t$ shortest path. Suppose the lex-first shortest path is $(v_0=s,v_1,\ldots,v_{\ell-1},v_{\ell}=t)$. At the $i^{th}$ step, we store $v_i$ in the worktape. Now, to find $v_{i+1}$, we enumerate over all out-neighbors of $v_i$ and pick the lex-first $u$ such that $W(v_i,u)+\opn{dist}(u,t)=\opn{dist}(v_i,t)$, and set $v_{i+1}\gets u$. To compute $\opn{dist}$, we use \Cref{thm:dist}, and thus we have the desired time-space bound to find the path.
+\end{proof}

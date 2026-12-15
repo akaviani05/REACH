@@ -1,0 +1,1360 @@
+Hardness of Function Composition for Semantic
+Read once Branching Programs
+Jeff Edmonds
+York University, 4700 Keele Street, Toronto, CANADA
+jeff@cse.yorku.ca
+    http://www.cs.yorku.ca/ jeff/
+
+Venkatesh Medabalimi
+University of Toronto, 10 King’s College Road, Toronto, CANADA
+venkatm@cs.toronto.edu
+   https://www.cs.toronto.edu/ venkatm
+
+Toniann Pitassi
+University of Toronto, 10 King’s College Road, Toronto, CANADA, and Institute for Advanced
+Study, Princeon NJ
+toni@cs.toronto.edu
+   https://www.cs.toronto.edu/ toni/
+
+
+       Abstract
+In this work, we study time/space trade-offs for function composition. We prove asymptotic-
+ally optimal lower bounds for function composition in the setting of nondeterministic read once
+branching programs, for the syntactic model as well as the stronger semantic model of read-once
+nondeterministic computation. We prove that such branching programs for solving the tree eval-
+uation problem over an alphabet of size k requires size roughly k Ω(h) , i.e space Ω(h log k). Our
+lower bound nearly matches the natural upper bound which follows the best strategy for black-
+white pebbling the underlying tree. While previous super-polynomial lower bounds have been
+proven for read-once nondeterministic branching programs (for both the syntactic as well as the
+semantic models), we give the first lower bounds for iterated function composition, and in these
+models our lower bounds are near optimal.
+
+2012 ACM Subject Classification Theory of computation → Complexity classes
+
+Keywords and phrases Branching Programs, Function Composition, Time-Space Tradeoffs, Se-
+mantic Read Once, Tree Evaluation Problem
+
+Digital Object Identifier 10.4230/LIPIcs.CCC.2018.15
+
+Funding Research supported by NSERC
+
+Acknowledgements We would like to thank Stephen A. Cook for many helpful discussions.
+
+
+ 1       Introduction
+
+One of the most promising approaches to proving major separations in complexity theory
+is to understand the complexity of function composition. Given two Boolean functions,
+f : {0, 1}m → {0, 1} and g : {0, 1}n → {0, 1}, their composition is the function f ◦ g :
+{0, 1}mn → {0, 1} defined by
+
+     (f ◦ g)(x1 , . . . , xm ) = f (g(x1 ), . . . , g(xm )).
+            © Jeff Edmonds, Venkatesh Medabalimi,
+            and Toniann Pitassi;
+            licensed under Creative Commons License CC-BY
+33rd Computational Complexity Conference (CCC 2018).
+Editor: Rocco A. Servedio; Article No. 15; pp. 15:1–15:22
+                   Leibniz International Proceedings in Informatics
+                   Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany
+15:2   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+        The complexity of function composition is one of the most tantalizing and basic problems
+       in complexity theory, and has been studied in a variety of models. There are very few
+       setting where function composition can be computed with substantially less resources than
+       first computing each instance of g, followed by computing f on the outputs of the g’s.
+       Indeed, lower bounds for function composition are known to resolve several longstanding
+       open problems in complexity theory.
+           The most famous conjecture about function composition in complexity theory is the
+       Karchmer-Raz-Wigderson (KRW) conjecture [25], asserting that the minimum Boolean
+       circuit depth for computing f ◦ g for nontrivial functions f and g is the minimum depth of
+       computing f plus the minimum depth of computing g. Karchmer, Raz and Wigderson show
+       that repeated applications of this conjecture implies super-logarithmic lower bounds on the
+       depth complexity of an explicit function, thus resolving a major open problem in complexity
+       theory (separating P from N C 1 ). In particular, The tree evaluation problem defines iterated
+       function composition with parameters d and h as follows. The input is an ordered d-ary
+       tree of depth h + 1. Each of the dh leaf nodes of the tree is labelled with an input bit, and
+       each non-leaf node of the tree is labelled by a 2d Boolean vector, which is the truth table of
+       a Boolean function from {0, 1}d → {0, 1}. This induces a 0/1 value for each intermediate
+       node in the tree in the natural way: for a node v with corresponding function fv , we label v
+       with fv applied to bits that label the children of v. The output is the value of the root node.
+       The basic idea is to apply h = O(log n/ log log n) compositions of a random d = log n-ary
+       function f : {0, 1}log n → {0, 1} to obtain a new function over O(n2 ) bits that is computable
+       in polynomial time but that requires depth Ω(log2 n) (ignoring lower order terms).
+           In communication complexity, lower bounds for function composition have been suc-
+       cessful for solving several open problems. For example, lifting theorems in communication
+       complexity reduce lower bounds in communication complexity to query complexity lower
+       bounds, via function composition. Raz and McKenzie [33] proved a general lifting theorem
+       for deterministic communication complexity, which implies a separation of N C i from P
+       for all i > 1. Subsequent lifting theorems (proving hardness of function composition for
+       other communication models) have resolved open problems in game theory, proof complexity,
+       extension complexity, and communication complexity [20, 8, 26, 28, 12].
+           The complexity of function composition for space-bounded computation has also been
+       studied since the 1960’s. The classical result of Nečiporuk [31] proves Ω(n2 / log2 n) size
+       lower bounds for deterministic branching programs for function composition1 . Subsequently,
+       Pudlak observed that Nečiporuk’s method can be extended to prove Ω(n3/2 / log n) size lower
+       bounds for nondeterministic branching programs. These classical results are still the best
+       unrestricted branching program size lower bounds known, and it is a longstanding open
+       problem to break this barrier. Furthermore, its known that Nečiporuk method cannot fetch
+       lower bounds better than those mentioned above for both deterministic and non-deterministic
+       branching programs[23, 4].
+           In this work, we study time/space tradeoffs for function composition. We prove asymptot-
+       ically optimal lower bounds for function composition in the setting of nondeterministic read
+       once branching programs, for the syntactic model as well as the stronger semantic model of
+       read-once nondeterministic computation. We prove that such branching programs for solving
+
+
+       1
+           While Nečiporuk’s result is not usually stated this way, it can be seen as a lower bound for function
+           composition. We present this alternative proof in section B in the Appendix.
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                             15:3
+
+
+the tree evaluation problem over an alphabet of size k requires size roughly k Ω(h) , i.e space
+Ω(h log k). Our lower bound nearly matches the natural upper bound which follows the best
+strategy for black-white pebbling [10] the underlying tree. While previous super-polynomial
+lower bounds have been proven for read-once nondeterministic branching programs (for both
+the syntactic as well as the semantic models), we give the first lower bounds for iterated
+function composition, and in these models our lower bounds are near optimal.
+
+
+1.1     History and Related Work
+1.1.1    Function Composition and Direct Sum Conjectures
+Karchmer, Raz and Wigderson [25] resolved their conjecture in the context of monotone
+circuit depth. In an attempt to prove the conjecture in the non-monotone case, they
+proposed an intermediate conjecture, known as the universal relation composition conjecture.
+This intermediate conjecture was proven by Edmonds et.al [15] using novel information-
+theoretic techniques. More recently some important steps have been taken towards replacing
+the universal relation by a function using information complexity[19] and communication
+complexity techniques [14]. Dinur and Meir[14] prove a "composition theorem" for f ◦ g
+where g is the parity function, and obtain an alternative proof of cubic formula size lower
+bounds as a corollary. The cubic formula size lower bound was originally proven by Håstad
+[34] and more recently by Tal [35].
+
+
+1.1.2    Time-Space Tradeoffs
+In the uniform setting, time-space tradeoffs for SAT were achieved in a series of papers
+[16, 29, 17, 18]. Fortnow-Lipton-Viglas-Van Melkebeek [18] shows that any algorithm  √ for SAT
+running in space no(1) requires time at least Ω(nφ− ) where φ is the golden ratio (( 5 + 1)/2)
+and  > 0. Subsequent works [36, 13] improved the time lower bound to greater than n1.759 .
+    The state of the art time/space tradeoffs for branching programs were proven in the
+remarkable papers by Ajtai [1] and Beame-et-al [3]. In the first paper, Ajtai exhibited a
+polynomial-time computable Boolean function such that any sub-exponential size determin-
+istic branching program requires superlinear length. This result was significantly improved
+and extended by Beame-et-al who showed that any sub-exponential size randomized branching
+program requires length Ω(n logloglogn n ).
+    Lower bounds for nondeterministic branching programs have been more difficult to obtain.
+Length-restricted nondeterministic branching programs come in two flavors: syntactic and
+semantic. A length l syntactic model requires that every path in the branching program
+has length at most l, and similarly a read-c syntactic model requires that every path in the
+branching program reads every variable at most c times. In the less restricted semantic
+model, the read-c requirement is only for consistent accepting paths from the source to the
+1-node; that is, accepting paths along which no two tests xi = d1 and xi = d2 , d1 =  6 d2 are
+made. Thus for a nondeterministic read-c semantic branching program, the overall length of
+the program can be unbounded.
+    Note that any syntactic read-once branching program is also a semantic read-once
+branching program, but the opposite direction does not hold. In fact, Jukna [22] proved
+that semantic read-once branching programs are exponentially more powerful than syntactic
+read-once branching programs, via the “Exact Perfect Matching"(EPM) problem. The input
+is a (Boolean) matrix A, and A is accepted if and only if every row and column of A has
+exactly one 1 and rest of the entries are 0’s i.e if it’s a permutation matrix. Jukna gave a
+
+
+
+                                                                                                  CCC 2018
+15:4   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+       polynomial-size semantic read-once branching program for EPM, while it was known that
+       syntactic read-once branching programs require exponential size [27, 24].
+           Lower bounds for syntactic read-c (nondeterministic) branching programs have been
+       known for some time [32, 6]. However, for semantic nondeterministic branching programs,
+       even for read-once, no lower bounds are known for polynomial time computable functions
+       for the boolean, k = 2 case. Nevertheless exponential lower bounds for semantic read-c
+       (nondeterministic) k-way branching programs, where k ≥ 23c+10 were shown by Jukna[21].
+       More recently [11] obtain exponential size lower bounds for semantic read-once nondetermin-
+       istic branching programs for k = 3, leaving only the boolean case open. Liu [30] proved
+       near optimal size lower bounds for deterministic read once branching programs for function
+       composition.
+           The rest of the paper is organized as follows. In Section 2 we give the formal definitions,
+       present the natural upper bound and state our main result. In Section 3 we give the intuition
+       and proof outline. Sections 4,5 and 6 are devoted to individual parts of the proof.
+
+        2     Definitions and Statement of Results
+       I Definition 1. Let f : [k]n → {0, 1} be a boolean valued function whose input variables are
+       x1 , . . . , xn where xi ∈ [k]. A k-way nondeterministic branching program for f is an
+       acyclic directed graph G with a distinguished source node qstart and sink node (the accept
+       node) qaccept . We refer to the nodes as states. Each non-sink state is labeled with some input
+       variable xi , and each edge directed out of a state is labelled with a value b ∈ [k] for xi . For
+       each input ξ~ ∈ [k]n , the branching program accepts ξ~ if and only if there exists at least one
+       path starting at qstart leading to the accepting state qaccept , and such that all labels along
+       this path are consistent with ξ.  ~ The size of a branching program is the number of states in
+       the graph. A nondeterministic branching program is semantic read-once if for every path
+       from qstart to qaccept that is consistent with some input, each variable occurs at most once
+       along the path.
+          Syntactic read-once branching programs are a more restricted model where no path can
+       read a variable more than once; in the semantic read-once case, variables may be read more
+       than once, but each accepting path may only query each variable once.
+       I Definition 2. The (ternary) height h tree evaluation problem T reeF~ , has an underlying
+       3-ary tree of height h with n = 3h−1 leaves. Each leaf is labelled by a corresponding variable
+       in x1 , . . . , xn . (Note that a tree with a single node has height 1.) Each internal node v is
+       labeled with a function F : [k]3 → [k], where F~ denotes the vector of these functions. The
+       input ξ~ ∈ [k]n gives a value in [k] to the leaf variables ~x. This induces a value for each
+       internal node in the natural way, and the output T reeF~ (ξ) ~ is the labeling of the root. In the
+       boolean version, the input ξ~ is accepted if and only if T reeF~ (ξ)
+                                                                         ~ ∈ [k 1− ] where  ∈ (0, 1) is a
+       parameter.
+           The most natural way to solve the tree evaluation problem is to evaluate the vertices
+       of the tree, via a strategy that mimics the optimal black-white pebbling of the underlying
+       tree. In the next section, we review this upper bound, and show that it corresponds to a
+       nondeterministic semantic read-once branching program of size Θ(k h+1 ). Our main result
+       gives a nearly matching lower bound (when k is sufficiently large compared to h).
+       I Theorem 3. For any h, and k sufficiently large (k > 242h ) , there exists  and F~ such
+       that any k-ary nondeterministic semantic read-once branching program for T reeF~ requires
+                    h
+       size Ω logk k
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                                  15:5
+
+
+   We prove the lower bound for the decision version of the tree evaluation problem, with
+                 9h
+ chosen to be log  k . Secondly, we actually show(See appendix C) that the lower bound
+holds for almost all F~ , whenever each F is independently chosen to be a random 4-invertible
+function:
+
+I Definition 4. A function F : [k]3 → [k] is 4-invertible if whenever the output value and
+two of its inputs from {a, b, c} are known, then the third input can be determined up to a set
+of four values. That is, for each pair of values (a, b) ∈ [k]2 , the mapping F (a, b, ∗) : [k] → [k]
+is at most 4-to-1, and likewise for pairs (b, c) and (a, c).
+
+    We expect that the lower bound should still hold even if every function in F~ is fixed
+to be a particular function with nice properties, although we are not able to prove this at
+present. In particular, we conjecture that the lower bound still holds where for every v,
+Fv (a, b, c) = a3 + b3 + c3 over the field [k]. On the other hand, if we take an associative
+function such as Fv (a, b, c) = a3 · b3 · c3 again over the field [k], then there is a very small
+branching program, since we can compute the root value by reading the elements one at a
+time and remembering the product so far. One thing that makes proving the lower bound
+difficult is not being able to properly isolate or take advantage of the differences between
+these functions over a finite field. For the rest of the paper, we will refer to nondeterministic
+semantic read-once branching programs as simply branching programs.
+
+2.1    Black/White pebbling, A natural upper bound
+In order to get some intuition, we first review the matching upper bound. As mentioned
+earlier, the upper bound mimics the optimal black/white pebbling strategy for a tree [9]. A
+black pebble placement on a node v corresponds to remembering the value in [k] labelling
+that node, and a white pebble on v corresponds to nondeterministically guessing v’s value
+(which must later be verified.) The goal is to start with no pebbles on the tree, and end up
+with one black pebble on the root (and no other pebbles). The legal moves in a black/white
+pebbling game are:
+ 1. A black pebble can be placed at any leaf.
+ 2. If all children of node v are pebbled (black or white), place a black pebble at v and
+    remove any black pebbles at the children. (When all children are pebbled, a black pebble
+    on a child of v can be slid to v.)
+ 3. Remove a black pebble at any time.
+ 4. A white pebble can be placed at any node at any time.
+ 5. A white pebble can be removed from v if v is a leaf or if all of v’s children are pebbled.
+    (When all children but one are pebbled, the white pebble on v can be slid to the unpebbled
+    child.)
+
+I Lemma 5. Black pebbling the root of a d-ary tree of height h can be done with (d−1)(h−1)+1
+pebbles. With both black and white pebbles, only d 21 (d − 1)h + 1e pebbles are needed.
+
+Proof. We will assume that d is odd; the case of d even is similar. With only black pebbles,
+recursively pebble d − 1 of the d children of the root. Then use d − 1 pebbles to remember
+these values as you use (d − 1)(h − 2) + 1 more pebbles to pebble its dth child for a total of
+(d − 1) + (d − 1)(h − 2) + 1 = (d − 1)(h − 1) + 1 pebbles. Then pebble the root.
+      Now suppose white pebbles are also allowed (see Figure 1). Recursively pebble 12 (d − 1) + 1
+of the d children of the root. Then use 12 (d − 1) pebbles to remember these values as you use
+d 21 (d − 1)(h − 1) + 1e more pebbles to pebble its next child for a total of 12 (d − 1) + 12 (d −
+
+
+
+                                                                                                       CCC 2018
+15:6   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+                          1
+
+
+       2      3     4           5      6
+
+
+
+
+           Figure 1 This figure describes a black/white pebbling for a d-ary tree T of height h at d=5. We
+       start by pebbling the height h-1 subtrees rooted at nodes 2,3 and 4. Then we proceed to the second
+       half of children and guess the value that subtrees at node 5 and 6 would evaluate to. Now we can
+       pebble the root node 1 and remove the black pebbles. The white pebble or guess at node 5 can now
+       be verified and then the same is done subsequently for node 6.
+
+
+       1)(h − 1) + 1 = 12 (d − 1)h + 1 pebbles. Then use white pebbles to pebble the remaining
+       1
+       2 (d − 1) children of the root. Pebble the root and pick up the black pebbles from the children.
+       Replacing the first of these whites requires 12 (d − 1)(h − 1) + 1 in addition to the 12 (d − 1)
+       white ones, again for a total of 12 (d − 1)h + 1. Note as a base case, when h = 2 and there is a
+       root with d children, d pebbles are needed, no matter what the color.                         J
+
+       I Lemma 6. A pebbling procedure with p black or white pebbles (and t time) translates to a
+       layered nondeterministic branching program with tk p states. If only black pebbles are used,
+       the branching program is deterministic.
+
+       Proof. On input ξ~ the branching program moves through a sequence of states β1 , β2 , .., βt
+       where the state βt0 corresponds to the pebbling configuration at time t0 . Each layer of the
+       branching program will have k p states one for each possible assignment of values in [k] to
+       each of the pebbles. If a black pebble is placed on a leaf during the pebbling procedure, then
+       the branching program queries this leaf. If all of the children of node v are pebbled, then
+       the branching program knows their values v1 , v2 and v3 and hence can compute the value
+       fv (v1 , v2 , v3 ) of the node. Remembering this new value corresponds to placing a black pebble
+       at v. Removing a black pebble corresponds to the branching program forgetting this computed
+       value. If a white pebble is placed at v, then the branching program nondeterministically
+       guesses the required value for this node. This white pebble cannot be removed until this
+       value has been verified to be fv (v1 , v2 , v3 ) using the values of its children that were either
+       computed (black pebble) or also guessed (white).                                                J
+
+       Observe that when we transform the black/white pebbling algorithm in Lemma 5 using
+       the translation procedure presented in Lemma 6 we obtain a syntactic read once branching
+       program.
+
+        3     Proof Overview
+       The crux of the proof is a compression argument, showing that from a small branching
+       program, we can encode the information for a function label at a single special vertex of
+       the ternary input tree more efficiently than is information-theoretically possible, thereby
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                                      15:7
+
+
+obtaining a contradiction. We accomplish this by looking at the inputs read before and
+after any state q in the branching program on a particular accepting computation path,
+and finding one particular state q that has an associated "nice" collection of inputs. As in
+earlier papers, we prove that this nice collection of inputs forms an embedded rectangle. An
+embedded rectangle (formally defined in Definition 8) is a subset of inputs, all of which are
+accepted and all of which pass through a special state q in the branching program. These
+inputs form a combintorial rectangle but where some of the input coordinates can be fixed.
+However, unlike earlier results, our embedded rectangle is required to have a very specific
+structure, in order to get a simple and short encoding of a function label. Below are more
+details about this specific structure and how we obtain it.
+    For each accepting input, we consider its accepting computation path in the branching
+program. This computation path, P , induces a permutation Π on the leaf variables of the
+ternary tree, defined by the order in which the leaf variables to the ternary tree are queried
+along the accepting computational path P . In Lemma 12 we prove that for each accepting
+input, there is a special state q along the computation path querying a special leaf variable lq ,
+such that many of the other leaf variables are read before q and many are read after q along
+this path. More specifically, let us visualize the ternary tree for this input, with the path
+from the root to the special leaf variable lq going down the middle of the tree. 2 We show
+that the subtrees hanging off the left of this path (which we call the "red" subtrees) each
+contain many leaf variables that have been read before reaching state q, and the subtrees
+hanging off the right of this path (the "white" subtrees) each contain many leaf variables
+that are read after reaching state q.
+    Using Lemma 12, by averaging (over all accepting inputs, permutations and states), we
+prove in Lemma 9 that there exists an embedded rectangle with the following properties: we
+can find a single state q (which queries leaf variable lq ), a single set of "red" leaf variables, and
+a single set of "white" leaf variables such that for a large collection of accepting inputs, they
+all pass through state q, and the set of red leaf variables are in one-to-one correspondence
+with the left subtrees, and the white leaf variables are in one-to-one corresponds with the
+right subtrees. (See Figure 2.)
+    From there, in Lemma 15, we further refine our embedded rectangle, by identifying
+a special internal node v∗ in the ternary tree, such that we can encode the function Fv∗
+associated with v∗ too succinctly. The reason we get compression is because the branching
+program is read-once, so the only way to transmit the information about the values of
+the red variables is via the state q we are passing through. Similarly the only way to
+nondeterministically guess information about the values of the white variables is also via
+the same state q. Since there are only s << k h states, focusing on one particularly popular
+special node q amongst accepting inputs allows us to show that there is one node v∗ in the
+ternary tree, that has a single red variable x (in the left subtree of v∗ ) and a single white
+variable y (in the right subtree) that can each take on about r values.
+    If all of the internal functions F~ of the ternary tree are invertible, then these r distinct
+values for the red variable x produce r distinct values as they propagate up the tree to v∗ .
+Similarly the r distinct values for the white variable y produce this many distinct values
+as they propagate up the tree to v∗ . Fixing the middle input to Fv∗ , this gives rise to r2
+distinct inputs to Fv∗ : the left input to Fv∗ runs over r distinct values (corresponding to the
+r values for x that propagate up the tree), and the right input runs over r distinct values
+
+
+2
+    Note that the computation path P is a sequence of states in the branching program, whereas a path in
+    the ternary tree is defined on the input tree.
+
+
+
+
+                                                                                                           CCC 2018
+15:8   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+       (corresponding to the r values for y that propagate up the tree). Since T reeF~ is a decision
+       problem, each input is accepted if and only if the value of the root is in the restricted set
+       [k 1− ]. Again if the internal functions are invertible, the size of this set would be retained as
+       it propagates down the tree from the root to v∗ . Thus the embedded rectangle enables us to
+       encode the function Fv∗ on these r2 inputs much more succinctly than should be possible
+       as follows. First, the label L will specify the r2 special inputs to Fv∗ . What is key about
+       an r-by-r square is that though its area consists of r2 values, the length of its two sides is
+       only r << r2 . This allows us to specify L using only O(r log k) bits. Secondly, the r2 output
+       values of Fv∗ on these r2 special inputs can be communicated with only r2 log(k 1− ) bits
+       instead of the usual r2 log(k) bits (since as we argued above, the output is restricted to a
+       set of size k 1− rather than to a set of size k.) The details of the compression argument are
+       given in Section 6.
+           Some complications arise when trying to carry out the above proof outline, making the
+       actual proof more intricate. First, the compression argument requires that each F~ has a lot
+       of accepting instances, so we need to show that most random F~ have this property. The
+       more serious complication is the fact that we cannot easily count over random invertible
+       functions, so instead we use functions that are almost invertible. More specifically F~ is a
+       vector of 4-invertible functions which means that for each F ∈ F~ , knowing two of the inputs
+       to F and the output value, there are at most four consistent values for the third input. We
+       use a novel argument that allows us to count over 4-invertible functions (Section 6). Our
+       compression argument sketched above is then adapted to handle the case of 4-invertible
+       functions with a small quantitative loss. Namely when going down the path P to determine
+       the constraints on the output of Fi∗ on an input (ai , bj , ci,j ) ∈ R, the number of allowable
+       values for Fi∗ (ai , bj , ci,j ) will be k 1− at the root vertex, and by 4-invertibility, we will gain
+       a factor of four for each subsequent function along the path. Since the path height is very
+       small relative to r this will still give us adequate compression.
+
+        4          ~ have a lot of accepting instances
+              Most F
+       Let Syes = {ξ~ | T reeF~ (ξ) ~ ∈ [k 1− ]}. That is, Syes is the set of accepting inputs to T ree ~ .
+                                                                                                        F
+                 ~
+       Let Bad(F ) be the event that the size of Syes is significantly smaller than expected – in
+       particular |SY es | ≤ 6k1  · k n . Let F be the uniform distribution over 4-invertible functions,
+       and let F~ be the uniform distribution over vectors of 4-invertible functions (one for each
+       non-leaf vertex in the tree). Lemma 7 proves that PrF~ [Bad(F~ )] is exponentially small, where
+       F~ is sampled from F.~
+                                        9h
+       I Lemma 7. For k > 242h and  = log              ~      1
+                                                 ~ [Bad(F )] ≤ 10 .
+                                           k , PrF
+
+          See section A in the Appendix for the proof. The above probability is in fact much
+       smaller but the above bound suffices for our purpose.
+
+        5     Finding an Embedded Rectangle
+       This section proves that the accepted instances of T reeF~ solvable by a small branching
+       program contain a large embedded rectangle whenever Bad(F~ ) does not occur.
+
+       Parameters. The number of variables is n = 3h−1 and each variable is from [k]. In what
+                                6h
+                                                                                              h
+                                                                                        k
+       follows we will fix r = 2  and  = log
+                                            9h
+                                               k . The lower bound will hold for s ≤ n26 log k    . For
+       k sufficiently large (k > 242h ), the lower bound is Ω(k/ log k)h .
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                                      15:9
+
+
+I Definition 8. For π ⊂ {1, . . . , n}, let xπ denote the set of variables {xi | i ∈ π}. An
+embedded rectangle [2, 21] is defined by a 5-tuple (πred , πwhite , A, B, w),
+                                                                           ~ where:
+   (i) πred , πwhite are disjoint subsets of {1, . . . , n},
+  (ii) A ⊆ [k]|πred | is a set of assignments to xπred and B ⊆ [k]|πwhite | is a set of assignments
+       to xπwhite ;
+       ~ ∈ [k]n−|πred |−|πwhite | is a fixed assignment to the remaining variables.
+ (iii) w
+The assignments defined by the rectangle are all assignments (~            ~ w)
+                                                                       α, β,  ~ where xπred = α  ~,
+xπwhite = β~ and the rest of the variables are assigned w,           ~ ∈ A and β~ ∈ B.
+                                                             ~ where α
+
+5.1    Finding a rectangle over the leaves
+In this section, we prove the following lemma, that shows the existence of a large embedded
+rectangle of accepting instances if the branching program solving T reeF~ is small.
+
+I Lemma 9. Let B be a size s nondeterministic, semantic read-once BP over {x1 , . . . , xn }
+solving T reeF~ for some F~ such that ¬Bad(F~ ) holds. Let s be chosen as above. Then there
+exists an embedded rectangle (πred , πwhite , A, B, w)
+                                                    ~ such that:
+1. |πred | = |πwhite | = h,
+                  2h−
+2. |A| × |B| ≥ ks23h2 ,
+3. B accepts all inputs in the embedded rectangle.
+
+   In order to prove the above Lemma, we will need the following definitions.
+
+I Definition 10. Let ξ~ be an accepting input, and let Compξ~ be an accepting computation
+         ~ Since every variable is read exactly once, Comp~ defines a permutation Π of
+path for ξ.                                                           ξ
+{1, . . . , n}. If q is a state that Compξ~ passes through at time t ∈ [n], the pair (Π, q) partitions
+the variables x1 , . . . , xn into two sets, Red(Π, q) = {xi | Π(i) ≤ t} and W hite(Π, q) =
+{xj | Π(j) > t}. Intuitively, since the branching program reads the variables in the order
+given by Π (on input ξ),    ~ then Red(Π, q) are the variables that are read at or before reaching
+state q, and W hite(Π, q) are the variables that are read after reaching state q.
+
+I Definition 11. A labelled path P down the ternary tree is a sequence of vertices vh , . . . , v1
+that forms a path from the root to a leaf of the ternary input tree. For each vertex vj of height
+j along the path, its three subtrees are labelled as follows: one of its subtrees is labelled red
+and is referred to as Redtree(vj ), another is labelled white and is referred to as W hitetree(vj )
+and lastly, T hirdtree(vj ) refers to the subtree with root vj−1 that continues along the path
+P . The root of Redtree(vj ) will be called redchild(vj ), the root of W hitetree(vj ) will be
+called whitechild(vj ), and the root of T hirdtree(vj ) will be called thirdchild(vj ).
+
+I Lemma 12. Let ξ~ be an accepting input with computation path Compξ~, where the ordering
+of variables read along Compξ~ is given by permutation Π of {1, . . . , n}. Then there exists a
+state q and a labelled path P = vh , . . . , v1 in the ternary tree such that for all vj in the path,
+2 ≤ j ≤ h Redtree(vj ) contains greater than 2j−2 variables in Red(Π, q) and W hitetree(vj )
+contains greater than 2j−2 variables in W hite(Π, q).
+
+Proof. We will prove the above lemma by (downwards) induction on the path length. At
+step j, 2 ≤ j ≤ h, we will have constructed a labelled partial path vh , vh−1 , . . . , vj , an interval
+[t0 (j), t1 (j)], and a partial coloring of the variables such that the following properties hold:
+ 1. All variables xi such that Π(xi ) ≤ t0 (j) will be Red and all variables xi such that
+     Π(xi ) ≥ t1 (j) will be White. (The remaining variables that are read between time step
+     t0 (j) and t1 (j) are still uncolored.)
+
+
+
+                                                                                                           CCC 2018
+15:10   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+                                                                                        0
+        2. For each vj 0 , j < j 0 ≤ h, Redtree(vj 0 ) contains greater than 2j −2 red variables, and
+                                                      0
+           W hitetree(vj 0 ) contains greater than 2j −2 white variables.
+        3. The subtree of vj that continues the path, T hirdtree(vj ), has at most 2j−2 red variables
+           and at most 2j−2 white variables.
+
+             While we construct our labelled path with the above properties it is worth mentioning
+        that t0 (j) ≤ t1 (j) always since all red variables come before white variables. Initially j = h,
+        the path is empty, t0 [h] = 1 and t1 [h] = n. Thus the size of the interval is n = 3h−1 and since
+        no variables have been assigned to be red or white, the above properties trivially hold. For
+        the inductive step, assume that we have constructed the partial path vh , . . . , vj+1 . By the
+        inductive hypothesis, the tree rooted at vj+1 contains at most 2j−1 red variables and at most
+        2j−1 white variables. Thus at most one subtree of vj+1 can contain greater than 2j−2 red
+        variables. If one subtree of vj+1 does contain greater than 2j−2 red variables, then let this
+        be Redtree(vj+1 ). Otherwise, increase t0 [j + 1] until one of vj+1 ’s three subtrees contains
+        (for the first time) more than 2j−2 red variables and let this subtree be Redtree(vj+1 ). Since
+        each of vj+1 ’s three subtrees has 3j−1 leaves and at most 2j−1 white variables, there are at
+        least 3j−1 − 2j−1 ≥ 2j−2 variables remaining in each subtree that are either uncolored or
+        colored red, and thus the process is well-defined.
+             Next we work with the remaining two subtrees of vj+1 in order to define W hitetree(vj+1 ).
+        Again by the inductive hypothesis, the tree rooted at vj+1 contains at most 2j−1 white
+        variables, and thus as most one subtree of the remaining two can contain greater than 2j−2
+        white variables. If one is found, then designate it as W hitetree(vj+1 ), and otherwise, decrease
+        t1 [j + 1] until one of vj+1 ’s remaining two subtrees contains (for the first time) 2j−2 white
+        variables and designate it as W hitetree(vj+1 ). Again since each subtree has 3j−1 leaves and
+        at most 2j−1 red variables, there are at least 3j−1 − 2j−1 ≥ 2j−2 variables remaining in each
+        of the two subtrees that are uncolored or colored white and thus the process is well-defined.
+             Let the remaining subtree of vj+1 be T hirdtree(vj+1 ) and let the next vertex vj in
+        our path be thirdchild(vj+1 ). By construction T hirdtree(vj+1 ) contains at most 2j−2 red
+        variables and at most this same number of white variables. For the base case j = 2, by
+        induction we will have reached a vertex v2 with 3 child vertices, where at most one is colored
+        red and at most one is colored white and thus the size of the interval [t0 [2], t1 [2]] is between
+        one and three. Increase t0 and then decrease t1 so that v2 has exactly one red vertex and two
+        white vertices and let q be the state that Compξ~ passes through as it reads the red child. J
+
+        Proof of Lemma 9. Consider a nondeterministic semantic read-once branching program
+        B for T reeF~ . For each accepting input ξ,      ~ fix one accepting path Comp~ in the branching
+                                                                                           ξ
+        program. Each of the n variables must be read in this path exactly once, and thus it defines
+        a permutation Πξ~ of the n variables. Apply Lemma 12 for ξ~ (and corresponding permutation
+        Πξ~) to obtain an associated labelled path Pξ and state qξ . Do this for all accepting inputs,
+        and pick the pair P , q that occurs the most frequently. There are at most s possible values
+        for q and at most 6h−1 possible labelled paths: n = 3h−1 ending leaves of the path and
+        then for each of the h vertices vh0 along this path, we specify which of its subtrees are Red
+        and White, for another 2h−1 choices. Let S be those accepting inputs that give rise to the
+        popular pair P, q. Since there are at least |SY es | > 6k1  · k n accepting inputs, S is of size at
+        least 6h1sk k n .
+             Next we will select one common red variable in each of the h Red subtrees, and one
+        common white variable in each of the h White subtrees. Denoting the vertices of P by
+        vh , vh−1 , . . . , v1 , we will select the Red and White variables iteratively for j = h, h − 1, . . . , 1
+        as follows. Starting at Redtree(vj ): for each ξ~ ∈ S, by Lemma 12 at least 2j−2 of its 3j−1
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                                     15:11
+
+
+                                                                                    j−2
+variables are red, and thus there is one variable that is red in at least a 23j−1 fraction of S.
+Choose this variable, and update S to contain only those inputs in S where this variable is
+red. (That is, ξ~ ∈ S will stay in S if and only if the variable is read by Compξ~ before reaching
+state q.) Do the same thing for W hitetree(vj ). At the end, we will have selected for each
+j one variable that is red in Redtree(vj ), and one variable that is white in W hitetree(vj ),
+and a set of inputs S such that all h of the selected red variables (one per subtree) are
+read before reaching q and all h of the selected white variables are read after reaching q.
+Let πred be vector of h indices corresponding to these h red variables, where πred,j is the
+index of the common red variable in Redtree(vj ). and let πwhite be the vector of h indices
+corresponding to these h white variables, where πwhite,j is the index of the common white
+variable in W hitetree(vj ). The size of S after this process will be reduced by a factor of
+                 j−2 2
+                 2                     2
+   Πj∈[2,...,h]          ≥ 2−2h · 1.5−h .
+                 3j−1
+
+Our final pruning of S is to fix a partial assignment, w,
+                                                       ~ to the remaining n−2h variables
+that have not been identified as red or white. There are k n−2h choices here. Once again
+choose the most popular one. Overall, for h ≥ 2 this gives
+
+                        1             n     k 2h−     k 2h−
+   |S| ≥                            k   ≥            ≥        .
+           k  6h 22h 1.5h2 sk n−2h       s1.5h2 +8h   s23h2
+Let Sred ⊆ [k]πred be the projection of S onto the coordinates of πred , the red variables
+and let Swhite ∈ [k]πwhite be the projection of S onto the coordinates of πwhite , the white
+variables. Let all the other variables be set according to the vector w.       ~ It is clear that
+this gives an embedded rectangle, (πred , πwhite , Sred , Swhite , w).
+                                                                   ~ We want to show that all
+assignments in the rectangle are accepted by B. To see this, consider an assignment α              ~β~w~
+in the embedded rectangle, where α     ~ ∈ Sred is an assignment to xπred , and β    ~ ∈ Swhite is an
+assignment to xπwhite , and w
+                            ~ is an assignment to the remaining variables. By definition α          ~ is
+in the projection of S onto πred , and thus there must be an assignment α     ~ β~0 w
+                                                                                    ~ ∈ S. Similarly,
+there must be an assignment α  ~0 β~ w
+                                     ~ ∈ S. Since these assignments are in S, the computation
+paths on each of them goes through q, and all variables xπred are read before reaching q,
+and all variables xπwhite are read after q. We want to show that α     ~ β~ w
+                                                                            ~ is also an accepting
+input (in S). To see this, we follow the first half of the computation path of α       ~ β~0 w
+                                                                                             ~ until we
+reach q, and then we follow the second half of the computation path of α       0 ~
+                                                                              ~ βw ~ after q. In this
+new spliced computation path, the variables xπred are all read (and have value α            ~ ) prior to
+reaching q, and the variables xπwhite are all read after reaching q (and have value β),         ~ and
+since all other variables have the same values on all paths, the new spliced computation
+path must be consistent and must be accepting. Therefore the input α        ~β~w~ is in S and is an
+accepting input.                                                                                      J
+
+5.2    Refining the Rectangle
+In this section, we refine the embedded rectangle given above, so that it will be a square
+r-by-r rectangle.
+
+I Definition 13. Let B be a branching program for T reeF~ for some F~ such that ¬Bad(F~ )
+holds , and let (πred , πwhite , Sred , Swhite , w)
+                                                 ~ be the embedded rectangle guaranteed by Lemma
+9. We recall the notation/concepts from the proof of Lemma 9:
+1. Let P = vh , . . . , v1 be the common labelled path in the ternary tree, where Redtree(vi ),
+   W hitetree(vi ) denotes the Red and White subtrees of vi .
+
+
+
+                                                                                                           CCC 2018
+15:12   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+        2. Let q be the common state in the branching program;
+        3. Let πred , πwhite be the indices of the red/white variables (h red variables altogether, one
+           per Red subtree, and h white variables altogether, one per White subtree);
+        4. For all (accepting) inputs in the rectangle, all of the variables xπred are read before q,
+           and all variables xπwhite are read after q.
+
+            We will now define a special kind of embedded rectangle that isolates a particular vertex
+        v along the path P (which corresponds to a particular function Fv ).
+
+        I Definition 14. Let P = vh , . . . , v1 be the labelled path in the ternary tree, and let
+        r = 26h /. Let vi∗ be a special vertex in the path P , where πred,i∗ is the index of the red
+        variable in Redtree(vi∗ ), and πwhite,i∗ is the index of the white variable in W hitetree(vi∗ ).
+        An embedded rectangle (πred , πwhite , A, B, w)
+                                                      ~ is special for vi∗ if:
+        1. |A| = |B| = r;
+        2. The projection of A onto xπred,i∗ has size r, and the projection of B onto xπwhite,i∗ has
+            size r. In other words, no two elements of A agree on the value taken by xπred,i∗ and
+            likewise, no two elements of B agree on the value taken by xπwhite,i∗ .
+
+        I Lemma 15. Let B be a size s branching program for T reeF~ for some F~ such that ¬Bad(F~ )
+        holds. Then (for our choice of parameters) there is an i∗ ∈ [h] and an embedded rectangle
+        that is special for vi∗ .
+
+        Proof. Let B be a size s branching program for T reeF~ and let (πred , πwhite , Sred , Swhite , w)
+                                                                                                         ~
+        be the embedded rectangle guaranteed by Lemma 9. For each j ∈ [h], call vj red-good if
+        |P roj(Sred , πred,j )| ≥ r. That is, vj is red-good if Sred projected to the red variable in
+        Redtree(vj ) has size at least r. Similarly, j is white-good if |P roj(Swhite , πwhite,j )| ≥ r.
+            If there are lred vertices that are red-good, then it is not hard to see that |Sred | ≤
+        (r−1)h−lred k lred . To see this, every vj that is not red-good can take on at most r−1 values, and
+        the red-good ones could take on at most k values. If we similarly define lwhite to be the number
+        of vertices that are white-good, then similarly we have, |Swhite | ≤ (r − 1)h−lwhite k lwhite .
+            We want to show that there must exist an i∗ such that vi∗ is both red-good and white-good.
+        If not, then lred + lwhite ≤ h, and therefore |Sred × Swhite | ≤ (r − 1)h k h < rh k h . But on the
+                                                                      2h−
+        other hand, Lemma 9 dictates that |Sred × Swhite | ≥ ks23h2 . This is a contradiction since by
+                                                                              h
+        our choice of parameters (r = 26h /,  = 9h/ log k, s ≤ n26 klog k , n = 3h−1 ) we have:
+
+                                                     h
+            k 2h−       k 2h−
+                                    26(h−1)
+                                     3         log k                  2
+                     ≥          ·                         ≥ k h− 210h (log k)h
+            s23h2         23h2               k
+                                          h
+                                 2   log k
+                     =   k h 210h                                       9h
+                                                              since = log k ,
+                                       29
+                              10h2                          2
+                                     h log 9h 
+                           h2         2              k h 26h
+                     =   k                       ≥            = rh kh          since 4h+log(9h)−9>0, ∀ h≥2
+                              29h         h            h
+            Let i∗ ∈ [h] denote the index such that vertex vi∗ along the path P is both red-good
+        and white-good. Thus Redtree(vi∗ ) contains the red variable indexed by πred,i∗ , and the
+        projection of Sred to xπred,i∗ has size at least r. Prune Sred to contain r assignments to
+        xπred , where we have exactly one assignment for each of the r distinct values for xπred,i∗ .
+        In other words, while retaining r distinct assignments to xπred,i∗ remove all but one of the
+        assignments in Sred consistent with the value taken by xπred,i∗ . Similarly, W hitetree(vi∗ )
+        contains the white variable indexed by πwhite,i∗ , and the projection of Swhite to xπwhite,i∗
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                                      15:13
+
+
+has size at least r. Prune Swhite to contain r assignments to xπwhite , where we have exactly
+one assignment for each of the r distinct values for xπwhite,i∗ . Because the pruned sets Sred
+and Swhite will be important for our encoding, the following definition describes these sets
+more explicitly.
+I Definition 16. The (pruned) assignments in Sred consist of r partial assignment to xπred .
+Each such assignment gives a distinct value for xπred,i∗ , with the values for the rest of the
+variables in xπred being completely determined by these. Let α~i , i ∈ [r] denote the partial
+assignments in Sred . That is, for each i ∈ [r], α~i = αi1 , . . . αih is a vector of h values given to
+redchild(vi ) for all i ∈ [h]. Viewing the vectors α~i , i ∈ [r] as an r-by-h matrix, the entries
+in column i∗ (α~i∗ ) run over the r distinct values given to xπred . Similarly, Swhite consists
+of r partial assignments to xπwhite . Let β~i , i ∈ [r] denote the partial assignments in Swhite .
+That is, for each i ∈ [r], β~i = βi1 , . . . , βih is a vector of h values given to whitechild(vi ) for
+all i ∈ [h]. Viewed as an r-by-h matrix, the entries in column i∗ (β~i∗ ) run over the r distinct
+values given to xπwhite .
+   It is clear from our construction that (πred , πwhite , Sred , Swhite , w)
+                                                                           ~ is an embedded rect-
+angle that is accepted by B and that is special for vi∗ .                                      J
+
+ 6       The Encoding
+In this section, F~ is a vector of functions, one function each for each non-leaf vertex of the
+ternary tree, where each F in F~ is a 4-invertible function from [k]3 to [k]. Let F denote the
+uniform distribution on 4-invertible functions. Let H(F) refer to the entropy of F. Assume
+that for each F~ where every constituent function is 4-invertible, we have a size s branching
+program, BF~ for T reeF~ .
+    Our goal is to communicate a random F~ using less bits than is information-theoretically
+possible (under the assumption of a small branching program for T reeF~ ). If Bad(F~ ) is true,
+then we simply communicate F~ using the full H(F) bits that describe a uniformly random
+4-invertible function at all the internal nodes of the tree. This requires H(F)~ = (number of
+internal nodes) × H(F) bits. If Bad(F~ ) is false, using Lemma 15, from BF~ , we will define a
+vector of information, LF~ , which we call a label that will allow us to encode F~ with fewer
+bits than is possible on average to get a contradiction. The following lemma describes how
+one can come up with LF~ .
+
+I Lemma 17. Let F~ be such that Bad(F~ ) is false, and assume that T reeF~ has a small
+branching program BF~ . Then there exists a vector LF~ that can be specified with at most
+4hr log k = O(hr log k) bits such that given F~−∗ : the knowledge of all functions in F~ except
+                                                            2
+for F∗ at one special node, LF~ can be used to infer r0 inputs (ai , bj , ci,j ) ∈ [k]3 , i, j ∈ [r0 ] in
+the domain of function F∗ , where r0 = 4ri∗ and i∗ is the height of node of F∗ and corresponding
+to these inputs one can infer r02 sets of outputs C(i, j) ⊂ [k], i, j ∈ [r0 ], specifying a small
+set of values such that F∗ (ai , bj , ci,j ) ∈ C(i, j). Moreover,
+                                                                  7    2
+     P rF ∼F [∀i, j ∈ [r0 ]F (ai , bj , ci,j ) ∈ C(i, j)] ≤ k − 9·24h r .
+
+Proof. By Lemmas 9 and 15, there is a path P , a vertex vi∗ ∈ P and an embedded rectangle
+(πred , πwhite , Sred , Swhite , w)
+                                 ~ that is special for vi∗ .
+    The vector LF~ will consist of:
+(0) a description of w;   ~
+(1) a description of the labelled path P ;
+
+
+
+                                                                                                            CCC 2018
+15:14   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+
+                                               #»                                           #»
+                                               αh                                           βh
+
+
+
+
+                                               # »                                  # »
+                                               αh−1                                 β h−1
+
+
+
+
+                        h−2                         # »                           # »                      h−2
+                                                    αh−2                          β h−2
+
+
+
+
+              A red subtree has at least one                                                     A white subtree has at least one
+                                                                 vi ∗
+              red leaf node                                                                      white leaf node
+
+                                                           #»                #»
+                                                           αi                βi
+
+
+
+
+                                                            #»              #»
+                                                            α2              β2
+
+
+
+
+                                                           #»           ?    #»
+                                                           α1                β1
+
+
+
+
+            Figure 2 This figure depicts a label LF~ associated with a problem instance T reeF~ obtained as a
+        consequence of having a small branching program BF~ . A label as guaranteed by lemma 17 consists
+        of a labelled path P reaching a leaf node, a special vertex vi∗ along the path and a vector of r values
+        each: α~ and β~ respectively for the red and white sub trees at each node along the path. (We use
+        blue for white here).
+
+
+        (2) the index i∗ of the special vertex along the path;
+        (3) a vector < α
+                       ~ 1, . . . , α
+                                    ~ r > of r assignments as described in Definition 16.
+        (4) the vector < β1 , . . . , β~r > of r assignments as described in Definition 16.
+                          ~
+        Figure 2 depicts a labelling that is induced by a small branching program. We first check
+        that the length of LF~ is O(hr log k). The length of (0) is n log k = 3h−1 log k. The length of
+        (1) is h log 6, since there are 6h labelled paths (3h−1 different paths, and 2h choices for the
+        labels). The length of (2) is log h. The length of (3) is hr log k, and similarly the length of
+        (4) is hr log k. Thus the total length is at most 4hr log k.
+            Given the vector LF~ , the special function F∗ will be the function associated with the
+        vertex vi∗ . For each i, j ∈ [r], the corresponding input values (ai , bj , ci,j ) for F∗ are obtained
+        by a bottom-up evaluation of the subtree rooted at vi∗ as follows. First, using LF~ parts (3)
+        and (4) we extract values for all red and white children of vertices in the path below vi∗ .
+        Secondly, using LF~ part (0) we extract from w   ~ values for all other leaf vertices of the subtree
+        rooted at vi∗ . Now using the knowledge of all internal functions corresponding to nodes below
+        vi∗ (given in F~−∗ ), we can evaluate the subtree rooted at vi∗ in a bottom-up fashion in order
+        to determine the values (ai , bj , ci,j ) for redchild(vi∗ ), whitechild(vi∗ ) and thirdchild(vi∗ ).
+        Clearly, the value ci,j of thirdchild(vi∗ ) depends on both i, j since both red and white children
+        appear downstream to this node unlike say redchild(vi∗ ) or whitechild(vi∗ ).
+            Note that when we evaluate redchild(vi∗ ), whitechild(vi∗ ) and thirdchild(vi∗ ) for each
+        pair of i, j ∈ [r] since all of the functions in F~ are 4-invertible, we are guaranteed that
+        there will be at least r0 = 4ri∗ distinct values taken by redchild(vi∗ ) and similarly r0 = 4ri∗
+                                                                             2
+        distinct values taken by whitechild(vi∗ ) resulting in at least r0 distinct inputs (ai , bj , ci,j )
+        with i, j ∈ [r0 ] in the domain of F∗ .
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                                                     15:15
+
+
+
+
+                                   A
+
+
+
+
+                                                      B
+                                                                                                               2
+        A, B ⊂ [k]                 |A| = |B| = r0                  |{(ai , bj , ci,j )|ai ∈ A, bj ∈ B}| = r0
+
+   Figure 3 A subset in the input domain of Fv∗ with product structure in two coordinates and
+over which the possible values taken by Fv∗ has low entropy.
+
+
+      We will now describe how to obtain the sets C(i, j) ⊂ [k], i, j ∈ [r0 ], using LF~ and the
+functions F~−∗ . Fix an input (ai , bj , ci,j ). We want to determine the set C(i, j) of possible
+values for F∗ (ai , bj , ci,j ). Recall that for each i, j ∈ [r0 ], we know the value given to all inputs
+of the ternary tree. We want to work our way down the path P , starting at the root vertex
+vh in order to determine C(i, j). If the functions in F~ were all invertible, then knowing that
+(ai , bj , ci,j ) is a yes input, this limits the number of possible values of the root vertex to the
+set C(i, j)h = [k 1− ]. Working down the path, since we know the values of the red child and
+white child of vh , this in turn gives us another set of at most k 1− values, C(i, j)h−1 that
+vh−1 can have. We continue in this way down the path until we arrive at a set of at most
+k 1− values, C(i, j) that vi∗ can take on.
+      However we are not working with invertible functions, but instead with 4-invertible
+functions. This can be handled by a simple modification of the above argument. Again we
+start at the root of the path vh . As before, we know the values associated with the root is
+                                                                               0
+the set C(i, j)h = [k 1− ]. At vertex vh0 , we define the set C(i, j)h based on the previous
+                  0                                          0
+set C(i, j)h +1 . For a particular value z ∈ C(i, j)h +1 , we know the value of redchild(vh0 ),
+and whitechild(vh0 ). This gives us values z, a, b. By the definition of Fvh0 being 4-invertible,
+there are at most 4 values of c such that z = Fvh0 (a, b, c). Thus we know the four possible
+                                                                                     0
+values of c that can lead to z at a, b. Running over all z’s in C(i, j)h +1 defines the set
+            0                                                             0
+C(i, j)h which has size at most four times the size of C(i, j)h +1 . Thus, the size of C(i, j)i∗
+is at most 4h−i∗ k 1− . We set C(i, j) equal to C(i, j)i∗ .
+      Let F be the uniform distribution over all 4-invertible functions from [k]3 to [k]. Let
+E denote the event that for every (i, j), F (ai , bj , ci,j ) ∈ C(i, j). It is left to show that
+                        7  2 −4h
+P rF ∼F [E] ≤ k − 9 r 2 . Let F 0 be the uniform distribution over all functions from [k]3 to
+[k/4]. Lemma 18 below shows that P rF ∼F [E] ≤ P rF 0 ∼F 0 [E]. Thus we have:
+                                                     (r0 )2
+                                          |C(i, j)|                                  (r/4i∗ )2           7        2
+    P rF ∼F [E] ≤ P rF 0 ∼F 0 [E] =                             ≤ 4 · 4h−i∗ · k −                ≤ k − 9·24h r .     J
+                                            k/4
+
+Proof. (of Theorem 3) We are now ready to complete the proof of our main theorem. Let
+F~ be the uniform distribution over vectors F~ of all 4-invertible functions from [k]3 to [k].
+We prove the theorem by showing that if for every F~ , if T reeF~ has a size s branching
+                            h
+program where s ≤ n26 klog k , then the expected number of bits required for encoding an
+F~ sampled from the distribution F
+                                 ~ is less than the minimum number of bits required, which
+
+
+
+
+                                                                                                                           CCC 2018
+15:16   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+        is 3h−1 H(F), giving us the contradiction. Given F~ , the encoding is as follows.
+        (1) If F~ ∈ Bad(F~ ), encode each function using H(F) bits, thus using 3h−1 H(F) bits over
+             all the internal functions.
+        (2) If F~ ∈/ Bad(F~ ), encode as follows.
+            (2a) The first part is the description of LF~ .
+            (2b) The second part is an optimal encoding of all of F~ except for F∗ .
+            (2c) The third part is an optimal encoding of F∗ . Recall that F∗ is an element from
+                   the (uniform) distribution (F | E) where E denotes the event that for every (i, j),
+                   F (ai , bj , ci,j ) ∈ C(i, j).
+            Using this encoding, the decoding procedure is as follows. Whenever Bad(F~ ) holds,
+        we use the information in (1) in order to recover F.             ~ Otherwise, if ¬Bad(F~ ) holds3 , we
+        proceed as follows. First we use the label LF~ from (2a) in order to determine vi∗ . Then
+        we use label LF~ from (2a) along with information about the rest of the functions from (2b)
+        to find the special (r0 )2 inputs (ai , bj , ci,j ), i, j ∈ [r0 ] to the function F∗ . We also use the
+        label LF~ from (2a) and information from (2b) to determine the sets C(i, j) ⊂ [k] such that
+        F∗ (ai , bj , ci,j ) ∈ C(i, j) for all i, j ∈ [r0 ]. We can then determine using the information from
+        (2c) the values F∗ (ai , bj , ci,j ) for all i, j ∈ [r0 ] (and also the remaining inputs in [k]3 ).
+            We want to compare the savings of this encoding over the optimal one that uses H(F)             ~
+        bits. Let p = P rF ∼F [E]. Then 1/p is equal to the number of 4-invertible functions divided
+        by the number of 4-invertible functions satisfying E. Thus, when ¬Bad(F~ ) holds, the savings
+        of our encoding in bits is log(1/p) − |LF~ |, and therefore the overall savings in bits is
+                                                                  7
+                                                                      r2 log k − 4hr log k
+                                                                                             
+             (1 − pBad )[log(1/p) − |LF~ |] ≥ (1 − pBad )       9·24h
+              = 9·274h r2 − 4hr (1 − pBad ) log k
+                               
+
+                                                                   7   2 −4h
+        since by Lemma 17, |LF~ | ≤ 4hr log k and p ≤ k − 9 r 2 .
+            In the expression 9·274h r2 − 4hr , the quadratic dependence on r in the first term whereas
+                                                                                       6h
+        only a linear dependence in the second allows us to choose r = 2  , large enough so that
+                                     6h
+        we make savings. At r = 2  , 9·274h r2 − 4hr = r 9·274h 26h − 4h > r ∀h ≥ 1. Also, by
+                                                                           
+                                     1
+        Lemma 7 we know pBad ≤ 10       and since k ≥ 242h this implies (1 − pBad ) log k > 1. Thus our
+        savings is greater than r bits, giving a contradiction.                                      J
+
+        I Lemma 18. Let F be the uniform distribution over all 4-invertible functions from [k]3 to
+        [k] and let F 0 be the uniform distribution over all functions from [k]3 to [k/4]. Fix r2 inputs
+        τi , i ∈ [r2 ], and let Ci be a corresponding subset of [k], such that ∪i Ci ⊆ [k/4]. E be the
+        event that for all i, F (τi ) ∈ Ci . Then P rF ∼F [E] ≤ P rF 0 ∼F 0 [E].
+
+        Proof. Before we proceed with the proof, wish to mention that when we use this lemma in the
+        proof of Lemma 17 the sets Ci involved need not be such that ∪i Ci ⊆ [k/4]. However, since
+        | ∪i Ci | ≤ k/4, one can simply consider an alternative range of size k/4 that contains ∪i Ci for
+        functions in F 0 instead of [k/4] to arrive at the same upperbound estimate on P rF ∼F [E]. So
+        we assume here in the hypothesis just for the ease of exposition that ∪i Ci ⊆ [k/4]. Proceeding
+        with the proof, let Ei denote the event that F (τi ) ∈ Ci , and let E<i denote the event that
+                                                           Q
+        for all j < i, F (τj ) ∈ Cj . Then P rF ∼F [E] = i P rF ∼F [Ei | E<i ]. We will show that for any
+        i, P rF ∼F [Ei | E<i ] ≤ P rF 0 ∼F 0 [Ei ]. Let σ specify the values of F for all tuples except for
+
+
+        3                                                                      ~ ) holds or not one needs to convey
+            Astute reader might have observed that inorder to recognize if Bad(F
+            information, albeit just 1 bit. We end up saving a lot more so we ignore it.
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                               15:17
+
+
+τi . Then P rF ∼F [Ei | E<i ] ≤ maxσ P rF ∼F [Ei | σ]. That is, the true probability is at most
+the probability where we fix all values except for the value of F on τi to the worst possible
+scenario.
+     We want to show that this probability only increases when the distribution switches from
+F to F 0 . But then note that under the distribution F 0 , the values σ do not change the
+probability. Thus we want to show: P rF ∼F [Ei | σ] ≤ P rF 0 ∼F 0 [Ei | σ] ≤ P rF 0 ∼F 0 [Ei ].
+     To prove the first inequality, note that σ specifies all but one of the [k]3 inputs to F . We
+visualize this as a k-by-k-by-k cube, where all entries (x, y, z) are filled in with a value in
+[k] except for the one entry corresponding to τi . We want to get an upper bound on how
+many values we can choose for this last entry and still have a 4-invertible function. When
+choosing this last value, in order for F to be 4-invertible, we cannot choose one of the at
+most k/4 values that already appears four times along the “x" dimension, or one of the at
+most k/4 values that already appears four times in the “y" dimension, or k/4 times in the
+“z" dimension. This rules out at most 3k/4 values, leaving at least k/4 possible values. Thus
+there is a set of at least k/4 values that can legally be filled in for F (τi ) (even under the
+worst possible σ), and because F is uniform on such functions, these completions all have
+the same probability. The event Ei is when F (τi ) is chosen to be in Ci . This probability is
+at most that for the distribution F 0 on all functions from [k]3 to [k/4].                       J
+
+
+ 7     Conclusion
+It is open to prove lower bounds for function composition for the case of Boolean non-
+deterministic semantic read-once branching programs. In fact, it is open to prove lower
+bounds for the Boolean case for any explicit function. Another longstanding open problem
+is to break the Nečiporuk barrier of n2 / log2 n for deterministic branching programs, and
+n3/2 / log n for nondeterministic branching programs. When g is the parity function, this
+bound is optimal. Lower bounds for f ◦ g for g equal to the element distinctness function (or
+even for the majority function) would be a significant breakthrough.
+
+
+      References
+ 1   M. Ajtai. A non-linear time lower bound for boolean branching programs. In Proceedings
+     40th FOCS, pages 60–70, 1999.
+ 2   P. Beame, T.S. Jayram, and M. Saks. Time-space tradeoffs for branching programs. J.
+     Comput. Syst. Sci, 63(4):542–572, 2001.
+ 3   P. Beame, M. Saks, X. Sun, and E. Vee. Time-space trade-off lower bounds for randomized
+     computation of decision problems. Journal of the ACM, 50(2):154–195, 2003.
+ 4   Paul Beame, Nathan Grosshans, Pierre McKenzie, and Luc Segoufin. Nondeterminism
+     and an abstract formulation of nečiporuk’s lower bound method. ACM Transactions on
+     Computation Theory, 9, 08 2016.
+ 5   Paul Beame and Pierre McKenzie. A note on neciporuk’s method for nondeterministic
+     branching programs. Manuscript, August, 2011.
+ 6   Allan Borodin, A Razborov, and Roman Smolensky. On lower bounds for read-k-times
+     branching programs. Computational Complexity, 3(1):1–18, 1993.
+ 7   Stéphane Boucheron, Gábor Lugosi, and Pascal Massart. Concentration inequalities: A
+     nonasymptotic theory of independence. Oxford university press, 2013.
+ 8   Siu On Chan, James R. Lee, Prasad Raghavendra, and David Steurer. Approximate
+     constraint satisfaction requires large LP relaxations. J. ACM, 63(4):34:1–34:22, 2016.
+     doi:10.1145/2811255.
+
+
+
+
+                                                                                                     CCC 2018
+15:18   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+         9   Stephen Cook, Pierre McKenzie, Dustin Wehr, Mark Braverman, and Rahul Santhanam.
+             Pebbles and branching programs for tree evaluation. ACM Transactions on Computation
+             Theory (TOCT), 3(2):4, 2012.
+        10   Stephen Cook and Ravi Sethi. Storage requirements for deterministic polynomialtime
+             recognizable languages. Journal of Computer and System Sciences, 13(1):25–37, 1976.
+        11   Stephen A. Cook, Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi. Lower
+             bounds for nondeterministic semantic read-once branching programs. In Ioannis Chatzigi-
+             annakis, Michael Mitzenmacher, Yuval Rabani, and Davide Sangiorgi, editors, 43rd Interna-
+             tional Colloquium on Automata, Languages, and Programming, ICALP 2016, July 11-15,
+             2016, Rome, Italy, volume 55 of LIPIcs, pages 36:1–36:13. Schloss Dagstuhl - Leibniz-
+             Zentrum fuer Informatik, 2016. doi:10.4230/LIPIcs.ICALP.2016.36.
+        12   Susanna F. de Rezende, Jakob Nordström, and Marc Vinyals. How limited interaction
+             hinders real communication (and what it means for proof and circuit complexity). In IEEE
+             57th Annual Symposium on Foundations of Computer Science, FOCS 2016, 9-11 October
+             2016, Hyatt Regency, New Brunswick, New Jersey, USA, pages 295–304, 2016.
+        13   Scott Diehl and Dieter Van Melkebeek. Time-space lower bounds for the polynomial-time
+             hierarchy on randomized machines. SIAM Journal on Computing, 36(3):563–594, 2006.
+        14   Irit Dinur and Or Meir. Toward the krw composition conjecture: Cubic formula lower
+             bounds via communication complexity. In LIPIcs-Leibniz International Proceedings in In-
+             formatics, volume 50. Schloss Dagstuhl-Leibniz-Zentrum fuer Informatik, 2016.
+        15   Jeff Edmonds, Russell Impagliazzo, Steven Rudich, and Jiri Sgall. Communication com-
+             plexity towards lower bounds on circuit depth. Computational Complexity, 10(3):210–246,
+             2001.
+        16   L. Fortnow. Nondeterministic polynomial time versus nondeterministic logarithmic space:
+             Time space tradeoffs for satifiability. In Proceedings 12th Conference on Computational
+             Complexity, pages 52–60, 1997.
+        17   L. Fortnow and D. Van Melkebeek. Time-space tradeoffs for nondeterministic computation.
+             In Proceedings 15th Conference on Computational Complexity, pages 2–13, 2000.
+        18   Lance Fortnow, Richard Lipton, Dieter Van Melkebeek, and Anastasios Viglas. Time-space
+             lower bounds for satisfiability. Journal of the ACM (JACM), 52(6):835–865, 2005.
+        19   Dmitry Gavinsky, Or Meir, Omri Weinstein, and Avi Wigderson. Toward better formula
+             lower bounds: an information complexity approach to the krw composition conjecture. In
+             Proceedings of the 46th Annual ACM Symposium on Theory of Computing, pages 213–222.
+             ACM, 2014.
+        20   Mika Göös. Lower bounds for clique vs. independent set. In IEEE 56th Annual Symposium
+             on Foundations of Computer Science, FOCS 2015, Berkeley, CA, USA, 17-20 October,
+             2015, pages 1066–1076, 2015.
+        21   S. Jukna. A nondeterministic space-time tradeoff for linear codes. Information Processing
+             Letters, 109(5):286–289, 2009.
+        22   Stasys Jukna. A note on read-k times branching programs. Informatique théorique et
+             applications, 29(1):75–83, 1995.
+        23   Stasys Jukna. Boolean function complexity: advances and frontiers, volume 27. Springer
+             Science & Business Media, 2012.
+        24   Stasys P Jukna. The effect of null-chains on the complexity of contact schemes. In Funda-
+             mentals of Computation Theory, pages 246–256. Springer, 1989.
+        25   Mauricio Karchmer, Ran Raz, and Avi Wigderson. Super-logarithmic depth lower bounds
+             via the direct sum in communication complexity. Computational Complexity, 5(3/4):191–
+             204, 1995. doi:10.1007/BF01206317.
+        26   Pravesh K. Kothari, Raghu Meka, and Prasad Raghavendra. Approximating rectangles by
+             juntas and weakly-exponential lower bounds for LP relaxations of csps. In Proceedings of the
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                               15:19
+
+
+      49th Annual ACM SIGACT Symposium on Theory of Computing, STOC 2017, Montreal,
+      QC, Canada, June 19-23, 2017, pages 590–603, 2017.
+27    Matthias Krause, Christoph Meinel, and Stephan Waack. Separating the eraser turing
+      machine classes le, nle, co-nle and pe. In Mathematical Foundations of Computer Science
+      1988, pages 405–413. Springer, 1988.
+28    James R. Lee, Prasad Raghavendra, and David Steurer. Lower bounds on the size of
+      semidefinite programming relaxations. In Rocco A. Servedio and Ronitt Rubinfeld, editors,
+      Proceedings of the Forty-Seventh Annual ACM on Symposium on Theory of Computing,
+      STOC 2015, Portland, OR, USA, June 14-17, 2015, pages 567–576. ACM, 2015. doi:
+      10.1145/2746539.2746599.
+29    R. Lipton and A. Viglas. Time-space tradeoffs for sat. In Proceedings 40th FOCS, pages
+      459–464, 1999.
+30    David Liu. Pebbling arguments for tree evaluation. CoRR, abs/1311.0293, 2013. arXiv:
+      1311.0293.
+31    Edward I Nechiporuk. On a boolean function. Doklady Akademii Nauk SSSR, 169(4):765–+,
+      1966.
+32    EA Okolnishnikova. On lower bounds for branching programs. Siberian Advances in Math-
+      ematics, 3(1):152–166, 1993.
+33    Ran Raz and Pierre McKenzie. Separation of the monotone NC hierarchy. Combinatorica,
+      19(3):403–435, 1999. doi:10.1007/s004930050062.
+34    Johan Håstad. The shrinkage exponent of de morgan formulas is 2. SIAM Journal on
+      Computing, 27(1):48–64, 1998.
+35    Avishay Tal. Shrinkage of de morgan formulae by spectral techniques. In Foundations of
+      Computer Science (FOCS), 2014 IEEE 55th Annual Symposium on, pages 551–560. IEEE,
+      2014.
+36    Ryan Williams. Better time-space lower bounds for sat and related problems. In Computa-
+      tional Complexity, 2005. Proceedings. Twentieth Annual IEEE Conference on, pages 40–49.
+      IEEE, 2005.
+
+
+ A       Proofs
+                                        9h
+Proof of lemma 7: For k > 242h and  = log              ~       1
+                                                 ~ [Bad(F )] ≤ 10 .
+                                           k , PrF
+
+Proof. We will choose a random F~ somewhat indirectly as follows. First, we sample a random
+vector F~ ∈ F.
+             ~ Secondly, we choose a random permutation Π of the values [k], and let Π(F~ )
+be the same as F~ except that the root values have been permuted by Π. (This requires only
+changing the outputs of the function at the root.) Note that this distribution on F~ is identical
+                                  ~ It follows that Pr ~ [Bad(F~ )] = Pr ~ [Bad(Π(F~ ))]. We
+to the uniform distribution over F.                    F                hF ,Πi
+                                      ~
+will consider the worst case value of F in order to bound the above probability. Observe that
+
+       Pr [Bad(Π(F~ ))] ≤ MaxF~ Pr[Bad(Π(F~ )) | F~ ].
+     hF~ ,Πi                    Π
+
+
+Fix such a worst case F~ . For this F~ , for each value v ∈ [k] let qv denote the fraction of leaf
+values ξ~ that give value v at the root. Note v qv = 1 and Avgv qv = k1 .
+                                                 P
+
+    Because the permutation Π is randomly chosen, Π−1 ([k 1− ]) is a random subset of [k] of
+size k 1− . Therefore via linearity of expectation,
+                     !                        
+             |Syes |               X               k 1−
+    Exp                = Exp               qv  =       = k − .
+                ~
+              |{ξ}|               −1   1−
+                                                     k
+                              v∈Π   ([k   ])
+
+
+
+
+                                                                                                     CCC 2018
+15:20   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+        We want to bound the probability that the size of Syes is significantly smaller than its
+                                                                                   h−1
+        expected value of k 1− . But first, the lemma below proves that 0 ≤ qv ≤ 4 k .
+                                            h−1
+        I Lemma 19. ∀v ∈ [k], qv ≤ 4              .
+                                            k
+                                                         ~ except for the left most leaf. Working down
+        Proof. Fix F~ . Fix all of the leaf values as in ξ,
+        from the root, for any value v at the root one can see that there are at most 4h−1 values
+        in [k] for this left most leaf that can lead to value v at the root of F~ . This is because each
+        internal function is 4-invertible and for any fixed value of an internal node, given the value
+        of two of its children(subtree evaluations) there are at most 4 possible values the other child
+        can take.                                                                                     J
+
+            We select a uniformly random set of size k 1− to be mapped to [k 1− ] as follows. Flip a
+        biased coin for each point ‘v’ in [k] to be selected with probability k − . Given a vector of
+        qv describing the fraction of inputs that map to v, let Qv be a vector of random variables
+        associated with corresponding coin flips with each of them taking value qv with probability
+        k − and 0 with the remaining 1 − k − . The expected number of points selected is k 1− . The
+        experiment repeats until the number of points selected is within some standard deviations
+               1−
+        say c.k 2 of the mean k 1− . Let’s first analyze the number of inputs selected corresponding
+        to the points selected in the process without the size requirement on number of points.
+            We are interested in the fraction of inputs that get to be Yes inputs as a result of being
+                                                                P
+        selected during the coin flipping process. Let QY es = v Qv . So
+                        X            X
+            E[QY es ] =    E[Qv ] =     qv k − = k − .                                            (1)
+                         v              v
+
+        In this experiment Qv are independent (but not necessarily identically distributed) non-
+        negative random variables. Consequently QY es obeys the following concentration bound[7]
+        around its mean
+                                                             
+                                                     P−t2
+                                                        E[Q2
+                                X                  2       v]
+           P rob [ (E[QY es ] −   Qv ) ≥ t ] ≤ e      v                                      (2)
+                                 v
+
+                                                                                    h−1
+        Since by the regularity property from Lemma 19 we have qv ≤ 4                     for all v ∈ [k]
+                                                                                    k
+           X                 X                    X                   X  4h−1 2     h−1 2
+                                                                                       4            42h−2
+                     2           2 −       −              2    −                  −
+              E[Qv ] =     qv k = k            qv ≤ k                      =k k·                 = 1+
+            v            v                   v              v
+                                                                     k                   k          k
+                                                                                  
+                                                                               −t2 
+                                                          P−t2 2               2h−2        −t2 k1+
+                                                        2    E[Qv ]         2 4 1+
+            =⇒ P rob [ (E[QY es ] − QY es ) ≥ t ] ≤ e      v           ≤e      k       = e 2·42h−2
+
+        Consequently,
+                                                      −t2 k1+
+           P rob [QY es ≤ E[QY es ] − t ] ≤ e 2.42h−2                                                       (3)
+
+           Set t = 2k1  for the event Bad0 = [QY es ≤ E[QY es ] − t ] = [QY es ≤ 2k1  ].
+                                        
+                                       1       −k1−
+           pBad0 = P rob QY es ≤  ≤ e 8.42h−2                                                              (4)
+                                     2k
+
+           Now consider the following transformed process in which the experiment repeats until
+        number of points selected is within some fixed deviation g from the mean. Let the set of
+        points be A. Depending on the count of number of points in A selected, if the count falls
+Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi                                                             15:21
+
+
+below k 1− a few more points are uniformly randomly selected from [k] \ A to obtain a set
+of size k 1− and likewise if the number is larger than k 1− the required number of points
+are uniformly randomly discarded from the set. Clearly, this process doesn’t discriminate
+against any point in [k] and so generates a uniformly random subset of size exactly k 1− from
+                        00
+[k]. Let call this set A , it shall be our final set of size k 1− . Let pBad be the probability
+that the fraction of inputs associated with the set of points in A00 is less than 6k1  . For the
+intermediate set A let U be the event [k 1− − g ≤ |A| ≤ k 1− + g]. Then,
+                           P rob(Bad0 ∩ U )   P rob(Bad0 )
+     P rob [Bad0 | U ] =                    ≤                                                               (5)
+                               P rob(U )       P rob(U )
+
+   Since |A| is binomially distributed with (n, p) = (k, k − ), seen as a sum of independent
+                                                     1−
+non-negative random variables, for a deviation g ≈ 2k 2 we have the following concentration
+guaranteed by (2)
+                    h           1−                   1−
+                                                          i
+   P rob(U ) = P rob k 1− − 2k 2 ≤ |A| ≤ k 1− + 2k 2 ≥ 0.8                              (6)
+
+                                                  −k1−
+By (4) it follows that P rob(Bad0 ) ≤ e 8.42h−2 and together with (6) and (5) this implies
+                           5 −k2h−21−
+
+     P rob [Bad0 | U ] ≤     e 8.4                                                                          (7)
+                           4
+the chance that SYAes is small is exponentially small. Now consider the transformation of A to
+A00 . Note that whenever new points are added to A or some points in A are discarded so as
+to obtain A00 i.e a uniformly random choice of a set of exact size k 1− the change from SYAes
+       00
+                                                                                        4h
+to SYAes is at most g. maxv qv . But by regularityproperty
+                                                          given by Lemma 19, qv ≤ k . So
+                           h
+     00                            1−
+                                         4h         4h             4h
+ |SYAes | − |SYAes | ≤ g. 4k ≈ k 2        k   =    1−     =       1−
+                                                                         1
+                                                                         k
+                                                                                                           9h
+                                                                              ≤ 3k1  for k > 242h at  = log k.
+                                                  k 2 +       k    2
+
+The resulting set A00 will then
+                             h always
+                                                            1      1      1            A       1
+                                          i size at least 2k − 3k  = 6k whenever QY es > 2k .
+                                        have
+                                  00
+                                        1                       1                0
+This implies pBad = P rob QA                            A
+                                Y es ≤ 6k ≤ P rob QY es ≤ 2k = P rob [Bad | U ] and hence
+          −k1−
+≤ 54 e 8.42h−2 .
+                                                                               −k1−         242h−9h
+                           9h                              5 8.42h−2
+     For k > 242h and  = log k it can be seen that pBad ≤ 4 e       ≤ 54 ( 1e 24h−1 ) ≤ 228h
+                                                                                           1
+                                                                                              ≤
+ 1
+10 , ∀h ≥ 1.                                                                                  J
+
+
+ B         Nečiporuk via Function Composition
+Consider the composition of two boolean functions f : {0, 1}a → 0, 1 and g : {0, 1}b → {0, 1}.
+Let f be a hard function in the sense that any non-deterministic branching program computing
+f requires size at least 2a/2 . Such functions are guaranteed to exist by a simple counting
+argument. Fix g to be any function such that it does not take a constant value when all but
+any one of its b input bits are set.
+
+I Lemma 20. Any non-deterministic branching program solving f ◦ g has size at least b2a/2 .
+
+Proof. Let there be a non-deterministic branching program solving f ◦ g of size s. For each
+of the a copies of g in the composition f ◦ g pick the least queried input bit from amongst
+each group of b input bits that correspond to a single copy of g, then set all remaining b − 1
+variables in this input group to any value and reconnect the outgoing edges amongst the
+remaining states appropriately. The resulting collapsed branching program has size at most
+s
+b . But recall that g has the property that fixing b − 1 of its input bits doesn’t make the
+
+
+
+
+                                                                                                                   CCC 2018
+15:22   Hardness of Function Composition for Semantic Read once Branching Programs
+
+
+        function a constant. Thus the resulting collapsed branching program has to have size at
+        least that required for computing f , that is 2a/2 . Therefore the original non-deterministic
+        branching program must have size at least s ≥ b2a/2 .                                      J
+
+           Let g = ⊕ be the parity function on b bits. The input to f ◦ ⊕ is the description of f ,
+        plus a vector of ab bits (the input to f ◦ ⊕). The input length is 2a + ab. Setting a = log n
+        and b = logn n , the input length is 2n. By the above lemma, the size of a branching program
+                                                                              log n 
+                                                                                           n3/2
+        required to solve the composition f ◦ ⊕ is at least b2a/2 = logn n 2 2           = log n . This
+        lower bound is also known to be the best achievable by Nečiporuk as shown by Beame and
+        McKenzie in [5].                               
+                                                      2
+            By essentially similar means an Ω logn2 n lower bound can be shown for deterministic
+        branching programs. Consider deterministic branching programs solving f ◦ g where f is now
+        a hard function in the sense that any deterministic branching program computing f requires
+                       a
+        size at least 2a (once again such functions are guaranteed to exist by counting argument).
+        Just as before, fix g = ⊕ to be the parity function (or any function that is not constant
+        when all but any one of its input bits are set.) A similar argument shows that any branching
+                                                          a
+        program solving f ◦ ⊕ requires size at least b 2a . Set a = log n and b = logn n to obtain an
+           2 
+        Ω logn2 n lower bound.
+
+
+         C                                     ~
+                The lower bound holds for most F
+        We now argue that for most vectors of 4-invertible functions F~ , T reeF~ does not have a small
+        branching program. We show that the probability that a uniformly randomly chosen F~
+        has a small branching program is at most pBad + 21r ≤ 227h    1
+                                                                         . First, let #L = 2|LF~ | be the
+        total number of labels. Recall that |LF~ | is the number of bits needed to encode a label and
+        that the number of bits saved in our alternate      encoding
+                                                                      from the proof of Theorem 3 is
+                                                           1
+        (1 − pBad )[log(1/p) − |LF~ |] = (1 − pBad ) log p·#L .
+            Note that for a uniformly randomly chosen F~ the probability that it has a small branching
+        program is at most the chance that Bad(F~ ) holds plus the chance that Bad(F~ ) doesn’t hold
+        and there exists a label L that is consistent with F~ (in other words a label obtained via
+        lemma 17 as a guaranteed consequence of F~ having a small branching program).
+
+        PrF~ [∃ a small BP solving T reeF~ ]
+                 ≤ PrF~ [Bad(F~ ) ∪ [¬Bad(F~ ) ∩ ∃ a label L consistent with F~ ]
+                ≤ pBad + PrF~ [¬Bad(F~ ) ∩ [∃ a label L that is consistent with F~ ]] (by Union bound)
+                ≤ pBad + PrF~ [∃ a label L that is consistent with F~ ]                               (since
+        P (A ∩ B) ≤ min{P (A), P (B)})
+                ≤ pBad + #L · maxL PrF~ [ label L is consistent with F~ ]                (by Union bound)
+                ≤ pBad + p.#L
+        We have shown in the proof of theorem 3 that the number of bits saved in our alternate
+        encoding is is at least r. So,
+                           1               1
+        (1 − pBad ) log( p·#L ) ≥ r =⇒ p·#L    ≥ 2r/(1−pBad ) ≥ 2r =⇒ p · #L ≤ 21r .
+        Consequently it follows that:
+                              PrF~ [∃ a small BP solving T reeF~ ] ≤ pBad + 21r
+        Now note that the proof of Lemma 7 (see Appendix A) actually shows that pBad ≤ 2−28h .
+                                                              1
+        As a result, PrF~ [∃ a small BP solving T reeF~ ] ≤ 228h   + 21r ≤ 227h
+                                                                             1
+                                                                                . (the last inequality
+                            6h     6h
+                                     log k
+        follows since r = 2  = 2 9h       ≥ 26h+2 ). Thus we can conclude that most vectors of
+        4-invertible functions in fact do not have small branching programs.
+

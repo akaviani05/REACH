@@ -1,0 +1,81 @@
+\newif\ifanon\anonfalse
+\newif\ifnotes\notesfalse
+
+\documentclass[11pt,letter]{article}
+
+\input{preamble}
+\input{latexdefs}
+
+\title{Catalytic Tree Evaluation from Matching Vectors}
+
+\ifanon
+    \author{}
+    \date{}
+\else
+    \author{Alexandra Henzinger\thanks{Email: \texttt{amh@cs.stanford.edu}. Supported by the NSF Graduate Research Fellowship under Grant No. 2141064, a MIT EECS Great Educators fellowship, gifts from Apple, Google, and Meta, and NSF CNS-2054869.}\\MIT, Stanford
+    \and
+    Edward Pyne\thanks{Email: \texttt{epyne@mit.edu}. Supported by the NSF Graduate Research Fellowship.}\\MIT
+    \and
+    Seyoon Ragavan\thanks{Email: \texttt{sragavan@mit.edu}. Supported by Amazon Research Awards and NSF CNS-2534400, and in part by Jane Street. SR's access to ChatGPT Pro was supported by the UK AISI alignment project and the Simons Institute for the Theory of Computing, and his access to Claude Max was supported by Jane Street.}\\MIT}
+    \date{\today}
+\fi 
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    We give new algorithms for tree evaluation (S. Cook et al. TOCT 2012) in the catalytic-computing model (Buhrman et al. STOC 2014). Two existing approaches aim to solve tree evaluation (\tep) in low space: on the one hand, J. Cook and Mertz (STOC 2024) give an algorithm for \tep running in super-logarithmic space $O(\log n\log\log n)$ and super-polynomial time $n^{O(\log\log n)}$. On the other hand, an earlier algorithm of J. Cook and Mertz (STOC 2020), run on a catalytic tape, solves \tep in logarithmic $O(\log n)$ free space and polynomial time, but with polynomial $O(\sqrt{n})$ catalytic space.
+
+    We show that the latter result can be improved. We give a catalytic algorithm for \tep with logarithmic $O(\log n)$ free space, polynomial runtime, and subpolynomial $2^{O(\log^\eps n)}$ catalytic space (for any $\eps > 0$). Our result also implies an improved simulation of time by \textit{catalytic} space, via the reduction of Williams (STOC 2025).
+    
+    Our \tep algorithm comes from a framework, inspired by private information retrieval, that generically reduces tree evaluation to two combinatorial objects: matching-vector families and \emph{decoders} (a new object we define that closely resembles decoding polynomials). These ingredients' parameters directly govern an algorithm's resources: the vectors' dimension determines its catalytic space, and the decoder's sparsity determines its free space and runtime. In addition to enabling our new algorithm, this framework explains existing tradeoffs, for example why the Cook--Mertz algorithm needs super-logarithmic space but no catalytic tape. It also lets better matching-vector families or decoders plug in directly to give better algorithms.
+\end{abstract}
+
+\thispagestyle{empty}
+\newpage
+\thispagestyle{empty}
+\tableofcontents
+\newpage 
+\pagenumbering{arabic}
+
+\input{intro}
+\input{overview}
+\input{prelims}
+\input{tree}
+\input{timespace}
+
+\section{Statement on AI Use}
+
+\begin{flushleft}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l@{\qquad}c@{}}
+\textbf{Activity} & \textbf{AI used} \\
+Asking the research question & No \\
+Coming up with the approach & No \\
+Proof development & Yes \\
+Writing and exposition & Yes \\
+Checking for bugs & Yes \\
+Other supporting tasks & Yes \\
+\end{tabular}
+\end{flushleft}
+
+\begin{sloppypar}
+\paragraph{Details (elaborating on the points above).} 
+The ideation and writing of the first version of this paper took place without the use of any AI tools. 
+We later had the idea of using weak $A$-decoding polynomials (\Cref{def:weakdecpoly}) to make our presentation cleaner and more modular, and used Google Gemini to work out some of the details. 
+Later, we asked GPT-6 Astra to simplify this even further, and it suggested the notion of $A$-decoders (\Cref{def:adecoderintro}). Finally, to incorporate these changes and add exposition explaining our techniques, we used GPT-6 Astra and Claude (Opus 5, Opus 5.5, and Fable 5). This included drafting some proofs. We also used these models for proofreading.
+\end{sloppypar}
+
+\ifanon
+\else
+\section{Acknowledgements}
+AH and SR thank Vinod Vaikuntanathan for encouraging this work and for helpful discussions. We also thank James Cook, Ian Mertz, Gregory Meyer, and Ryan Williams for useful discussions, and anonymous reviewers for helpful feedback on earlier versions of this paper.
+\fi
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+\appendix
+
+\input{app}
+
+\end{document}

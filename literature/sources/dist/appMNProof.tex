@@ -1,0 +1,14 @@
+\section{\texorpdfstring{Remaining part of Proof of \cref{thm:PlMinWtPM}}{Remaining part of Proof of Theorem~\ref{thm:PlMinWtPM}}}\label{app:MNProof}
+\PlMinWTPM*
+\begin{proof}
+	Now, consider an extra block of catalytic space consisting of $100m\log m$ bits. A compress or compute algorithm to compute a min-weight perfect matching is as follows (this is a careful adaptation of \cite{ACD}'s reduction from weighted decision to weighted search):
+	\begin{enumerate}
+		\item  Let $free\gets 0$ be the amount of free space available to us from the catalytic tape.
+		\item Read the first $10m\log m $ bits after $free$ number of bits on the catalytic tape, as a weight assignment: $W(e_1),\ldots,W(e_m)$, $W:E\to[m^{10}]$. Check if the weight assignment $\hat W=MW_{input}+W$ min-isolates a perfect matching in $G$ (use the counting oracle to do this, done in \cite{ACD}), where $M = nm^{10}$ is a large constant.
+		\item Suppose $\hat W$ is indeed a min-isolating weight assignment. Then output the unique min-weight matching w.r.t $\hat W$, as the set of edges on deleting which the minimum value changes (done in detail in \cite{ACD}) and go to step $5$ for reconstructing the catalytic tape.
+		\item Suppose $W$ is not isolating, then we find a threshold edge $e_i$ (use \cite{ACD}), and replace $W$ with $(freespace,i,W(e_1),\ldots,W(e_{i-1}),W(e_{i+1}),\ldots,W(e_m))$ where $free\gets free+9\log m$ is currently the number of free bits available (which is $10m\log m-\log m-10(m-1)\log m$), and $freespace$ is just $free$-many bits available to us for any computation. At this stage, either $free\le 100m\log m-10m\log m$ or not. If $free\le 90m\log m$, repeat from step $2$. Otherwise do the following:
+		      Using the oracle for weighted counting as a decision oracle, search for a min-weight perfect matching using self-reducibility of matching. Clearly, self-reduction requires to store $m$ edges, i.e. uses at most $m\log m$ space. This can be done in the $freespace$. Finally go to step $5$ to reconstruct the catalytic tape.
+		\item To reconstruct the catalytic tape, we decompress the weight assignments backwards, i.e, consider the first $\log m+10(m-1)\log m$-bits after the $freespace$ ($free$ number of bits): $(i,W(e_1),\ldots,W(e_{i-1}),W(e_{i+1}),\ldots,W(e_m))$. Compute the weight of the threshold edge $e_i$ (\cite{ACD}), and replace it with $(W(e_1),\ldots,W(e_i),\ldots,W(e_m))$ and subtract $free\gets free-9\log m$. Repeat this process, until $free=0$, i.e. when the catalytic tape has finally been restored.
+	\end{enumerate}
+	To fill in the details, we refer \cite{ACD}. The above clearly requires $\mcO(n\log^2 n+m\log n)=\mcO(n\log^2 n)$ catalytic space, and runs in polynomial time. Thus, we have the result.
+\end{proof}

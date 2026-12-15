@@ -1,0 +1,2514 @@
+                                                 Frontier Space-Time Algorithms Using Only Full Memory
+                                                      Petr Chmel∗                                      Aditi Dudeja†
+                                                   Charles University                           The School of Data Science
+                                                chmel@iuuk.mff.cuni.cz                 The Chinese University of Hong Kong, Shenzhen
+                                                                                                aditidudeja@cuhk.edu.cn
+                                                               Michal Koucký‡                               Ian Mertz‡
+arXiv:2602.21089v1 [cs.DS] 24 Feb 2026
+
+
+
+
+                                                              Charles University                         Charles University
+                                                          koucky@iuuk.mff.cuni.cz                    iwmertz@iuuk.mff.cuni.cz
+                                                                                     Ninad Rajgopal‡
+                                                                                    Charles University
+                                                                                 ninad@iuuk.mff.cuni.cz
+
+                                                                                      February 25, 2026
+
+
+                                                                                            Abstract
+                                                    We develop catalytic algorithms for fundamental problems in algorithm design that run in
+                                                polynomial time, use only O(log(n)) workspace, and use sublinear catalytic space matching the
+                                                best-known space bounds of non-catalytic algorithms running in polynomial time.  √
+                                                    First, we design a polynomial time algorithm for directed s-t connectivity using n 2Θ( log n)
+                                                catalytic space, which matches the state-of-the-art time-space bounds in the non-catalytic set-
+                                                ting [BBRS98], and improves the catalytic space usage of the best known algorithm [CP26].
+                                                Furthermore, using only O(log(n)) random bits we get a randomized algorithm whose running
+                                                time nearly matches the fastest time bounds known for space-unrestricted algorithms.
+                                                    Second, we design polynomial time algorithms for the problems of computing Edit Distance,
+                                                                                                                                          √
+                                                Longest Common Subsequence, and the Discrete Fréchet Distance, again using n 2Θ( log n)
+                                                catalytic space. This again matches non-catalytic time-space frontier for Edit Distance and
+                                                Least Common Subsequence [KHO21].
+
+
+                                         Contents
+                                         1 Introduction                                                                                      2
+                                           1.1 Catalytic Computation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+                                           1.2 Sublinear-Space Polynomial-Time Algorithms . . . . . . . . . . . . . . . . . . . . . . 3
+                                           1.3 Our Results . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+                                           1.4 Proof Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+                                           1.5 Future Work . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+                                            ∗
+                                              Partially supported by the Grant Agency of the Czech Republic under the grant agreement no. 24-10306S, by
+                                         GAUK project No. 70924 and by Charles Univ. project UNCE 24/SCI/008.
+                                            †
+                                              This work was initiated while the author was affiliated with the University of Salzburg. This project has re-
+                                         ceived funding from the European Research Council (ERC) under the European Union’s Horizon 2020 research and
+                                         innovation programme (grant agreement No 947702)
+                                            ‡
+                                              Partially supported by the Grant Agency of the Czech Republic under the grant agreement no. 24-10306S and
+                                         by Charles Univ. project UNCE 24/SCI/008.
+
+
+                                                                                                 1
+2 Preliminaries                                                                                       12
+  2.1 Catalytic Model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   12
+  2.2 Function Statements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     13
+  2.3 Pairwise Independent Hash Functions . . . . . . . . . . . . . . . . . . . . . . . . . .         13
+  2.4 Modular Arithmetic . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      14
+
+3 Pushing Flow Through Walks                                                                          14
+
+4 STCONN via Graph Decomposition                                                                      17
+  4.1 Long Walks via Graph Sparsification . . . . . . . . . . . . . . . . . . . . . . . . . . .       18
+  4.2 Short Walks via Color Classes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     20
+  4.3 Final Algorithm . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   21
+
+5 Constructing Representative Multisets for Directed Graphs                                           23
+
+6 Edit Distance, Longest Common Subsequence and Discrete Fréchet Distance                         26
+  6.1 Grid graphs reachability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+  6.2 Computing edit distance, LCS and discrete Fréchet distance . . . . . . . . . . . . . . 33
+
+A Catalytic Technicalities                                                                            41
+
+
+1     Introduction
+1.1   Catalytic Computation
+Recently, a new paradigm for space-bounded computation called catalytic computing has received a
+great deal of attention. In short, a catalytic machine is one whose memory is almost completely full
+with arbitrary data at the start; while it may freely use this full memory, known as catalytic space, in
+a read-write manner as with ordinary space, it must restore the initial data to the catalytic memory
+at the end of the computation. Catalytic computing was defined by Buhrman, Cleve, Koucký, Loff,
+and Speelman, in [BCK+ 14], who showed that the addition of polynomial catalytic space to a
+log-space machine gives it significant power, more so even than non-determinism, randomness, or
+both.
+    Since then there have been a host of results regarding the catalytic model, such as structural
+results [BKLS18, GJST19, DGJ+ 20, CM22, CLMP25, KMPS25], placing further problems into
+the model [Pyn25, AM25, AFM+ 25, AAV26], and alternative catalytic models [BDS22, GJST24,
+FMST25, BFM+ 25, BDRS25, CGM+ 25] (see surveys of Koucký [Kou16] and Mertz [Mer23] for
+more background). Furthermore, the techniques of using full memory were also used in the con-
+text of ordinary space-bounded computation, giving rise to a novel paradigm for derandomiza-
+tion [DPT24, LPT24, DPTW25, GTS25] as well as shedding new light on the relationship of space
+and time [CM20, CM24, Wil25, Sha25].
+    While all problems in NL are computable in polynomial time CL (i.e., the class of problems
+computable by a log-space machine with polynomial catalytic space), the approach of [BCK+ 14]
+incurs a large overhead in both time and catalytic space. In response to this, there been a recent
+focus, responding to a question posed by Mertz [Mer23], of truly efficient catalytic algorithms whose
+time and catalytic space usage are both comparable to the best known results in the non-catalytic
+setting. Cook and Pyne [CP26] showed that connectivity in graphs (STCONN) can be solved in
+quadratic time using linear catalytic space; they also show a similar result for estimating random
+walks. These algorithms are conceptually simple enough to be implemented in practice—to wit,
+
+                                                   2
+they are only a poly(log(n)) factor slower than breadth-first search—and redevelop pre-existing
+techniques from the catalytic literature in new and streamlined ways.
+    In this work we push the algorithmic frontier of connectivity and other problems, by asking
+whether we can capture the best space-time algorithms, namely those using (reasonable) polynomial
+time and sublinear space, entirely within the catalytic paradigm.
+
+1.2   Sublinear-Space Polynomial-Time Algorithms
+Connectivity is an extremely fundamental primitive in graph algorithms, both in theory and in
+practice. In complexity theory the many variants of STCONN characterize logspace and their
+adjacent classes, while on the algorithmic side there has been an extensive history of studying its
+space, time, space-time trade-offs and heuristics.
+    While the straightforward DFS and BFS algorithms for STCONN use linear time in the number
+of edges, the space requirement for these algorithms is linear in the number of vertices. In contrast,
+Savitch’s theorem shows that this problem can be solved in O(log2 (n)) space and time nO(log(n))
+[Sav70]. To meet both conditions, i.e. run in polynomial time and use sublinear space, a result by
+Barnes, Buss, Ruzzo, and Schieber [BBRS98] gives space complexity Θ √nlog(n) .
+                                                                           2 (    )
+    Except for restricted graph classes [AL98, KKR08, RTV06, Rei08], no better results are known.
+Furthermore, the algorithm of [BBRS98] can be implemented in a restricted model of computation
+called Node Naming Jumping Automata on Graphs (NNJAG), for which we have a matching space
+lower bound in the polynomial time regime due to Edmonds, Poon, and Achlioptas [EPA99], even
+for probabilistic algorithms.
+    There are also a number of fundamental algorithmic questions which reduce to connectivity,
+including Edit Distance (ED), Longest Common Subsequence (LCS), and Discrete Fréchet Dis-
+tance (DFD). The first two, which quantify how close two strings are in various ways, are very
+well-studied problems with applications in various areas such as data analysis, computational bi-
+ology, and text processing [BEG+ 18, ABW15, AKO10a, AO09, BI15, AHWW16, AR18, ACS06,
+ADG+ 03, AGMP13, AK07, AK08, BLMZ10, BES06, BS19, BK18, BGSW16, BK15]. Meanwhile,
+DFD has been studied extensively in computational geometry, motivated by applications such as dy-
+namic time-warping [KP99], matching of time series in databases [KKS05], and analysis of moving
+objects [BBG08, BBG+ 11].
+    For ED and LCS, the classic dynamic programming algorithms need linear space, and similarly
+for DFD, the original dynamic programming algorithm of Eiter and Mannila [EM94] takes O(mn)
+time (where m and n are numbers        of vertices
+                                                     of the polygonal chains); this was subsequently
+                                  mn log log(n)
+improved to O(n) space and O        log(n)        time by Agarwal et al. [AAKS14]. On the other hand,
+if we allow for nO(log(n)) runtime, then we can solve these problems in O(log2 n) space via a reduction
+to STCONN. With regards to space-time results, their respective reductions to STCONN involve a
+quadratic blowup in the input size n, which would render the result of [BBRS98] useless; however, a
+recent work of Kiyomi, Horiyama, and Otachi [KHO21] gives a polynomial time algorithm for LCS
+and ED using Θ √nlog(n) space. While better algorithms are known in the approximation and/or
+                 2 (       )
+streaming regimes [CGK16, AKO10b, SS13, CFH+ 21], any improvements for these problems beyond
+the STCONN threshold seem firmly out of reach [CFH+ 21].
+
+1.3   Our Results
+In this work, we develop polynomial-time algorithms using catalytic space that matches the       √n
+                                                                                              2 (
+                                                                                               Ω  log(n))
+
+space-bound frontier for polynomial-time algorithms that solve the aforementioned problems, with
+
+                                                  3
+all the space being borrowed from full memory except for O(log n) bits.
+   We begin with STCONN, where additionally O(log(n)) random bits are sufficient to nearly
+match the time bounds of the best space-unrestricted algorithms.
+
+Theorem 1.1 (Sublinear catalytic space algorithms for STCONN). There exists a determin-
+istic algorithm solving STCONN on n-vertex graphs in time poly(n), space O(log(n)), and catalytic
+space Ω √nlog(n) .
+       2 (      )
+    Furthermore, for every ϵ > 0, there is a randomized algorithm that runs in time O(|E| · n2+ϵ )
+given O(log(n)) random bits which uses the same space (both ordinary and catalytic) as the deter-
+ministic algorithm.
+
+     The randomized algorithm only makes one-sided errors, where it always answers correctly when
+s is not connected to t in G. As such, the deterministic algorithm stated above is obtained by direct
+derandomization within the same space, i.e., by going over all possible random strings and accepting,
+if at least one of them makes the randomized algorithm accept. Our algorithms also improve on
+the Õ(n) (or the Õ(n2 )) catalytic space bound observed by the randomized (or deterministic)
+algorithms from [CP26], achieving a sublinear bound in both cases.
+   Next, we extend this result to ED, LCS, and DFD, by designing catalytic algorithms that exploit
+the special graph structure underlying the problems. To the best of our knowledge, no sublinear
+space algorithm was known for DFD even without the catalytic restriction.
+
+Theorem 1.2 (Sub-linear catalytic space algorithms for ED, LCS, and DFD). There exist
+deterministic algorithms for ED, LCS, and DFD which use time poly(n), space O(log(n)), and
+catalytic space Ω √nlog(n) .
+                2 (       )
+    Furthermore, the running time of our algorithm for DFD is O(n4+ε ), for any ϵ > 0, if all the
+distances of the points are integers from the range {0, . . . , poly(n)}.
+
+    We do not know what is the exact running time of our algorithms for edit distance and longest
+common subsequence as it depends on the running time of a log-space procedure1 for conversion
+between Chinese remainder representation and the usual binary representation of integers [HAB02].
+    To the best of our knowledge, no sublinear space algorithm was known for DFD even without
+the catalytic restriction. However, we note that such a theorem can be derived via the reduction to
+STCONN and existing results: Chakraborty and Tewari [CT17] give a polynomial time algorithm
+for STCONN in directed layered planar graphs requiring O(nε ) space which we can directly plug
+in to obtain a deterministic algorithm for DFD that uses time poly(n) and space O(nε ).
+    This result is incomparable to our catalytic algorithm, as it uses less space overall but signifi-
+cantly more free memory. We also note that the results on grid-graph reachability of Allender et
+al. [ABC+ 06] are not sufficient for our purposes as in the process of reducing DFD to grid reach-
+ability, some instances can have both multiple sources and multiple sinks. Moreover, the grids we
+consider are NL-complete as opposed to the planar grids considered in [ABC+ 06] which are not
+known to be NL-complete.
+    Independently, Edenhofer [Ede26] considered catalytic space-work space tradeoffs for STCONN
+using techniques similar to ours and obtained incomparable results.
+   1
+     The running time for this procedure was not explicitly calculated and it boils down to the running time of a
+highly sophisticated log-space algorithm for multiplying n integers of O(log n) bits each.
+
+
+
+
+                                                       4
+1.4     Proof Overview
+Our technique will primarily rely on the structure of two different STCONN algorithms: first, the
+sublinear-space polynomial-time algorithm of Barnes et al. [BBRS98] in the non-catalytic world;
+and second, the recent polynomial-time algorithm of Cook and Pyne [CP26] using linear catalytic
+space. We merge their approaches using analysis from other areas of catalytic computing, as well
+as incorporating new graph tools for overcoming one of the core barriers that arises in the approach
+of [BBRS98], to resolve the case of STCONN. Lastly, we use a common framework to attack ED,
+LCS, and DFD, working on an implicit grid graph whose structure will allow us to focus on small
+subgraphs and thus keep our space small.
+
+1.4.1    Previous algorithms for STCONN: [BBRS98] & [CP26]
+Long and Short Paths Framework ([BBRS98]). The starting point for Theorem 1.1 is the
+deterministic algorithm by [BBRS98]. For any parameter λ, [BBRS98] constructs a representative
+set of vertices U ⊂ V of size roughly n/λ such that, if any pair u is connected to v in G by a
+path ρu,v = (u, p1 , . . . , pL , v), then there exists a sequence of vertices ρ̃u,v = (u, w1 , . . . , wL′ , v), such
+that each wi is in U , and consecutive vertices in ρ̃u,v are connected by a path of length at most λ.
+This provides a sparsification H = (U, EU ) of G that still preserves connectivity within G: (si , sj )
+is in EU , if and   only if there exists a path of length λ from si to sj in G. Thus by setting λ to
+        √        
+     O     log(n)
+be 2               , storing U in the workspace suffices to decide STCONN efficiently, if one can, in
+polynomial time and n/λ workspace,
+
+    • construct the representative set U ;
+
+    • check if (si , sj ) forms an edge in the sparsified graph H, through a “short path” algorithm
+      that checks for connectivity over paths of length λ in G; and
+
+    • using this short-paths algorithm as a sub-routine, find a “long path” in H, say w1 , . . . , wL′ ,
+      such that the distances from s to w1 , and from wL′ to t are at most λ in G.
+
+To construct the set U , [BBRS98] employs a breadth-first search (BFS) from s to partition the
+vertices into λ candidate sets U1 , . . . , Uλ , where intuitively each Ui contains the vertices at distance
+i, i + λ, . . . , i + ⌊n/λ⌋ · λ from s in the BFS-tree. Each Ui is a representative set by design, and by
+a simple averaging argument one of these sets, which we choose to be our true representative set,
+has at most n/λ vertices. Thus if our “short paths” algorithm can test whether two nodes are at
+distance exactly λ, the vertices and edges of our sparsified graph H can be computed in polynomial
+time and |U | = O(n/λ) space using BFS; this gives us our “long paths” algorithm.
+     To check if vertices u and v are connected by a path of length λ in G, [BBRS98] interpolate
+between ordinary BFS and the recursive approach by Savitch [Sav70]. As a first step to reduce
+the space, they arbitrarily partition set V into λ color classes, each of size n/λ, and look only for
+u–v paths which traverse over a fixed sequence of λ + 1 (possibly repeatable) color classes, where
+the first class contains u and the last class contains v. This is achieved by a basic BFS algorithm,
+iteratively computing connectivity between consecutive color classes in the sequence edge-by-edge
+and only storing the bit-vector of length n/λ of which nodes in the current color class are reachable
+from u.
+     By looping over all possible sequences of color classes this discovers every possible path of
+length                                                                λ
+     √ λ; however, the runtime of this procedure is at least λ , which is superpolynomial when λ
+       log(n)
+is 2             as desired. Taking inspiration from Savitch’s recursive algorithm, they instead choose
+
+
+                                                          5
+a middle color class and test connectivity from the first color class, i.e. the one containing u,
+to this middle class and then from this middle class to the final class containing v. Such a test
+reduces connectivity of distance λ to 2λ tests of distance√λ/2, and recursively this gives a runtime
+of (2λ)log λ instead, giving us our final choice of λ = 2O( log(n)) .
+    We aim to design a polynomial time algorithm for STCONN which uses only O(log(n)) workspace
+and O(n/λ) catalytic space. The first issue with adapting their approach is that storing U requires
+O(n/λ) clean workspace, which we cannot afford. Furthermore, even if one generates U in low-
+space, it is unclear how to construct catalytic algorithms for computing long and short paths that
+satisfy our time-space requirements. With regards to the second issue, we now turn to the catalytic
+algorithm of Cook and Pyne [CP26], using O(log(n)) workspace and Õ(n) catalytic space, which
+gives us an initial clue for our subroutines.
+
+Connectivity via Propagating Sums ([CP26]). In a word, the Cook-Pyne algorithm imple-
+ments a catalytic version of BFS. To illustrate their main ideas, consider a layered graph G with
+n layers of n vertices each, with edges only going between consecutive layers, and we want to test
+connectivity between s in the first layer and t in the last. We describe an algorithm using Õ(n2 )
+catalytic space, which is linear in the number of vertices of G (of course their algorithm works on
+arbitrary graphs, albeit with slightly less efficiency than in the layered case).
+    Let R := Z/2m Z be the ring of integers modulo 2m , for some m which we fix shortly. Their
+algorithm first allocates n2 registers r1,1 . . . rn,n on the catalytic tape, with each ri,j being assigned
+to corresponding node vi,j in G, and let their initial contents be τ1,1 . . . τn,n ∈ R; this gives a total
+catalytic memory of n2 · m bits. They start by “pushing” the value of r1,j through all its outgoing
+edges to the second layer, in particular by adding τ1,j to each node v2,j ′ connected to v1,j . They
+then push the values of the r2,j nodes forward to the third level, where now each r2,j has not just
+τ2,j but also any value added to it in the previous round.
+    Repeating this procedure for all layers i in turn, we obtain some final value σ which arrives
+at the vertex (n, t) at the end of this process. They reset all catalytic memory by performing a
+“reverse edge push”, i.e. repeating the whole procedure but with subtraction and in reverse, thus
+getting back τi,j in each register ri,j . Finally, they repeat the entire algorithm but with the register
+r1,s for the source incremented by 1, collecting the value σ ′ at the vertex (n, t) and resetting as
+before.
+    For each pair of nodes (v1,i , vn,j ) in the first and final layer respectively, let Γi,j be the collection
+of paths between them. By linearity, the net result of our first forward push before resetting is
+                                            X X X
+                                rn,j +=                       τk,ℓ ( mod 2m )
+                                                i∈[n] P ∈Γi,j vk,ℓ ∈P
+
+because each value τk,ℓ is added forward along the path P . In particular this holds for t, which
+gives us our σ value, while the same argument in the second forward push gives
+                                                                 
+                       X X X                     X         X
+               σ′ =                  τk,ℓ  +      1 +       τk,ℓ  ( mod 2m )
+                         i̸=s P ∈Γi,t vk,ℓ ∈P                P ∈Γs,t    vk,ℓ ∈P
+
+
+Hence σ ′ − σ is exactly |Γs,t | (mod 2m ), i.e. the number of paths from s to t modulo 2m .
+    When 2m > σ ′ − σ this resolves the connectivity between s and t and even accurately counts
+the exact number of s–t paths. However, the number of paths can be as large as O(nn ), and setting
+each register size to be of size m = Õ(n) increases the catalytic space as well as the run-time by a
+
+                                                              6
+factor of at least n. To deal with this, they finish the argument by using the fact that with large
+probability, a random prime p of value poly(n) satisfies σ ′ − σ ̸≡ 0 (mod p) if the number of paths
+is non-zero. Hence, instead of computing over the ring R they compute over the field Fp , thus
+reducing the catalytic space to O(n2 · log n) as required.
+    Assuming one could stitch shorter segments together, we could use this algorithm for the long
+path procedure (putting aside the layered issue) on the graph H of representative nodes. However,
+using this for our short-paths sub-routine would still require the algorithm to push values across
+the edges associated with all the n vertices, necessitating catalytic space of Õ(n).
+
+1.4.2   Our approach for STCONN
+We now move on to our approach. The two conceptual contributions of our work are the follow-
+ing, which we discuss in turn: 1) we adapt the flow-pushing argument of [CP26] to the recursive
+framework of [BBRS98] to get the best of both worlds; and 2) we construct the representative set
+U for the long paths algorithm using tools from the theory of pseudo-randomness in a space and
+time efficient manner.
+
+Merging Recursion and Flows. Assuming we have access to our representative set U , the long
+paths procedure can be handled by the [CP26] algorithm for unlayered graphs, and so we focus on
+finding paths of length λ in G. In combining the flow-based algorithm of [CP26] with the recursive
+approach of [BBRS98], we show both that the catalytic space of [CP26] can be reduced using
+techniques from [BBRS98] and that the space of [BBRS98] can be made catalytic using [CP26].
+    If we want to adopt the recursive structure of [BBRS98], then we cannot use the idea of adding
+1 to the initial vertex and comparing the sums before and after; this would require too much free
+memory and would make it unclear how to “stitch together” the two sides of a recursive call.
+Instead, we take inspiration from previous catalytic algorithms, such as that of Ben-Or and Cleve
+[BC92], which handle arithmetic cancellations in recursion. Our goal will be to count the number
+of paths between any pair of vertices u and v.
+    For ℓ = 1 . . . log(λ), let Γℓu,v be the set of u–v paths of distance exactly 2ℓ . [BC92] give the
+following recursive invariant:
+                                              rv += τu · |Γℓu,v |
+Following [BBRS98], we may consider all possible midpoints for a u–v path of length 2ℓ . Where
+before we simply took ∨w (u →2ℓ−1 w)∧(w →2ℓ−1 v), the crucial insight is that moving to arithmetic
+∨ and ∧, i.e. + and ×, faithfully counts the number of paths in the same way, as any u–w path
+can be paired with any w–v path to give a u–v path:
+                                               X
+                                    |Γℓu,v | =   |Γℓ−1       ℓ−1
+                                                   u,w | · |Γw,v |
+                                               w
+
+Thus utilizing the [BC92] procedure for recursive multiplication, fixing a midpoint w, allows us to
+evaluate this inner product using four recursive calls:
+
+  1. rv −= rw · |Γℓ−1
+                  w,v |                                // rv = τv − τw · |Γℓ−1
+                                                                           w,v |
+
+
+  2. rw += ru · |Γℓ−1
+                  u,w |                                // rw = τw + τu · |Γℓ−1
+                                                                           u,w |
+
+
+  3. rv += rw · |Γℓ−1
+                  w,v |                                // rv = τv + τu · |Γℓ−1       ℓ−1
+                                                                           u,w | · |Γw,v |
+
+
+  4. rw −= ru · |Γℓ−1
+                  u,w |                                // rw = τw (and ru = τu )
+
+
+                                                   7
+Repeating this for all potential midpoints w gives us the outer sum, and hence the invariant above.
+Repeating for every u–v pair, by linearity we arrive at a final value of
+                                          X
+                                    rv +=     τu · |Γℓu,v | ∀v ∈ V
+                                              u
+
+which we take as the recursive invariant for our algorithm. This fits the base case of ℓ = 0, since
+we add ru to rv for each u which has an edge to v, while the analysis of [BC92] shows that it holds
+for ℓ given access to ℓ − 1. Crucially for the catalytic restriction, at the end of each subroutine and
+hence the entire algorithm, ru and rw are left in their original configuration.
+    We now turn to the time of the recursion. The above procedure, looping over all w indepen-
+dently, is the structure of Savitch’s algorithm [Sav70], and so following [BBRS98] we generalize
+our recursive calls to work over choosing middle color classes rather than individual vertices. Once
+again we choose to have λ color classes of size n/λ each, and in making four recursive calls per
+middle color class (rather than the two√from [BBRS98]), our runtime becomes (4λ)log(λ) , which does
+not change our asymptotics for λ = 2 log(n) . Our vectors of length n/λ are entirely catalytic, with
+our free space being only the O(log n) necessary to compute sums and keep track of our runtime.
+    As a final note, to make the analysis of our recursive condition simpler, we use the same recursive
+algorithm for the long paths as well, with some minor interfacing between the two to reflect the
+change in graphs. In the outer algorithm we run for paths of length up to |U |, i.e. maximal length
+paths, but in exchange we remove the color class structure and operate on the entire graph at every
+step. This gives a runtime of 4log |U | = O(n2 ), which is linearly less efficient than [BBRS98] and
+[CP26].
+
+Efficiently Constructible Representative Sets. We return to our final loose end for STCONN,
+which is the construction of the representative set for our long paths algorithm using low space. To
+do this, we use pairwise-independent hash function families Hm,n to construct a family of multisets
+{Uσ }, indexed by σ ∈ {0, 1}(6+ε) log(n) , and prove that with high probability over the choice of σ, a
+multi-set from this family is a representative set for G. For convenience of exposition, we assume
+{Uσ } as a family of sets, and deal with the technical challenges that arise in the STCONN algorithm
+from Uσ being a multi-set in Section 4.
+    Recall (from [Vad12]) that for m ≤ n, Hm,n is a pair-wise independent family of hash functions
+h : [m] → [n] indexed by 2 log(n) bits, such that an h chosen at random from Hm,n maps any pair
+i ̸= j ∈ [m] into [n] independently. Moreover, each hash function can be evaluated on an input
+i ∈ [m], in poly(log(n)) time and O(log(n)) space (see Lemma 2.8 for the formal statement).
+    For the construction, we set m = O(n/λ), and suppose that we sample K = O(log(n)) many
+hash functions h1 , . . . , hK from Hm,n , and consider Uσ as the union of their images, where σ is
+the random seed used to sample them. Using a probabilistic argument in Section 5, we show that
+with high probability over the choice of the h1 , . . . , hK (or σ) the following holds: for every pair of
+vertices u, v from G that are connected by a path of length λ/2, there exists a walk between them
+traversing λ/2 − 1 distinct vertices that visits Uσ .
+    With high probability over σ, Uσ forms a representative set for G, over paths of length λ.
+Indeed, for any u, v that is connected, suppose we break this path into L′ sub-paths of size λ/2.
+By the properties of a “good” Uσ , we see that each sub-path can be replaced by a walk traversing
+λ/2 − 1 distinct vertices and visiting Uσ . The distance between consecutive vertices from Uσ along
+this new path from u to v is at most λ, so Uσ can be used to sparsify G.
+    However, the length of σ is 2K log(n) = O(log2 (n)), and we cannot store this within our
+O(log(n))-sized workspace. As such, we use the well-known technique of reducing randomness by
+
+
+                                                    8
+performing a random walk on a constant-degree explicit expander D, with suitably high expansion
+[AKS87]. In particular, sampling K hash functions using a random walk on D specified over vertex
+set {0, 1}2 log(n) (that describes all of Hm,n ), gives similar guarantees of intersecting with walks, as
+that of picking K hash functions uniformly at random. The number of random bits is now at most
+O(log(n)), and by carefully accounting the values of K, the degree and expansion of D, a seed
+length of (6 + ε) log(n) suffices to describe Uσ .
+    Finally, any vertex in Uσ can be generated, given σ, in poly(log(n)) time and O(log(n)) space.
+This holds from standard explicit constructions of constant-degree expanders, and efficient evalua-
+tion of hash functions in Hm,n .
+
+1.4.3    ED, LCS, & DFD Without Direct Reductions To STCONN
+We now turn our attention to computing ED, LCS, & DFD. A natural direction would be to use the
+reduction to reachability of grid-like graphs and use the previous algorithm. However, on inputs
+of length n, the underlying grid-like graph has quadratic size, and thus the space required by the
+                                   2
+previous algorithm would be 2Ω(√nlog n) – far larger than the space we would like to use.
+
+LCS and ED in Sublinear Free Space ([KHO21]). While [BBRS98] have the outer algorithm
+with a single color class (corresponding to the representative set) and recursion  √ depth O(log n)
+and the inner algorithm with λ color classes and recursion depth O(log(λ)) = O( log n), [KHO21]
+approach the problem by effectively using the ideas similar to the inner algorithm of [BBRS98] as
+their outer algorithm. In the outer algorithm, given a color class in the first layer2 and a color
+class in the last layer, [KHO21] choose a middle layer of the grid-like graph and then iterate over
+the λ color classes of size n/λ as the possible choices of a middle vertex of the path, doing this
+recursively until a base case is reached, when the two layers are at distance n/λ. In this base case,
+the inner algorithm takes over. Because the grid-like graph only has edges to close neighbors, either
+the two color classes are far enough so that there is no possible path between the two, or the graph
+containing the two color classes and all paths between them contains O(n/λ) rows and O(n/λ)
+columns, and therefore we can compute the shortest path from the first color class to the second
+color class by the standard dynamic programming algorithm that only requires us to remember two
+rows at a time.
+    It is not immediate that one can emulate the algorithm of [KHO21] using catalytic tools. In
+particular, their algorithm is designed to find the shortest path which is necessary for computing
+edit distance. Thus the algorithm always has to choose the shortest path that leads to a given
+middle point. However, the “push” algorithm of Cook and Pyne sums all the paths leading to the
+middle point. It is not clear how to select the minimum path among them. More to the point, the
+values we are summing in the algorithm of Cook and Pyne have nothing to do with the true values
+we want to take minimum of as they are offset by some unknown initial values from the catalytic
+memory. Taking their minimum would be completely useless.
+    The standard approach to overcome this would be to layer the graph and count the length of the
+paths implicitly. Checking whether the length of a path from a source vertex to the target vertex
+is of length at most d is done by checking whether the source vertex in the first layer is connected
+to the target vertex in the d-th layer. However, the layering increases the size of the graph by a
+factor of O(n) so any possible savings in space from clever algorithms will be wiped-out.
+    To overcome this, we stick to the original graph but introduce multiplicative weights to the
+edges. It turns out the the algebraic framework of the Cook-Pyne algorithm can be modified to
+   2
+    The grid-like graph is not layered in the usual sense, which is not an issue in this algorithm as it only uses free
+space.
+
+
+                                                          9
+count a weighted sum of the paths. The weight of a path will be the product of its edge weights.
+By choosing weights that are large enough, different path weights will be separated so that from
+their weighted sum we can read off the count of the paths of different weights. This assumes
+we will work with large integers that we will not have space to store; the path weights will have
+O(n2 ) bits. We overcome this by computing the final value modulo different primes, that is we
+compute it in Chinese remainder representation. Using a space-efficient algorithm that converts
+Chinese remainder representation into the usual binary representation, we get bit-by-bit access to
+the actual weighted sum. From it we can read off the length of the shortest path as well as the
+length of the longest path.
+    So our goal will be to design an algorithm for weighted grid graphs that computes the weighted
+sum of paths between two vertices modulo a small prime.
+
+Weighted Reachability on Grid Graphs. We use a similar high-level technique to finding the
+shortest path in grid-like graphs as the algorithm [KHO21]. Instead of finding the shortest path
+we will compute the weighted sum of the paths.
+    Again, our algorithm for weighted reachability on grid graphs will be composed of an outer and
+an inner algorithm. For practical purposes, we assume that the edge weights are given to us by
+an oracle, and we use this oracle as a parameter for our three functions of interest which we want
+to compute. Moreover, for this algorithm we assume all values to be over a field F = Fp for some
+prime p = poly(n).
+    The outer algorithm will be essentially identical to the inner “short
+                                                                     √      paths” algorithm from our
+algorithm for general
+                  √    STCONN. It will use recursion of depth O( log n) with color classes of size
+n/λ, for λ = 2Θ( log n) , to reduce the weighted reachability on a grid of size n × n to the weighted
+reachability on grid-graphs of size roughly n/λ × n/λ. This smaller reachability will be solved by
+the inner algorithm.
+    However, we do not have the luxury of using our previous algorithm as our inner algorithm,
+given that our goal is to use only O(log n) free space. Therefore, we use a similar idea to the outer
+algorithm of [BBRS98] together with the ideas of Cook and Pyne. We are interested in computing
+weighted reachability for two color classes of size n/λ at horizontal distance n/λ. Two color classes
+at such horizontal distance in a grid-graph can affect each other only if they are adjacent vertically.
+Thus, we get a subgrid with n/λ layers and at most three color classes, yielding 3 · n/λ vertices per
+layer. We now use the idea of propagating sums for the outer algorithm in our STCONN algorithm
+while recursing again on the middle layers. We will now have only a single color class, which is not
+an issue with O(n/λ) vertices per layer. Our final base case here is the case of two neighboring
+layers, where we can iterate over all O(n/λ) edges and multiply intermediate values by their weight.
+    Here, we only need a constant number of bits of free space per level of recursion for the in-
+struction counter, and therefore the total recursion depth O(log n) does not pose any large issues
+space-wise. Moreover, we can implement the recursion in a constant number of steps per each
+recursion level, thus we get time complexity cO(log n) · O(n/λ) = poly(n). Regarding catalytic space
+usage, if we use a new catalytic register vector at every recursion level, we require O(log n) vectors,
+each using n/λ field elements, which each requires O(log p) bits, which in total yields the required
+catalytic space complexity 2Ω(√nlog n) .
+    To finally compute the weight of all u, v-paths modulo p, we first run the algorithm forward,
+recording the result r1 , then rerun the computation backwards. We than add 1 to the register
+corresponding to u, and run the computation again, recording the result r2 , and rerun the compu-
+tation backwards for the final time. We then subtract 1 from the register corresponding to u and
+return r2 − r1 as the result.
+
+
+                                                  10
+Using Grid Reachability to Compute Discrete Fréchet Distance. For discrete Fréchet
+distance of point sequences P = (p1 , . . . , pn ) and Q = (q1 , . . . , qn ), we use the previous algorithm
+as a blackbox, and we provide a suitable edge weight oracle. We also assume that the distances of
+the points are integers in the range {0, . . . , poly(n)}. If we are given a more complicated metric,
+we can build a range query oracle out of it – that is, we can compute how many different point
+pairs have distance lower than the queried point pair (p, q), by iterating over all the other pairs,
+and thus we would get an oracle whose values are in the range {1, . . . , n2 }.
+    One possible way of computing discrete Fréchet distance is by taking a grid-like graph on
+vertex set {0, . . . , n} × {0, . . . , n}, where each vertex (i, j) has three outgoing edges into vertices
+(i + 1, j), (i, j + 1), (i + 1, j + 1) if these vertices exist. We then build an induced subgraph which
+we call F RECHP,Q,m , where we set the weight of each edge ((i, j), (k, ℓ)) to one if the distance
+between pk and qℓ is at most m and zero otherwise. As there are only poly(n) possible values for m,
+we can try all possible values of m, and the smallest value of m such that there is a path between
+(0, 0) and (n, n) is the Fréchet distance. However, there may be exponentially many paths and
+we only allow computation modulo primes of polynomial size. We remedy this using the Chinese
+remainder theorem and the fact that the total weight is zero iff the total weight module the first
+4n primes is zero. Thus, we run the algorithm for 4n primes with the same weights (as they are
+all either zero or one) to determine whether the discrete Fréchet distance is at most m, and we use
+this to run binary search over all choices of m to compute DFD in polynomial time, logarithmic
+free space and catalytic space 2Ω(√nlog n) .
+
+Using Grid Reachability to Compute ED and LCS. For ED and LCS for n-character strings,
+we want to find the shortest or, respectively, longest path in a weighted grid-like graph – essentially
+the graph for DFD. However, unlike DFD, we need to take care of different weights of edges.
+Furthermore, in our approach, we multiply weights instead of adding them, and hence we must
+move to addition in the exponent.
+    For the grid-like graph, we note that there at most 32n paths (the longest path has length 2n,
+and each vertex has out-degree at most three). In all cases, the edges in the grid-like graph have
+two possible weights: 0 or 1, but some edges might also be missing. Therefore, we can simulate
+addition by having the weights as follows: if the edge is missing, its weight will be set to 0. (And
+therefore, any path using such edge will have zero total weight, which effectively removes the edge.)
+For the existing edges, if an edge had weight µ(e) originally, then our new weight will be 16n·µ(e) .
+Therefore, weight-zero edges will have their new multiplicative weight set to 1, and weight-one
+edges will have their multiplicative weight set to 16n . This also ensures that we can efficiently learn
+the longest/shortest path in the graph: given the result, which is a sum of weights of all s, t-paths,
+the lowest bit set to 1 corresponds to the length of the shortest path: indexing bits such that the
+least significant bit has index 0, any of the bits 4n(w + 1) − 1, . . . , 4nw being set to one corresponds
+to there existing a path of weight w in the original additive weighting scheme. Therefore, we can
+just check all the bits of the number to find the largest and the smallest non-zero bit index.
+    There is one slight issue: if we were computing this over integers, the representation of the
+value r would have Θ(n2 ) bits, which we cannot afford to represent directly. However, we can use
+the Hesse-Allender-Barrington algorithm [HAB02] for reconstruction integers from their Chinese
+remainder representation that uses polynomial time, polynomial number of queries for the value
+of the r mod pi for some primes pi and logarithmic space to output a particular bit of r in the
+binary representation. And since our algorithm returns all results modulo p, each query to r mod
+pi corresponds to us running our reachability algorithm over the field Fpi . Thus, we get again
+polynomial time, logarithmic free space and catalytic space 2Ω(√nlog n) .
+
+
+                                                    11
+    We note that this approach also works for the weighted versions of edit distance if the weights
+are O(log n)-bit integers with appropriate changes to the weighting scheme.
+
+1.5   Future Work
+We consider these algorithms to be an initial step towards bypassing the current      √n       space
+                                                                                   2 (
+                                                                                     Θ log(n))
+
+barrier for these problems. The NNJAG lower bounds which substantiate this barrier are based on
+pebbling techniques, which was also the case for Tree Evaluation for over a decade before finally
+being broken by the catalytic algorithm of [CM24]. Their algorithm bypasses these pebbling lower
+bounds by combining multiple pebbles in the same location, a process which has been called “fuzzy
+pebbling” by later reviews on the topic. This is also the situation for our STCONN algorithm,
+where the connectivity of many nodes in the graph are all stored on top of one another; thus there
+is hope that further development of catalytic techniques or more clever instantiations will allow us
+to go beyond this longstanding space-time barrier.
+
+
+2     Preliminaries
+2.1   Catalytic Model
+Our machine model in this paper is an extension of ordinary space-bounded computation:
+
+Definition 2.1 (Catalytic Turing machine). A catalytic Turing machine is a Turing machine with
+four tapes: 1) a read-only input tape; 2) a write-only output tape; 3) a read-write work tape; and
+4) a read-write catalytic tape.
+    We say that a function f : {0, 1}n → {0, 1}m can be solved in CSPACE[s, c] if there exists a
+catalytic Turing machine M whose input, output, work, and catalytic tapes have length n, m, s,
+and c respectively, such that for any x ∈ {0, 1}n and τ ∈ {0, 1}c , if M is initialized with x on the
+input tape and τ on the catalytic tape, then after execution M halts with f (x) on the output tape
+and τ on the catalytic tape.
+    We further say that f is in CTIMESPACE[t, s, c] if M runs in time t for every x and τ .
+
+    Since time is a consideration in our algorithm, we specify that in this paper we will use Random
+Access Turing machines, which allow us to jump with their heads to a particular tape cell, specified
+on an auxiliary address tape consisting of ⌈log(c + s)⌉ bits, as an atomic operation. This does
+not provide the machines with extra computational power, but only allows for faster simulation of
+RAM machines.
+    While our ultimate goal in catalytic computation is to compute a function into ordinary memory
+while leaving catalytic memory untouched, along the way it is necessary to alter the catalytic tape
+in predictable (and reversible) ways:
+
+Definition 2.2 (Catalytic subroutine). A catalytic subroutine is a program P whose net result is
+to 1) transform a section of the catalytic tape τ via addition, i.e. τ += v for some value v; 2)
+manipulate the free memory in any way; and 3) leave all other catalytic memory in its original
+configuration. We also require that every catalytic subroutine P has an inverse program P −1 whose
+result is to subtract v from the same region instead.
+
+    Our algorithms will need to operate with catalytic memory containing values from a particular
+field Fp . In the appendix we explain how this can be done efficiently.
+
+
+
+                                                 12
+2.2    Function Statements
+We first define all functions of interest in this paper:
+Definition 2.3 (Connectivity). For a directed graph G = (V, E) and two vertices s, t ∈ V , we say
+s and t are connected if there is a path from s to t in G.
+Definition 2.4 (Longest common subsequence). For a string x ∈ Σ∗ , a subsequence is a string z
+that can be obtained by removing any number of characters of x.
+    For two strings x, y ∈ Σ∗ , the longest common subsequence is the longest z ∈ Σ∗ that is a
+subsequence of both x and y, and we define the corresponding function LCS(x, y) := |z|.
+Definition 2.5 (Edit distance). Given a string x ∈ Σ∗ , an edit operation is either a deletion,
+insertion or a substitution of a character in x.
+    For two strings x, y ∈ Σ∗ , their edit distance ED(x, y) is the minimum number of edit operations
+needed to transform x into y.
+Definition 2.6 (Discrete Fréchet distance). For two sequences P = (p1 , . . . , pm ), Q = (q1 , . . . , qn ) of
+points from a metric space (M, d), their monotone alignment is a sequence of pairs (ik , jk ) ∈ [m]×[n]
+of some length ℓ such that (i1 , j1 ) = (1, 1), (iℓ , jℓ ) = (m, n) and for all 2 ≤ k ≤ ℓ, ik ∈ {ik−1 , ik−1 +1}
+and jk ∈ {jk−1 , jk−1 + 1}.
+    The discrete Fréchet distance of P and Q is
+
+                                     DFD(P, Q) = min max d(pi , qj ),
+                                                      A (i,j)∈A
+
+where A ranges over all possible monotone alignments.
+    Informally, the discrete Fréchet distance describes the situation, where there are two frogs
+connected by a rope at points p1 , q1 , and in each step, each frog may jump forward to the next
+point in the sequence. The distance itself is then the minimum length of the rope such that the
+frogs can jump in a way that the rope does not snap.
+    In our algorithm, we assume that the metric d is represented by integers from the range
+{0, . . . , poly(n)}. This assumption is without loss of generality: there are m · n pairs in P × Q, and
+it follows from the definition that the distance of one of the pairs is the discrete Fréchet distance,
+and our algorithm will only use the queries of the form (pi , qj ) for some pi ∈ P, qj ∈ Q. Thus, we
+can represent the order of distances in the metric by simply ranking the distances between the pairs
+of points. These results are integers from the set {1, . . . , m · n}, which is sufficient. Provided the
+distances from the original metric can be compared using O(log n) bits of space, we can translate
+from the metric into the ranks in logarithmic space and roughly quadratic time per query.
+
+2.3    Pairwise Independent Hash Functions
+Our algorithms for STCONN will require efficiently constructible hash functions for sparsifying our
+graph G:
+Definition 2.7 (Pairwise Independent Hash Functions). A family of functions Hm,n = {h : [m] →
+[n]} is pairwise independent if for every x1 ̸= x2 ∈ [m], and every y1 , y2 ∈ [n], when a function h is
+chosen uniformly at random from Hm,n ,
+                                                                          1
+                                    Pr [h(x1 ) = y1 ∧ h(x2 ) = y2 ] =        .
+                                  h∼Hm,n                                  n2
+In addition, for any h ∈ Hm,n , let Im(h) be the image of h.
+
+                                                      13
+It follows from Definition 2.7 that for every x, y ∈ [m],    Pr [h(x) = y] = 1/n.
+                                                            h∼Hm,n
+   Important for our result is that there exist pairwise independent hash functions that have a
+short description and can be constructed efficiently:
+
+Lemma 2.8 ([Vad12]). For every m, n ∈ N, there exists a pairwise independent hash function
+family Hm,n , where a random function can be sampled from Hm,n using r = max{log(m), log(n)} +
+log(n) bits.
+    Moreover, given any h ∈ Hm,n (described by a string in {0, 1}r ) and x ∈ [m], h(x) can be
+computed in time poly(log(m, n)) and space O(r).
+
+2.4   Modular Arithmetic
+In addition to hash functions, we will also require working over the integers modulo a prime p of
+logarithmic bit-size in an efficient manner:
+
+Proposition 2.9. Given a prime p, we can compute addition, subtraction, and multiplication
+modulo p, in time poly(log(p)) and space O(log(p)).
+
+Working with modulo primes will be a useful proxy for testing whether or not a number is non-zero:
+
+Proposition 2.10. Let 0 < m ≤ 2t , and let t log t ≤ p ≤ 2t log t be a randomly chosen prime.
+Then m ̸≡ 0 mod p with probability 0.99 over p.
+
+Beyond testing for zero, we will sometimes need to represent numbers exactly, for which we use the
+Chinese remainder representation of a number x over many primes. There is a log-space procedure
+that can calculate bits of x in binary representation using oracle access to the Chinese remainder
+representation of x [HAB02]:
+
+Proposition 2.11 ([HAB02]). Let pi denote the i-th prime. There is a procedure that works in
+space O(log n) with query access to x mod pi , for i = 1, . . . , n, where 0 ≤ x < 2n is an arbitrary
+integer, that on input (n, j) represented in binary, where n > j ≥ 0 are integers, outputs j-th bit of
+the binary representation of x. The procedure runs in polynomial time and makes in total O(n2 )
+queries to x mod pi .
+
+We remark that the procedure would work as long as x < ni=1 pi which would provide O(log n)-
+                                                              Q
+factor savings in time and the number of queries. This is however irrelevant for us. Moreover the
+procedure can output all the bits of the binary representation of x in the usual order using the
+same space, time and number of queries. This could provide time savings of poly(n)-factor for our
+edit distance and LCS algorithms.
+
+
+3     Pushing Flow Through Walks
+In this section we will utilize the short paths (or in our case, walks) decomposition from [BBRS98]
+as a generic setup for the flow-based algorithm of [CP26]. The latter assigned initial values to every
+node in the graph from the catalytic tape, and then “pushed” these values forward through the
+graph along every path via addition, using cancellation to collect up only terms from relevant (i.e.,
+s–t) paths. To improve their catalytic space usage, we need to follow the color class framework
+of [BBRS98] and use recursion restricted to subsections of the graph.
+
+
+
+
+                                                  14
+Definition 3.1 (Walk matrix). Let H = (V, E) be a graph on m ∈ N vertices, and for convenience
+assume m is a power of 2. Fix a field F = Fp for some prime p ≤ poly(m), and let µ : E → F be a
+weighting function on the edges of H. Given a walk W in H,   Q we say the weight of W is the product
+of all edge weights in W with multiplicity, i.e. µ(W ) = e∈W µ(e)de where de is the number of
+times e occurs in W .
+    For any ℓ ∈ [log m], and any vin , vout ∈ V , define Γℓ (vin , vout ) to be the collection of all walks
+of length exactly 2ℓ from vin to vout in H. We define the walk matrix Wℓ ∈ FV ×V by
+                                                       X
+                                 Wℓ [vin , vout ] =             µ(W )
+                                                           W ∈Γℓ (vin ,vout )
+
+    While we cannot store the walk matrix, we simplify our task in two ways: 1) we focus on a
+collection of input and output nodes, Vin and Vout respectively, of sufficiently small size to be stored;
+and 2) while we still cannot store the matrix Wℓ restricted to Vin × Vout , we instead provide an
+input vector τ#in
+                „ ∈ FVin and compute the output of τ# „ · W in the entries V .
+                                                      in    ℓ                   out
+
+Remark 3.2. For convenience, given sets Vin , Vout ⊆ V and a vector τ#in„ ∈ FVin , we write τ# „ · W
+                                                                                              in    ℓ
+to mean the vector resulting from the product of matrix Wℓ with the (row) vector indexed by V
+which is τ#in
+            „ for all v ∈ V and 0 everywhere else. If we add this to a vector τ# „ ∈ FVout , we
+                       in       in                                                  out
+mean that we restrict this vector to the entries indexed by vout ∈ Vout and do addition entry-wise
+by corresponding vout .3 Thus we have
+
+                          (τ#in
+                              „ · W )[v ] =     τ#in
+                                                   „[v ] ·
+                                            X                X
+                                   ℓ   out            in              µ(W )
+                                                vin ∈Vin               W ∈Γℓ (vin ,vout )
+
+    Our Vin and Vout sets will be chosen via breaking V into easily computable blocks of equal size,
+often referred to as color classes.
+Definition 3.3. Let H be a graph on m ∈ N vertices, and let C ∈ [m] such that C and m are
+powers of 2. We partition V into sets {Vc }c∈[C] , which we call color classes, such that |Vc | = m/C
+for all c, by letting the first log C bits of any vertex v’s label in [m] indicate the color class of v.
+    While the key property for our space and time bounds is the even distribution of nodes into
+classes, note that computing the color class and label within the color class of v can be done in
+time log C and log m/C respectively.
+    We now reach our main propagation subroutine which will drive all algorithms in this paper.
+Unlike [BBRS98] itself, we will require calculating each side of the recursion multiple times in
+order to get the cancellations necessary for [CP26]; however, by setting the parameters correctly
+we maintain an equivalent asymptotic runtime.
+Lemma 3.4. Let m ∈ N, let F = Fp for some prime p = poly(m), and let H = (V, E) be a graph
+on m vertices with edge weight function µ. Let W be defined with respect to H as per Definition 3.1
+and let C and {Vi }i∈[C] be as per Definition 3.3.
+     Assume that we have a catalytic subroutine P0 which takes in cin , cout ∈ [C] as well as sections
+r#in
+   „, r# „, r# „ ∈ Fm/C from the catalytic tape, and adds r# „ · W to r# „.
+         out   mid                                             in   0    out
+     Then there exists a catalytic subroutine P which takes in ℓ ∈ [log m], cin , cout ∈ [C], and sections
+r#in
+   „, r# „, r# „ ∈ Fm/C from the catalytic tape, and whose effect is to add r# „ · W to r# „.
+        out mid                                                               in      ℓ    out
+     If P0 runs in time T and uses free space S, then P runs in time (4C)ℓ · T and uses free space
+ℓ log 4C + S; it uses only the catalytic memory r#in„, r# „, r# „ and the memory required to run P .
+                                                         out mid                                       0
+   3
+    Note that this definition is not the same as taking the product with submatrix (Wℓ )Vin ,Vout ; we will allow our
+walks to go via any vertices as long as they start in Vin and end in Vout .
+
+
+                                                           15
+Proof. For each ℓ, we will construct a program Pℓ which is equivalent to P with input ℓ; we do
+this inductively on ℓ from 0 up to the maximum value of log m. The base case is taken care of by
+program P0 , which runs in time T = (4C)0 · T as expected.
+    Now consider the case of ℓ ≥ 1. Fix some cmid ∈ [C], and let [mid → out]+ denote the
+program Pℓ−1 (cmid , cout ; r#mid
+                                „, r# „, r# „), let [mid → out]− denote its inverse,4 and let [in → mid]+
+                                     out in
+and [in → mid] be Pℓ−1 (cin , cmid ; r#in
+                 −                            „, r# „, r# „) and its inverse as well. Our program P is as
+                                                   mid out                                          ℓ
+follows:
+       • for all cmid ∈ [C]:
+           1. [mid → out]−
+           2. [in → mid]+
+           3. [mid → out]+
+           4. [in → mid]−
+First we show this program fits our time and space restrictions. By induction, each loop iteration
+takes time 4C · ((4C)ℓ−1 · T ), which gives time (4C)ℓ · T in total. We use no additional catalytic
+memory and only require (ℓ − 1)(log 4C) + S plus an additional log 4C bits of memory to track cmid
+and the inner instruction count, for ℓ log 4C + S free space in total.5
+    We now prove the correctness of our program. Note that for any (vin , vout ) ∈ Vcin × Vcout ,
+every walk of length exactly 2ℓ must pass through some midpoint vmid at distance 2ℓ−1 from both;
+furthermore, any walk from vin to vmid may be paired with any walk from vmid to vout to form a
+distinct walk from vin to vout . Thus we have the following decomposition:
+                                                                                         
+                                   [        [
+                Γℓ (vin , vout ) =               Γℓ−1 (vin , vmid ) ⊗ Γℓ−1 (vmid , vout )
+                                       cmid ∈[C]     vmid ∈Vcmid
+
+where both unions are disjoint. By extension, for any (vin , vout ) ∈ Vcin × Vcout ,
+                                                                                                                         
+      X                 X          X              X                               X
+             µ(W ) =                                        µ(W ) ·                                                  µ(W )
+  W ∈Γℓ (vin ,vout )           cmid ∈[C]   vmid ∈Vcmid     W ∈Γℓ−1 (vin ,vmid )                  W ∈Γℓ−1 (vmid ,vout )
+
+Given this fact, we can analyze our algorithm for the first value of cmid ∈ [C]. Let τ#in „, τ# „, and
+                                                                                               out
+#τ „ be the initial values in r# „, r# „, and r# „ respectively. After our first instruction, r# „ has
+  mid                           in    out       mid                                             out
+values                                                                              
+
+            r#out
+               „[v ] = τ# „[v ] −                τ#mid
+                                                      „[v ] · 
+                                           X                         X
+                  out     out out                        mid                    µ(W )
+                                                   vmid ∈Vcmid                     W ∈Γℓ−1 (vmid ,vout )
+
+After our second instruction, r#mid
+                                  „ has values
+                                                                                                           
+
+              r#mid
+                  „[v ] = τ# „[v ] +                              τ#in
+                                                                      „[v ] · 
+                                            X                                            X
+                     mid    mid mid                                      in                              µ(W )
+                                                       vin ∈Vcin                  W ∈Γℓ−1 (vin ,vmid )
+
+   4
+      Recall that P0 has an inverse program by assumption of it being a catalytic subroutine, while (Pℓ )−1 can be
+obtained by running the above program backwards and inverting each line.
+    5
+      The inputs to the current recursive program, i.e. the values of ℓ, cin , and cout , as well as the current addressing
+of r#in
+      „, r# „, and r# „, are all tracked implicitly as follows. Since P has access to ℓ, and we are currently storing a
+           out       mid
+stack of ℓ′ ≤ ℓ strings of length log 4C, we know that we are currently running Pℓ−ℓ′ and the most recent string gives
+us cin and cout . Furthermore, the extra two bits from each level tell us our trace of which call we are on at each level,
+which determine some rotation of each of the three registers.
+
+
+                                                                 16
+Thus after our third instruction, r#out
+                                      „ has values
+                                                                                                    
+
+r#out
+   „[v ] = τ# „[v ] −              τ#mid
+                                        „[v ] · 
+                            X                                                    X
+      out    out out                       mid                                               µ(W )
+                                vmid ∈Vcmid                          W ∈Γℓ−1 (vmid ,vout )
+                                                                                                                                             
+                           τ#mid
+                                „[v ] +                       τ#in
+                                                                 „[v ] · 
+                X                                  X                                   X                                    X
+         +                         mid                              in                                µ(W ) ·                            µ(W )
+             vmid ∈Vcmid                        vin ∈Vcin                      W ∈Γℓ−1 (vin ,vmid )                 W ∈Γℓ−1 (vmid ,vout )
+                                                                                                                                          
+
+          = τ#out
+               „[v ] +                                   τ#in
+                                                            „[v ] · 
+                                   X            X                                  X                                   X
+                  out                                          in                                µ(W ) ·                             µ(W )
+                               vmid ∈Vcmid vin ∈Vcin                      W ∈Γℓ−1 (vin ,vmid )                 W ∈Γℓ−1 (vmid ,vout )
+
+Our fourth instruction is the reverse of the second, and so we are left with r#mid  „ in its initial state
+#τ „, while r# „ was never altered; as required, this guarantees that only r# „ is changed.
+  mid         in                                                             out
+     Since each iteration of the for loop works regardless of τ#out
+                                                                 „, i.e. the initial value of r# „ going
+                                                                                                out
+into the loop, the same logic applies to every cmid ∈ [C], accumulating the final summand for each.
+Thus the net result of the program is that for vout ∈ Vout ,
+                                                                                                                                                   
+
+r#out
+   „[v ] = τ# „[v ] +                              τ#in
+                                                      „[v ] · 
+                           X        X        X                      X                              X
+       out    out out                                    in                    µ(W ) ·                                                         µ(W )
+                               cmid ∈[C] vmid ∈Vcmid vin ∈Vcin                       W ∈Γℓ−1 (vin ,vmid )                W ∈Γℓ−1 (vmid ,vout )
+                                                                                                                                                   
+
+          = τ#out
+               „[v ] +                     τ#in
+                                              „[v ] ·
+                                 X                        X             X                    X                                   X
+                  out                            in                                                        µ(W ) ·                            µ(W )
+                               vin ∈Vcin                cmid ∈[C] vmid ∈Vcmid        W ∈Γℓ−1 (vin ,vmid )                W ∈Γℓ−1 (vmid ,vout )
+                                                                                      
+
+          = τ#out
+               „[v ] +                     τ#in
+                                              „[v ] · 
+                                 X                                X
+                  out                            in                              µ(W )
+                               vin ∈Vcin                    W ∈Γℓ (vin ,vout )
+
+and so we add r#in
+                 „ · W to r# „ as required.
+                      ℓ     out
+
+
+
+4    STCONN via Graph Decomposition
+In this section we prove Theorem 1.1, i.e. deciding connectivity in an n-vertex graph. To do this,
+we start by discussing important parameterizations of Lemma 3.4 and what they say about the
+types of graphs and walks we can capture with them.
+    In order to run in polynomial time we need to choose C and ℓ such that (4C)ℓ ≤ poly(n), while
+for catalytic space 2Ω(√nlog n) we need to store r#in
+                                                    „, r# „, r# „ using (m/C) · O(log n) bits, where m is
+                                                         out mid
+the number of vertices of the graph in question. There are two extreme cases of interest:
+
+    • when C = 1, we can tolerate any 2ℓ -length walk for ℓ ≤ log m, which in particular can cover
+      every vertex in the graph in question; with respect to this graph, however, we only get small
+      catalytic space if m ≤ 2Ω(√nlog n) , i.e. working on graphs with many fewer vertices than n.
+                  √                      √
+    • when ℓ ≤ log n and C ≤ 2O( log n) , we can only handle short walks, but in exchange we
+      use sufficiently little catalytic storage even when working on large graphs, such as G or even
+      larger graphs with O(n) vertices.
+
+Thus we will have two phases of the algorithm as in [BBRS98]: 1) a long walks algorithm which
+works on a vertex-sparsified version of G whose edges represent walks of length λ in G; and 2) a
+
+                                                                     17
+short walks algorithm which runs on all of G but only for walks of length λ. For this we will use
+both of the extreme settings of Lemma 3.4 as discussed at the end of Section 3; we discuss these in
+turn.
+
+4.1       Long Walks via Graph Sparsification
+In order to handle long walks in a graph, we need to reduce the number of vertices significantly while
+still not losing connectivity information about G. We do this through a randomized construction
+of a sufficiently large subset of vertices U , such that if any two vertices are connected in G, they
+are connected by taking short walks between the nodes in U . The following theorem will be proven
+in Section 5 and may be of independent interest:
+Theorem 4.1. There exists an algorithm U such that for every directed graph G = (V, E) on n
+vertices, value λ = ω(log(n)), seed σ ∈ {0, 1}(6+ϵ) log(n) , and constant ε > 0, it satisfies the following
+properties:
+                                                                      
+   • For every σ, there exists a multiset Uσ ⊂ V of size O n log(n)λ     , such that on input i ∈ [|Uσ |] in
+         binary, U(1n , λ, σ, ε, i) outputs the ith -vertex of Uσ in time poly(log(n)) and space O(log(n)).
+
+       • With probability at least 0.99 over a uniformly random choice of σ, for every u, v ∈ V , if u
+         is connected to v, then there exists an ℓ and a sequence of vertices ρ̃u,v = (u, s1 , s2 , . . . , sℓ , v),
+         such that 1) si ∈ Uσ for every i ∈ [ℓ], and 2) for each consecutive pair in ρ̃u,v , there exists a
+         path in G of length at most λ connecting them.
+                                     U := Uσ given by Theorem 4.1, we will need to have access to
+    In order to utilize any multiset √
+connectivity at distance at most 2Θ( log n) in G. Note that Lemma 3.4 counts walks of length exactly
+2ℓ for the given ℓ, but this can be easily rectified by adding self-loops, at the cost of obtaining a
+value which is not the exact count of short walks in the original graph.
+Definition 4.2. Given graph G = (V, E) on n ∈ N vertices, let G′ be the graph obtained by adding
+self-loops edges to all vertices, i.e. V ′ = V and E ′ = E ∪ {(v, v)}v∈V ′ .
+    We construct H = (VU , EU ) to be the graph whose vertex set VU is U with multiplicity plus the
+vertices s and t (for convenience we assume |VU | is a power of two, and otherwise we add dummy
+vertices to make it such) and whose edge set EU is all e = (vin , vout ) ∈ VU2 such that there exists a
+walk of length λ from vin to vout in G′ . We define the weight function µ(e) for all e ∈ EU to be the
+number of walks of length λ from vin to vout in G′ .6
+   We can now compute our long walks algorithm, which will be our global algorithm modulo a
+few cleanup steps:
+Lemma 4.3. Assume we have access to√graph G = (V, E) on n ∈ N vertices, prime p = poly(n),
+and seed σ. Let F := Fp , define λ := 2 (ϵ/2.1) log n , and let U := Uσ be as given in Theorem 4.1.
+Define walk matrix W with respect to graph H = (VU , EU ) and weight function µ as defined in
+Definition 4.2.
+     Assume we have access to a catalytic subroutine SHORT(Vin , Vout ; r#in
+                                                                           „, r# „), where V , V ⊆ V
+                                                                                out         in out     U
+      # „   V    # „
+and rin ∈ F in , rout ∈ FVout are any sections of the catalytic tape, whose effect is to add r#in
+                                                                                                „ · W to
+                                                                                                     0
+r#out
+   „.
+   6
+     We alert the reader to the fact that for any µ(u, v) is not the number of u–v paths in G of length at most λ; it is
+at least as large as this value and can be much greater. This will not cause an issue to our analysis, since all we need
+is a non-zero lower bound for connected vertices as well as a cap on the total size of any weight, the latter of which
+we address at the end of this section.
+
+
+                                                          18
+     Then there exists a catalytic subroutine LONG(Vin , Vout ; r#in     „, r# „), where V , V
+                                                                              out         in out ⊆ VU and
+#r „ ∈ FVin , r# „ ∈ FVout are any sections of the catalytic tape, whose effect is to add r# „ · W to r# „,
+  in            out                                                                           in  ℓ     out
+where ℓ := log |VU |.
+     If SHORT uses time T , free space S, and catalytic space R, then LONG uses time T · O(n2 ),
+free space S + O(log n), and catalytic memory |Vin | + |Vout | + 3|VU | · O(log p), namely the vectors
+r#in
+   „, r# „ plus three additional catalytic vectors r#„, r#„, r#„ ∈ FVU .
+        out                                          1 2 3
+
+Proof. We have two tasks to accomplish. First, we will put aside our input and use Lemma 3.4 to
+show how to compute the walk matrix for all of U ; this will be fairly direct from the lemma using
+SHORT as our base case. Second, we will show how to translate from connectivity across all of
+U to the actual sets Vin and Vout , as well as switching our τ values from the internal memory of
+Lemma 3.4 to the vectors r#in   „ and r# „; this will be handled by looping and cancellations.
+                                         out
+    Consider Lemma 3.4 with graph H, setting C = 1 and ℓ = log |U |. Putting aside r#in             „ and r# „
+                                                                                                              out
+for the moment, we will use catalytic registers r#„1 , r#„2 , and r#„3 as its internal vectors r#in
+                                                                                                  „, r# „, and
+                                                                                                       out
+r#mid
+    „ respectively, each of length m/C = |V |/1.
+                                                U
+    Our base case P0 will be given by executing SHORT with Vin = Vout = U and using the
+current input and output vectors as r#in      „ and r# „ respectively, plus auxiliary free space S and
+                                                      out
+catalytic space R. By the correctness of SHORT, this exactly adds the weight r#„i · W0 to r#„j for
+whichever i, j ∈ {in, out, mid} it is invoked on; this is the same as adding µ(vin , vout ) along each
+edge (vin , vout ) ∈ VU2 as required.
+    Thus Lemma 3.4 gives us a program P (and its inverse P −1 ) which adds r#in             „ · W to r# „ as
+                                                                                                  ℓ       out
+required, doing so in time
+                                                          2              2
+                                   log |VU |          n                n
+           (T + poly log n) · (4C)           ≤T·    √          +     √         · poly log n ≤ T · n2
+                                                   2 log n         2 log n
+where the poly log n terms comes from Theorem 4.1 to run U when calling P0 . Our space usage
+will be S + log |VU | · log 4C from Lemma 3.4 plus O(log n) to compute the vertices of U (from
+Theorem 4.1), for a total of S + O(log n). Lastly our catalytic space will be R plus the vectors r#„1 ,
+r#„2 , and r#„3 , and by construction and the guarantee that Lemma 4.4 gives a catalytic subroutine, all
+catalytic memory is reset except r#„2 .
+       In order to move to our original input and output registers, we will now create interfacing
+between r#in     „ and r#„ as well as between r#„ and r# „. Our final program is the following (in our in-line
+                         1                      2       out
+analysis we suppress indexing and let τa represent the initial value in its corresponding ra , e.g.
+r#in„ = τ# „):
+          in
+
+   1. r#out
+         „[v ] −= r#„[v ]
+            out     2 out         ∀vout ∈ Vout              // r#out
+                                                                   „ = τ# „ − τ#„
+                                                                         out    2
+
+   2. P −1                                                  // r#„2 = τ#„2 − τ#„1 · Wℓ
+
+   3. r#out
+         „[v ] += r#„[v ]
+            out     2 out         ∀vout ∈ Vout              // r#out
+                                                                   „ = τ# „ − τ#„ + (τ#„ − τ#„ · W ) = τ# „ − τ#„ · W
+                                                                         out    2      2     1    ℓ      out    1     ℓ
+
+   4. P                                                     // r#„2 = τ#„2
+
+   5. r#„1 [vin ] += r#in
+                        „[v ]
+                           in   ∀vin ∈ Vin                  // r#„1 = τ#„1 + τ#in
+                                                                                „
+
+   6. r#out
+         „[v ] −= r#„[v ]
+            out     2 out         ∀vout ∈ Vout              // r#out
+                                                                   „ = τ# „ − τ#„ · W − τ#„
+                                                                         out    1    ℓ    2
+
+   7. P                                                     // r#„2 = τ#„2 + (τ#„1 + τ#in
+                                                                                        „) · W
+                                                                                               ℓ
+
+   8. r#out
+         „[v ] += r#„[v ]
+            out     2 out         ∀vout ∈ Vout              // r#out
+                                                                   „ = τ# „ − τ#„ · W − τ#„ + (τ#„ + (τ#„ + τ# „) · W )
+                                                                         out    1    ℓ    2      2      1     in     ℓ
+                                                                   # „    #  „
+                                                            // = τout + τin · Wℓ
+
+
+                                                       19
+     9. P −1                                              // r#„2 = τ#„2
+
+ 10. r#„1 [vin ] −= r#in
+                       „[v ]
+                          in   ∀vin ∈ Vin                 // r#„1 = τ#„1
+
+Thus our algorithm adds r#in
+                           „ · W to r# „ as required, running in time 4 · (T · n2 ) + 6 · poly log p ≤
+                                ℓ     out
+O(T · n2 ).
+
+4.2       Short Walks via Color Classes
+Our goal now is to compute SHORT. By the definition of the weights of H, we have that comput-
+ing W0 with respect H is equivalent to computing Wlog λ with respect to G′ plus accounting for
+multiplicities; thus we utilize Lemma 3.4 with this goal in mind.
+
+Lemma 4.4. Assume√we have access to graph G = (V, E) on n ∈ N vertices, prime p = poly(n),
+and seed σ. Fix λ := 2 (ϵ/2.1) log n , define graphs G′ and H as per Definition 4.2, and define F := Fp
+and C := λ.
+     Then there exists a catalytic subroutine SHORT(Vin , Vout ; r#in   „, r# „), where V , V
+                                                                             out         in out ⊆ VU are
+any sets of vertices of H and r#in   „ ∈ FVin , r# „ ∈ FVout are any sections of the catalytic tape, whose
+                                                  out
+effect is to add r#in„ · W to r# „, where W is defined with respect to H.
+                           0     out
+     SHORT runs in time O(|E| · nϵ ), uses free space O(log n), and uses catalytic memory |Vin | +
+               3n
+|Vout | + √(ϵ/2.1) log n
+                         · O(log p), namely the vectors r#in„, r# „ plus three additional catalytic vectors
+                                                                 out
+           2
+#„  #„  #„
+r ,r ,r ∈ F   n/C  .
+ 1    2   3
+
+Proof. Redefine W to be with respect to G′ for the rest of this proof. We will do the same two-
+step procedure as before, first computing the walk matrix between each (cin , cout ) ∈ [C]2 pair, and
+second moving the relevant answers to the input and output vectors. The former will be very
+straightforward from Lemma 3.4, while the latter mostly follows the interfacing of Lemma 4.3;
+however, we will need to additionally handle the changeover from VU (with multiplicity) to V ′ .
+    Consider Lemma 3.4 on graph G′ using weight function µ(e) = 1, taking C as given and
+ℓ := log λ. Again putting aside r#in   „ and r# „ for the moment, we will use catalytic registers r#„, r#„,
+                                               out                                                       1  2
+and r#„3 as its internal vectors r#in
+                                    „, r# „, and r# „ respectively, each of length n/C.
+                                         out       mid
+    We define a base case P0 , which will be checking connectivity in G′ . Since ℓ = 0, the set
+Γ0 (vin , vout ) contains the singleton edge (vin , vout ) of weight 1 if it is in E ′ and is empty otherwise.
+Thus our program does the following:
+
+                        r#out
+                           „[v ] += r# „[v ]
+                              out     in in        ∀(vin , vout ) ∈ E ∩ (Vcin × Vcout )
+
+which can be computed in time 2m log C +|E ′ |·poly log |F| and space 2 log(m/C)+log C +O(log |F|)
+by Proposition 2.9.
+   Applying Lemma 3.4, we get that for any cin , cout ∈ [C] we have an algorithm P (cin , cout ) (as
+well as its inverse) which successfully adds r#„1 · Wℓ to r#„2 , and which takes time
+                                                                        √               √
+            (4C)ℓ (2m log C + |E ′ | · poly log |F|) ≤ O(|E ′√   | · (·2 (ϵ/2.1) log m ) (ϵ/2.1) log m )
+                                                        ·22· (ϵ/2.1) log m · poly log m
+                                                     = O(|E| · nϵ/1.01 )
+
+and uses free space
+                                                         p
+          ℓ log 4C + 3 log(n/C) + log C + O(| log F|) ≤ ( (ϵ/2.1) log n)2 + O(log n) = O(log n)
+
+
+                                                     20
+as desired.
+     Now we repeat the same interfacing procedure as in Lemma 4.3. To bridge the notation gap
+between VU and V ′ , for any sets Vin ⊆ VU and Vcin ⊆ V ′ and a vertex vin ∈ Vin ∩ Vcin , we let
+r#in
+   „[v ] mean the set of all entries r# „[u ] . . . r# „[u ] where u . . . u ∈ V are all vertices whose base
+      in                                    in 1      in k          1       k   U
+vertex from V ′ is vin , while r#„1 [vin ] is the sole entry indexed by vin ; we do the same for Vout ∩ Vcout .
+     Our algorithm SHORT will directly invoke P (cin , cout ) over each pair of color classes and ignore
+all answers except those from vertices Vin ∩ Vcin to vertices Vout ∩ Vcout , which will precisely cover
+each pair of vertices (vin , vout ) ∈ Vin × Vout once.
+
+   • for all cin , cout ∈ [C]:
+
+        1. r#out
+              „[v ] −= r#„[v ]
+                 out     2 out           ∀vout ∈ Vout ∩ Vcout
+        2. P −1 (cin , cout )
+        3. r# „[v ] += r#„[v
+              out   out      2   out ]   ∀vout ∈ Vout ∩ Vcout
+        4. P (cin , cout )
+        5. r#„1 [vin ] += r#in
+                             „[v ] ∀v ∈ V ∩ V
+                                  in  in    in    cin
+            #    „             #„
+        6. rout [vout ] −= r2 [vout ] ∀vout ∈ Vout ∩ Vcout
+        7. P (cin , cout )
+        8. r# „[v ] += r#„[v
+            out out        2     out ]   ∀vout ∈ Vout ∩ Vcout
+             −1
+        9. P (cin , cout )
+       10. r#„1 [vin ] −= r#in
+                             „[v ]
+                                in   ∀vin ∈ Vin ∩ Vcin
+
+The above program has the same analysis as in Lemma 4.3, and so we only need confirm what
+happens to vertices with multiplicity. Consider a set of vertices u1 . . . uk ∈ VU which are copies of
+the same vertex vin ∈ V ′ , and consider some vout . Restricting our view to (vin , vout ) and letting #„
+                                                                                                       τ
+represent the initial values in their respective #„
+                                                 r as before, since we add all τ#in„[u ] to τ#„[v ], the
+                                                                                       i      1 in
+value added to r#out
+                   „[v ] is
+                      out
+
+         ((τ#in
+              „[u ] + . . . + τ# „[u ]) · W )[v ] = (τ# „[u ] · W )[v ] + . . . + (τ# „[u ] · W )[v ]
+                 1              in k       ℓ   out     in 1      ℓ   out             in k      ℓ   out
+
+which is exactly as required for computing W0 over graph H. Thus looping over all (cin , cout ) ∈ [C]2 ,
+our algorithm successfully adds r#in   „ · W to r# „ and resets all other catalytic memory, running in
+                                              ℓ      out
+time
+                C 2 · [4 · O(|E| · nϵ/1.01 ) + 6 · |VU | · O(log |U |) · O(log p)] ≤ O(|E| · nϵ )
+as desired.
+
+4.3    Final Algorithm
+Our LONG algorithm, using SHORT as a subroutine, gives us everything we need to compute
+STCONN, with the remaining issues being to choose U and p so as to ensure correctness and
+efficiency.
+
+Proof of Theorem 1.1. For the√ moment assume we have access to prime p = poly(n) and seed σ.
+Define F = Fp , define λ := 2 (ϵ/2.1) log n , and let U := Uσ , and subsequently H = (VU , EU ) be as
+given in Theorem 4.1 and Definition 4.2 respectively.
+
+
+
+                                                         21
+    Define Vin := {s} and Vout := {t}, and we will have r#in„, r# „ ∈ F come from the free work tape
+                                                                 out
+instead of the catalytic tape, being initialized to 1 and 0 respectively. Thus running LONG gives a
+final value of                                     X
+                                      0+1·                 µ(W )
+                                                      W ∈Γlog |VU | (s,t)
+
+where Γ is taken over H.7 Moving to G′ , every walk in G′ has weight 1 since all edges have weight
+1, and so our final value will be
+                                  X                X
+                                        µ(W ) =           1 = |Γ∗n (s, t)|
+                                W ∈Γlog |VU | (s,t)            W ∈Γ∗n (s,t)
+
+
+where Γ∗n (s, t) is the set of walks from s to t in G′ of length n which pass through nodes in U at
+most every λ steps.
+   Assuming we have our modulus p and our seed σ for Theorem 4.1 on the free work tape, putting
+Lemma 4.3 and Lemma 4.4 together our total runtime is
+
+                                       O(|E| · nϵ ) · O(n2 ) = O(|E| · n2+ϵ )
+
+our free space usage is
+                                     O(log p + log |U | + log n) = O(log n)
+and our catalytic space usage is
+                                                
+                                      n                              n
+                            6·    √                · O(log p) =     √
+                                                                2 Ω(  log n)
+                                 2 (ϵ/2.1) log n
+Because Lemma 4.3 does not change any values of the catalytic tape besides the output registers,
+which we have put on the free work tape, our catalytic memory is successfully returned to its
+original configuration.
+    Our deterministic algorithm simply loops over all descriptions of p and σ, and accepts iff any
+choice gives a non-zero answer, while our randomized algorithm chooses p and σ uniformly and thus
+incurs no time overhead. Clearly if there is no s–t path, no choice of p and σ returns a non-zero
+answer, and so assume otherwise. By Theorem 4.1, U is such that if there is any s–t path in G,
+then Γ∗n (s, t) will be non-empty with probability 0.99. Conversely, since every walk in Γ∗n (s, t) is an
+s–t walk in G′ of length n, we have
+
+                                              |Γ∗n (s, t)| ≤ nn = 2n log n
+
+since at every step there are at most |G′ | = n choices of the next vertex for the walk. Thus by
+Proposition 2.10, |Γ∗n (s, t)| will be non-zero modulo p with probability 0.99 over a random choice
+of modulus p ∈ [n log2 n, 3n log2 n] (which can be picked at random using a standard procedure of
+trial-and-error in time poly(log(n))). In total, over a random choice of p and U we have a 0.98
+chance of accepting whenever s and t are connected.
+   7
+    Note that because each vertex in G′ has self-loops and hence walks of length λ to itself, the vertices of H also
+each have self-loops of the appropriate weight.
+
+
+
+
+                                                             22
+5    Constructing Representative Multisets for Directed Graphs
+In this section we prove Theorem 4.1. We start by recalling the statement.
+Theorem 4.1. There exists an algorithm U such that for every directed graph G = (V, E) on n
+vertices, value λ = ω(log(n)), seed σ ∈ {0, 1}(6+ϵ) log(n) , and constant ε > 0, it satisfies the following
+properties:
+                                                                      
+   • For every σ, there exists a multiset Uσ ⊂ V of size O n log(n)λ     , such that on input i ∈ [|Uσ |] in
+      binary, U(1n , λ, σ, ε, i) outputs the ith -vertex of Uσ in time poly(log(n)) and space O(log(n)).
+
+    • With probability at least 0.99 over a uniformly random choice of σ, for every u, v ∈ V , if u
+      is connected to v, then there exists an ℓ and a sequence of vertices ρ̃u,v = (u, s1 , s2 , . . . , sℓ , v),
+      such that 1) si ∈ Uσ for every i ∈ [ℓ], and 2) for each consecutive pair in ρ̃u,v , there exists a
+      path in G of length at most λ connecting them.
+We call multisets Uσ that satisfy Item (2) as a λ/2-representative multiset.
+    Our construction of representative multisets will rely on the classical and well-used notion of
+expander graphs. An undirected (multigraph) D is an (N, ∆, α)-expander graph if it is a ∆-regular
+connected graph on N vertices, and the second-highest eigenvalue of its normalized adjacency
+matrix is bounded by α ∈ [0, 1] (in absolute value). Moreover, the family {DN } is said to have
+a (fully) explicit construction, if there exists a deterministic algorithm that takes a vertex v ∈
+{0, 1}log(N ) , and a number i ∈ [∆] as inputs (in binary), and computes the ith neighbor of v in time
+poly(log(N )) and space O(log N ). We use the following explicit expander construction.
+Lemma 5.1 ([LPS88, Mor94]). For every prime p and every positive integer k, there exists an
+infinite family
+           √
+                of explicit graphs {DN }, such that each DN is an (N, ∆, α)-expander for ∆ = pk + 1
+and α ≤ 2 ∆  ∆−1
+                 .
+This is followed by the definition of an expander random walk.
+Definition 5.2 (Expander random walk). For any (N, ∆, α)-expander D = (VD , ED ), an ex-
+pander random walk (X1 , . . . , XK ) of length K − 1, is one where X1 is the uniform distribution
+over [N ], and for every i ∈ [K − 1], Xi is the uniform distribution over the ∆-sized neighborhood
+of the (i − 1)th -vertex in the random walk.
+
+    For any B ⊂ VD , its density is defined as V|B|
+                                                 D
+                                                    . Then, an expander random walk of length K over
+[N ] behaves similar to uniformly sampling K elements from [N ], in the following sense.
+Lemma 5.3 ([AKS87] (see also [AS16])). Let D be an (N, ∆, α)-expander, and let B ⊂ VD of
+density β, for some β > 0. Then, for every K, the probability that an expander random walk
+(X1 , . . . , XK ) of length (K − 1) in D never leaves B, is at most β(β + α · (1 − β))K−1 .
+    Next, we have the following lemma about a pairwise independent hash function family Hm,n .
+We say that a hash function h hits a set B ⊆ [n], if there exists an i ∈ [m], such that h(i) ∈ B, i.e.,
+if Im(h) intersects B. We prove that a randomly chosen h from Hm,n , where m is O(n/λ), hits any
+λ-sized subset of [n] with large probability.
+
+Lemma 5.4. For any constant 0 < β < 1/2, let m = n(1/β)
+                                                      λ , and let Hm,n be a pairwise independent
+hash function family from [m] to [n]. Then, for any B ⊂ [n] of size λ we have,
+
+                                            Pr [h hits B] ≥ 1 − β.
+                                         h∼Hm,n
+
+
+                                                       23
+Proof. Let h be a random hash function sampled from Hm,n . For every i ∈ [m], define the indicator
+random variable Xi that is 1 iff h(i) ∈ B. Note that the the random variables X1 , . . . , Xm are
+pairwise independent   from the definition of Hm,n .
+    Let X = m
+             P
+               i=1 i be the random variable that counts the size of Im(h) ∩ B. Observe that
+                   X ,
+                                         m                m
+                                         X                X                      mλ
+                               E[X] =          E[Xi ] =         Pr[h(i) ∈ B] =      ,
+                                                                                 n
+                                         i=1              i=1
+
+and from the pairwise independence of the X1 , . . . , Xm ,
+                                   m                                                 
+                                   X                mλ             λ                  λ
+                       Var(X) =          Var(Xi ) =             1−         = E[X] 1 −     .
+                                                    n              n                  n
+                                   i=1
+
+Upper bounding the probability that h does not hit B, i.e., X = 0, by β, we prove the lemma.
+
+                                                                                   Var(X)
+                          Pr [X = 0] ≤          Pr      [|X − E[X]| ≥ E[X]] ≤
+                        h∼Hm,n                 h∼Hm,n                              (E[X])2
+                                            E[X] (1 − λ/n)     1
+                                          =                ≤
+                                               (E[X])2       E[X]
+                                             n
+                                          ≤     = β.
+                                            mλ
+The second inequality follows from Chebyshev’s inequality8 [Vad12], and the final probability cal-
+culation comes from our setting of m = n(1/β)
+                                         λ .
+
+   We now show a probabilistic construction of representative multisets. Let D be an explicit
+(N, D, α)-expander, where N = {0, 1}2 log(n) , and each vertex describes a function in Hm,n . Picking
+up the hash functions obtained from the vertices of a random walk of length K = O(log(n)) on D,
+we prove that for every pair of vertices u, v connected by a path of length λ/2, at least of one of the
+hash functions hits some walk visiting λ/2 distinct vertices between u and v, with high probability.
+Finally, this property implies that the union of their images is a λ/2-representative multiset, with
+high probability.9
+
+Proof of Theorem 4.1. Let 0 < β < 1/2 be a small constant that we set later in the proof. For a
+fixed λ = ω(log(n)) and ε > 0, let m = 2n(1/β)
+                                          λ    , and Hm,n be a pairwise independent hash function
+family from [m] to [n], given by Lemma 2.8.
+    Let D = (VD , ED ) be an (N, ∆, α)-expander, where N = |Hm,n |, and ∆ is chosen such that
+α ≤ 2β. Specifically, we use the explicit construction from Lemma 5.1, by setting ∆ = β12 + 1
+                                                                            √
+                                                             ∆−1
+(assume that 1/β is a prime power), which in turn sets α ≤ 2 ∆   ≤ 2β.                           
+    For any seed σ, the multiset Uσ is constructed as follows: for K = 2 + 8ε log(n)/ log 3β      1
+                                                                                  
+                                                                                                     , use
+σ to specify the vertices (X1 , . . . , XK ) as a walk of length K − 1 on the expander D (as described
+in Definition 5.2). Interpreting each Xi as the description of a hash function hi from Hm,n , the
+                  as K
+                     S
+setUσ is defined
+                      i=1 Im(hi ), i.e., the union of the images of all hi ’s. Clearly, the size of Uσ is
+        n log(n)
+O           λ      .
+
+   For any random variable X with finite non-zero variance, and for any a > 0, PrX [|X − E[X]| ≥ a] ≤ V ar(X)
+    8
+                                                                                                         a2
+                                                                                                              .
+    9
+   In fact, notice that the two properties are equivalent; for u and v connected by a path of length λ/2, item(2)
+implies item (1) trivially.
+
+
+
+                                                          24
+    We next show that a seed length of (6 + ε) log(n) for σ, suffices to construct Uσ . Firstly, observe
+from Lemma 2.8 that the description length of any h ∈ Hm,n is log(N ) = max{log(m), log(n)} +
+log(n) = 2 log(n) bits, since m < n for a constant β. The vertices h1 , . . . , hK on a walk in  D can
+                                                                      log(n)(2+ε/8)        1
+be specified using log(N ) + K · log(∆), which is equal to 2 log(n) +        
+                                                                              1
+                                                                                    · log β 2 + 1 . Since
+                                                                                          log   3β
+                                                                                                            
+           log 12 +1                                                                                 log  1
+                                                                                                             +1
+                β                                                                                        β2 
+lim   β→0+
+                
+                  1
+                         = 2 we can set β > 0 to be a small enough constant so that                     
+                                                                                                            1
+                                                                                                                   < (2+ε/4).
+             log 3β                                                                                   log 3β
+Thus, the walk on D can be described using at most 2 log(n) + ((2 + ε/8)(2 + ε/4)) log(n) bits,
+which is at most (6 + ε) · log(n), and a seed length of (6 + ε) log(n) is sufficient.
+    Next, we prove that with high probability over the choice σ (or a random walk of length K on
+D), for every pair u, v ∈ V that is connected by a path from u to v of length λ/2, there exists at
+least one walk ρu,v that visits (λ/2) − 1 distinct vertices, and is hit by Uσ (i.e., one of the hash
+functions that form Uσ ).
+Lemma 5.5. For a small enough constant 0 < β < 1/2, let D = (VD , ED ) be an (N, ∆, α)-
+expander, where N = |Hm,n |, and ∆ = β12 + 1.
+                                                (2+ 8ε) log(n)
+   Then, for any G = (V, E), any ε > 0, for K =           1
+                                                             , we have
+                                                                        log   3β
+
+
+                                                                                                      1
+                                  Pr          [Uσ is a λ/2-representative set for G] ≥ 1 −
+                        σ∼{0,1}(6+ε) log(n)                                                          nε/8
+
+Proof. Let λ′ = λ/2. Pick any u, v ∈ V , for which there exists a λ′ -length path from u to v, and
+fix some walk ρu,v that visits distinct vertices p1 , . . . , pλ′ −1 from u to v. Define the set Pu,v =
+{u, p1 , . . . , pλ′ −1 }.
+    Let B be the subset of VD in the expander graph D that contains hash functions in Hm,n
+that do not hit Pu,v . Applying Lemma 5.4 for subsets of size λ′ and m = n(1/β)      λ′ , we see that B
+has density
+       √          at  most β. In addition, observe that from   the  expander construction in Lemma 5.1,
+     2 ∆−1             2
+α ≤ ∆ ≤ ∆ ≤ 2β.       √
+
+    From the property of an expander random walk given by Lemma 5.3, we have
+
+                                        Pr                 [∀i ∈ [K], ∀x ∈ [m], hi (x) ∈
+                                                                                       / Pu,v ]
+                             (h1 ,...,hK )∼(X1 ,...,XK )
+
+                                                           ≤ β · (β + α · (1 − β))K−1
+                                                           ≤ β · (β + 2β · (1 − β))K−1 ≤ (3β)K
+
+In the analysis above, we use σ ∈ {0, 1}(6+ε) log(n) interchangeably with the K hash functions it
+visits in the random walk      over D.
+                   (2+ 8ε) log(n)                                                           1
+    Choosing K =             1
+                                , the probability that Pu,v intersects with Uσ is at most
+                                                                                           n2+ε/8
+                                                                                                  . Next,
+                            log   3β
+we apply a union bound over all pairs of vertices u, v ∈ V , for which u is connected to v by a
+λ′ -length path. Since there at most n2 such pairs, with probability at least 1 − nε/81
+                                                                                         over the choice
+                                                                ′
+of σ, for each such u, v, there exists a walk ρu,v that visits λ − 1 distinct vertices, whose vertex set
+is hit by Uσ , and thus, with this probability, Uσ is a λ/2-representative set for G.
+
+    To prove Item (1), we store the seed σ on the work tape of size O(log(n)). On input i ∈ [|Uσ |]
+in binary, U first computes a = ⌊i/m⌋ and b = i (mod m), followed by which it outputs ha (b).
+From Proposition 2.9, both operations can be performed in poly(log(n)) time and O(log(n)) space.
+For the latter computation, U obtains h1 from the first 2 log(n) bits in σ, and starts a walk on
+
+                                                                   25
+D, through the remaining bits on σ. Using the explicitness of D from Lemma 5.1 to obtain the
+ath hash function from the random walk, ha (b) can now be computed using the algorithm from
+Lemma 2.8. From these lemmas, each of these operations can be done in poly(log(n)) time and
+O(log(n)) space, and thus Item (1) follows.
+    Finally, we prove Item (2) of the theorem. Pick any u, v ∈ V that is connected by a path
+ρu,v = (u, p1 , . . . , pℓ′ , v). Now, consider a partition of ρu,v into subsequences, where ρ1 is the
+subpath of ρu,v of length λ/2 from u to qλ/2 , and each subsequent ρi is the subpath of ρu,v from
+q(i−1)λ/2 to qiλ/2 visiting the next λ/2 vertices that appear after q(i−1)λ/2 . Finally, ρℓ+1 contains at
+most λ/2 vertices that appear from qℓλ/2 to v in ρu,v .
+    With high probability over σ, Uσ is a λ/2-representative set, and so, for each i, there exists a
+walk ρ̃i from q(i−1)λ/2 to qiλ/2 that visits (λ/2) − 1 distinct vertices (which could even be ρi ), whose
+vertex set P i (that includes u) is hit by Uσ . For each i, pick an si ∈ Uσ that intersects P i .
+    Now, consider the sequence (u, s1 , . . . , sℓ , v). For each pair (si , si+1 ), there exists a walk from si
+to qiλ/2 in ρ̃i that visits at most (λ/2) − 1 distinct vertices, which in turn implies a path of length
+at most λ/2 between them. Similarly, we obtain a path from qiλ to si+1 in ρ̃i+1 of length at most
+λ/2. Together, there exists a path of length at most λ from si to si+1 . In addition, observe that
+the path from u to s1 has length at most λ/2, and the one from sℓλ/2 to v has length at most λ, as
+the final set P ℓ+1 might not be large enough to be hit by Uσ .
+
+
+6     Edit Distance, Longest Common Subsequence and Discrete Fréchet
+      Distance
+In this section, we focus on computing edit distance, longest common subsequence and discrete
+Fréchet distance. We prove the next two theorems.
+
+Theorem 6.1. The length of the longest common subsequence and edit distance of two strings of
+length n can be computed in time poly(n), using O(log n) workspace and 2Ω(√nlog n) catalytic space.
+
+Theorem 6.2. Discrete Fréchet distance of two point sequences of length n with distance oracle
+whose values are in the range {0, . . . , poly(n)} can be computed in time O(n4+ε ), using O(log n)
+workspace and 2Ω(√nlog n) catalytic space.
+
+    All of these results follow from the same procedure for computing (weighted) reachability on a
+directed grid graph. This procedure is presented in the next section.
+
+6.1    Grid graphs reachability
+For the remainder of this section, we consider only fields of the form Fp = Z/pZ for some prime p.
+    For the purpose of our algorithm, we extend the grid-like graphs used for computing the metrics
+to be layered, denoted by Gridn,n . Formally, for n ∈ N we define Gridn,n as a directed graph such
+that
+
+                 V (Gridn,n ) = {(i, j) : 0 ≤ i ≤ n, 0 ≤ j ≤ n},
+                 E(Gridn,n ) = {((i, j), (i + 1, j)) : 0 ≤ i ≤ n − 1, 0 ≤ j ≤ n} ∪
+                                {((i, j), (i + 1, j + 1)) : 0 ≤ i ≤ n − 1, 0 ≤ j ≤ n − 1} ∪
+                                {((i, j), (i + 1, j − 1)) : 0 ≤ i ≤ n − 1, 1 ≤ j ≤ n}.
+
+
+
+                                                      26
+    Given a directed acyclic layered graph G = (V, E) with weighted edges µQ: V × V → N, we
+recall that the weight of an s, t-walk W = (s = v0 , v1 , . . . , vk = t) is µ(W ) = k−1
+                                                                                      i=0 µ(vi , vi+1 ). In
+fact, as we consider only layered graphs, and in particular Gridn,n , all walks from any u to any v
+are paths. The restriction to paths will not cause any problems in the following algorithms, as in
+layered graphs, all paths between two vertices have the same length and recursively splitting the
+problem with respect to the layers decomposes the problem into disjoint         subproblems.
+                                           10
+                                                                        P
+    We thus define the total path weight from s to t as Ws,t = P s,t-path µ(P ). In line with the
+flow-based algorithm of [CP26], our goal is to catalytically compute the total path weight from
+(0, 0) to (n, n) in a weighted Grid. We make use of two catalytic subroutines, which we call INNER
+and OUTER. To save space, we split each layer of the graph into a few color classes (which will be
+intervals in each of the layers), and then compute the total path weights recursively on the layers
+within the color classes up to the base case, where we will use only a single color class on which
+we will recurse slightly differently. The former recursive computation is the OUTER procedure, the
+latter is the INNER procedure. We first start with describing the INNER procedure.
+
+Lemma 6.3. There exists a catalytic subroutine INNERℓ (r#in    „, r# „; ℓ , ℓ , ℓ ; i , h), where r# „, r# „ ∈
+                                                                    out in out mid top                    in out
+  h
+F are any sections of the catalytic space and ℓin , ℓout , ℓmid are three log(n)-bit free space variables,
+such that for ℓout −ℓin ≤ 2ℓ , given a weighted graph Gridn,n , where the weights are given by an oracle
+D that on input e outputs the weight of the edge e modulo p, if the initial contents of r#in        „ and r# „
+                                                                                                            out
+      # „      # „                     # „                              # „         #   „       #
+were τin and τout respectively, then rin remains unchanged, and rout becomes τout + τin · W, where„
+the corresponding parts of the layers ℓin , ℓout are the vertices with indices {itop , . . . , itop + h − 1}.
+     This procedure uses 4ℓ−1 · O(h) weight oracle queries, 4ℓ · O(h · poly(log(|F|))) + 5 · ℓi=1 4i ≤
+                                                                                                     P
+4ℓ · (O(h · poly(log(|F|))) + 20) time, (ℓ − 1) · h · log(|F|) catalytic space (not including the input
+registers), and (ℓ − 1) · 4 + O(log |F| + log n) free space.
+
+Proof. For simplicity of exposition, we assume that n, h, ℓout − ℓin are all powers of two. (This can
+be removed at the cost of a few bits of free space per level of recursion.)
+     We define the procedure recursively. For ℓ = 0, we want to compute the flow path for two
+neighboring layers. We can do this computation as follows: for each vertex (ℓin , i) in the input
+layer and each of its at most three neighbors (ℓout , j) in the output layer, we add r#out      „[j] +=
+r#in
+   „[i] · µ((ℓ , i), (ℓ , j)) using a single call to the oracle D, free space O(log |F|) (which can be
+              in       out
+reused for each pair) and time O(poly(log(|F|))) per pair (the time comes from accessing the entry
+of the vector according to our methodology in the appendix). The catalytic space used is already
+provided as input, so we do not use any more. Thus, as there are O(h) edges we must iterate over,
+we use time O(h · poly(log(|F|))), O(h) calls to the oracle and free space O(log |F| + log n), where
+the second term is the counter required for us to iterate over all the edges. All of catalytic space
+used is provided as part of the input.
+     We use Vin , Vmid , Vout to refer to the sets of vertices corresponding to the respective layered
+color classes. We also note that as INNERℓ−1 is a catalytic subroutine, we can also use its inverse11 .
+We are now ready to define INNERℓ (r#in   „, r# „; ℓ , ℓ , ℓ ; i , h) as follows: Taking the first so far
+                                               out in out mid top
+unused allocated catalytic register vector r#mid   „ ∈ Fh , we perform the following:
+
+   1. ℓmid = ℓin +ℓ
+                 2
+                    out
+
+
+  10
+     One can also view this as τ#in
+                                  „W for a particular ℓ in Definition 3.1 with τ# „ set to be the unit vector corresponding
+                                    ℓ                                            in
+to s.
+  11
+     As in previous statements, we may run the same program backwards while reverting the instructions dealing
+with catalytic space. We also need to take care of the parameters ℓin , ℓout , ℓmid , but we can use identical ideas from
+the original algorithm to do so.
+
+
+
+                                                            27
+   2. INNERℓ−1 (r#mid
+                    „, r# „; ℓ , ℓ , ℓ ; i , h)−1        // r#out
+                                                                „[v ] −=                r#mid
+                                                                                            „[v ] · W
+                                                                              P
+                         out mid out in top                        out                         mid    vmid ,vout    ∀vout
+                                                                           vmid ∈Vmid
+
+   3. ℓin = 2 · ℓmid − ℓout
+
+   4. INNERℓ−1 (r#in
+                   „, r# „; ℓ , ℓ , ℓ ; i , h)           // r#mid
+                                                                „[v ] +=               r#in
+                                                                                          „[v ] · W
+                                                                              P
+                        mid in mid out top                         mid                       in     vin ,vmid   ∀vmid
+                                                                            vin ∈Vin
+
+   5. ℓout = 2 · ℓmid − ℓin
+
+   6. INNERℓ−1 (r#mid
+                    „, r# „; ℓ , ℓ , ℓ ; i , h)          // r#out
+                                                                „[v ] +=                r#mid
+                                                                                            „[v ] · W
+                                                                              P
+                         out mid out in top                        out                         mid    vmid ,vout    ∀vout
+                                                                           vmid ∈Vmid
+
+   7. ℓin = 2 · ℓmid − ℓout
+
+   8. INNERℓ−1 (r#in
+                   „, r# „; ℓ , ℓ , ℓ ; i , h)−1         // r#mid
+                                                                „[v ] −=               r#in
+                                                                                          „[v ] · W
+                                                                              P
+                        mid in mid out top                         mid                       in     vin ,vmid   ∀vmid
+                                                                            vin ∈Vin
+
+   9. ℓout = 2 · ℓmid − ℓin
+
+    By induction, we require 4·(4ℓ−1 ·O(h·poly(log(|F|)))+5· ℓ−1        i       ℓ
+                                                                 P
+   Pℓ                                                              i=1 4 )+5 = 4 ·O(h·poly(log(|F|)))+
+5 · i=1 4i time.
+    We only require 4 bits of new free space within the recursion for the instruction counter. Other-
+wise, we only use the previously stored ℓs, therefore the free space required remains O(log n) for the
+input parameters and by induction, 4 + (ℓ − 2) · 4 + O(log |F| + log n) = (ℓ − 1) · 4 + O(log |F| + log n).
+We use a new part of the catalytic space, so using induction, we use h · log(|F|) + (ℓ − 2) · h · log(|F|),
+and thus the total catalytic space used is (ℓ − 1) · h · log(|F|) plus the input registers. Finally, the
+number of weight oracle queries is again by induction 4 · 4ℓ−2 · O(h) = 4ℓ−1 · O(h).
+    The correctness of the computation adding the weighted path-flow follows almost identically to
+the proof of Lemma 3.4. We therefore only focus on ensuring that the layer registers ℓin , ℓout , ℓmid
+have correct values so that we recurse correctly while using only O(log n) space. Our invariant will
+be that after returning from a recursive call INNERℓ (r#in
+                                                         „, r# „; ℓ , ℓ , ℓ ; i , h), the two variables
+                                                              out in out mid top
+ℓin and ℓout will have their values identical to the values at the start of the procedure. In the case
+when ℓ = 0, we never change these values, so the invariant holds.
+    Next, we consider ℓ ≥ 1. The first operation only computes the index of the middle layer. After
+every even operation, we use ℓmid and one of ℓin , ℓout , as the in/out layers for the recursive call,
+while the other ℓb is used as the mid-layer. Therefore, the induction hypothesis guarantees that
+ℓmid and one of the other two will be returned with the values set as they were when the subroutine
+was called. In the following instructions, we then reconstruct the value that may have been changed
+so that all three variables have the same values as at the start of the procedure.
+
+   We also note that we do not optimize the number of catalytic vectors. Indeed, one can only use
+three vectors and swap them around similarly to ℓin , ℓout , ℓmid .
+Definition 6.4 (Layered color classes). Let C be a parameter describing the number of color classes.
+Consider V (Gridn,n ) = {(i, j) : 0 ≤ i ≤ n, 0 ≤ j ≤ n}. We define the layer of each vertex as its first
+coordinate. We further define χ : V → [C] and δ : V → [n/C] as χ((i, j)) = ⌈(j + 1)/(n/C)⌉ and
+δ((i, j)) = j mod (n/C) as the color class and index within the color class respectively.
+    We note that if two vertices share the second coordinate, their color classes are always identical.
+    In the base case of the outer algorithm, we consider only a small subgraph of the grid graph.
+However, as paths between two vertices of the subgraph do not have to be contained in the subgraph
+itself (see Figure 2), we must consider a slightly larger subgraph, in particular the single color class
+becomes larger by a multiplicative factor. In order to ensure that we really only add the paths
+
+                                                    28
+                        Figure 1: An example of Grid5,5 with three color classes.
+
+
+
+
+Figure 2: The larger red vertices are a part of the induced rectangle, but the bold red path
+connecting them leaves the induced rectangle.
+
+
+between the original smaller color classes, we set the weight of all edges from the first and last layer
+of the graph that are not incident to vertices of the smaller color class. This new oracle is then used
+for the inner algorithm and also for the final algorithm to ensure we count only relevant paths.
+
+Lemma 6.5 (Weight Oracle for OUTER). Let D be a weight oracle for the graph Gridn,n with edge
+weights µ : E(Gridn,n ) → N. Consider an induced subgraph H = H(ℓin , ℓout , itop , h, iin , iout , hclass )
+of Gridn,n such that V (H) = {(i, j) : ℓin ≤ i ≤ ℓout , itop ≤ j < itop + h} with edge weights
+µ′ : V (H) × V (H) → N such that
+                              
+                              0
+                                                    if (i = ℓin ∧ (j < iin ∨ iin + hclass ≤ j)) ∨
+       ′
+     µ ((i, j), (i + 1, k)) =                           (i + 1 = ℓout ∧ (k < iout ∨ iout + hclass ≤ k)),
+                              
+                               µ((i, j), (i + 1, k)) otherwise.
+                              
+
+Then there exists a weight oracle D′ for the graph H(ℓin , ℓout , itop , h, iin , iout , hclass ) and edge weights
+µ′ such that D′ requires only additive O(log(n)) space and O(log(n)) time on top of the requirements
+for D.
+
+Proof. The algorithm exactly follows the formula defining µ′ – we first check the conditions and
+then we either return zero immediately, or we defer to the original oracle. In either case, we only
+do constant number of comparisons and additions, and we need a constant number of variables for
+those, yielding our logarithmic space and time additive overhead.
+
+
+                                                       29
+                                 ℓin                                 ℓout
+
+
+                                                                         iout
+
+                                                                                hclass
+
+                           iin                 ···                                       h
+
+                  hclass
+
+
+
+
+Figure 3: The behavior of the masking oracle in Lemma 6.5. The dashed edges have their edge
+weights set to 0 by the mask.
+
+
+Lemma 6.6. There exists a catalytic subroutine OUTERℓ (r#in       „, r# „; ℓ , ℓ , ℓ ; c , c ), where
+                                                                       out in out mid in out
+r#in
+   „, r# „ ∈ Fn/C are any sections of the catalytic space and ℓ , ℓ , ℓ
+        out                                                       in out mid are three log(n)-bit free
+space variables, such that for ℓout − ℓin ≤ 2ℓ · n/C and given a weighted graph Gridn,n with C color
+classes, where the weights are given by an oracle D that on input e outputs the weight of the edge
+e modulo p, if the initial contents of r#in„ and r# „ were τ# „ and τ# „ respectively, then r# „ remains
+                                                   out       in        out                      in
+                  # „           # „    # „
+unchanged, and rout becomes τout + τin · W with respect to the color class cin in layer ℓin and color
+class cout in layer ℓout .
+     This procedure uses free space ℓ · (log C + 4) + O(log |F| + log n), catalytic space ℓ · Cn · log |F| +
+O(n/C · log(n/C) · log(|F|)), time (4C)ℓ · O(n3 ) + 5 · ℓ−1       i            ℓ     n 3
+                                                       P
+                                                         i=0 (4C) and (4C) · O(( C ) ) oracle queries.
+
+Proof. As in Lemma 6.3, we assume that n, h, ℓout − ℓin are all powers of two. (This can be removed
+at the cost of a few bits of free space per level of recursion.)
+    We prove this using induction. For OUTER0 (r#in           „, r# „; ℓ , ℓ , ℓ ; c , c ), we want to apply
+                                                                   out in out mid in out
+                                        #  „  #  „
+Lemma 6.3 using INNERlog(n/C) (rin        ′ , r′ ; ℓ , ℓ
+                                                out in out mid itop , h).
+                                                          , ℓ      ;
+    First, we note that if |cin − cout | ≥ 2, we do not need to do anything, as having two color
+classes whose indices differ by at least two means that any path between the two vertices must
+change height by one per each step, and there are only n/C possible steps, while there are at least
+n/C + 2 steps needed, and thus no path between these layers can exist. Therefore, in such case,
+the subroutine returns immediately with no changes.
+    If |cin − cout | ≤ 1, then we need to consider the subgrid containing the all paths from the left
+color class cin to the right color class cout . However, we might need to consider more than the
+two subgrids containing these two color classes to cover all possible paths, as some path could
+jump above or below one of the color classes and then return back into the subgrid as shown in
+Figure 2. To cover the subgrid above, we set itop := max(min(cin , cout ) − 1, 0) · n/C and h := 4n/C
+to preserve our assumption on powers of two. Using the notation from Lemma 6.5, we now focus on
+the subgraph H(ℓin , ℓout , itop , h, cin ·n/C, cout ·n/C, n/C). The description of the subgraph comprises
+the seven log(n)-bit integers. We pass these as parameters together with the oracle D to the oracle
+from Lemma 6.5, and so we obtain an oracle D′ with only additive logarithmic overhead. We then
+allocate the two catalytic register vectors of size 4n/C and swap the currently used r#in        „, r# „ with
+                                                                                                      out
+
+
+
+                                                     30
+                                   # ′„ # ′ „                                  # ′„ # ′ „
+their corresponding parts in rin       , rout . Then, we run INNERlog(n/C) (rin    , rout ; ℓin , ℓout , ℓmid ; itop , h)
+with the oracle D . After finishing the computation, we revert the swap of r#in
+                     ′                                                                          „, r# „ with their
+                          # ′„ # ′ „                                                                 out
+corresponding parts in rin , rout .
+    The values added to r#out  „ are correct by the correctness of Lemma 6.3. The rest of the r# ′„, r# ′ „
+                                                    # ′„                                                        in out
+remains the same after the computation, as rin           does not change, and the only region with changes
+   #′ „                                           „, and thus after the final swap, r# ′ „ remains unchanged
+in rout is the region that is swapped with r#out                                        out
+after all operations.
+    Analyzing time, we need 4log(n/C) · (O( Cn · poly(log(|F|))) + 20) = O(( Cn )3 · poly(log(|F|))) steps.
+The required free space is (log(n/C) − 1) · 4 + O(log |F| + log n) = O(log |F| + log n), and we use
+(ℓ − 1) · h · log(|F|) = O(n/C · log(n/C) · log(|F|)) catalytic space. Finally, we need 4ℓ−1 · O(h) =
+O(( Cn )3 ) weight oracle queries.
+    We are now ready to define OUTERℓ (r#in       „, r# „; ℓ , ℓ , ℓ ; c , c ) for ℓ ≥ 1. We use the first
+                                                       out in out mid in out
+currently unused catalytic vector r#mid      „ ∈ Fn/C , and then we perform the following for each of the
+color classes cmid ∈ [C]:
+
+   1. ℓmid = ℓin +ℓ
+                 2
+                    out
+
+
+
+   2. OUTERℓ−1 (r#mid
+                    „, r# „; ℓ , ℓ , ℓ ; c , c )−1
+                         out mid out in mid out
+                                                                // r#out
+                                                                       „[v ] −=                r#mid
+                                                                                                   „[v ] · W
+                                                                                      P
+                                                                          out                         mid    vmid ,vout ∀vout
+                                                                                  vmid ∈Vmid
+
+   3. ℓin = 2 · ℓmid − ℓout
+
+   4. OUTERℓ−1 (r#in
+                   „, r# „; ℓ , ℓ , ℓ ; c , c )                 // r#mid
+                                                                       „[v ] +=               r#in
+                                                                                                 „[v ] · W
+                                                                                     P
+                        mid in mid out in mid                             mid                       in     vin ,vmid ∀vmid
+                                                                                   vin ∈Vin
+
+   5. ℓout = 2 · ℓmid − ℓin
+
+   6. OUTERℓ−1 (r#mid
+                    „, r# „; ℓ , ℓ , ℓ ; c , c )
+                         out mid out in mid out
+                                                                // r#out
+                                                                       „[v ] +=                r#mid
+                                                                                                   „[v ] · W
+                                                                                      P
+                                                                          out                         mid    vmid ,vout ∀vout
+                                                                                  vmid ∈Vmid
+
+   7. ℓin = 2 · ℓmid − ℓout
+
+   8. OUTERℓ−1 (r#in
+                   „, r# „; ℓ , ℓ , ℓ ; c , c )−1 // r# „[v ] −=                              r#in
+                                                                                                 „[v ] · W
+                                                                                     P
+                        mid in mid out in mid          mid mid                                      in     vin ,vmid ∀vmid
+                                                                                   vin ∈Vin
+
+   9. ℓout = 2 · ℓmid − ℓin
+
+    The total time spent is by induction 4C · ((4C)ℓ−1 · O(n3 ) + 5 · ℓ−2          i             ℓ      3
+                                                                         P
+   Pℓ−1                                                                    i=1 (4C) ) + 5 = (4C) · O(n ) +
+5 · i=0 (4C)i , while we use 4C · ((4C)ℓ−1 · O(( Cn )3 )) = (4C)ℓ · O(( Cn )3 ) weight oracle queries.
+    Regarding free space used, we only need a variable for iterating over all C color classes which
+requires log C space, and 4 bits for instruction count. Thus, using induction, we require space
+log C + 4 + (ℓ − 1) · (log C + 4) + O(log |F| + log n) = ℓ · (log C + 4) + O(log |F| + log n). For catalytic
+space, we allocate a new field vector that requires Cn · log |F| bits, and by induction, we require
+ n                   n                                              n
+C ·log |F|+(ℓ−1)· C ·log |F|+O(n/C ·log(n/C)·log(|F|)) = ℓ· C ·log |F|+O(n/C ·log(n/C)·log(|F|)).
+    The correctness of the computation follows identical ideas from Lemma 3.4, while proving that
+we maintain the correct values of ℓin , ℓout , ℓmid is identical to the proof in Lemma 6.3.
+
+   We now have all the tools necessary to state and prove the main result of this section: we can
+compute the sum of all weights of s, t-paths modulo a prime p for two particular vertices s, t. Our
+approach will use the path-flow propagation of Lemma 6.6 with the ideas of [CP26] so that we are
+able to extract the desired value using four runs of the algorithm.
+
+
+                                                           31
+Theorem 6.7. There exists a catalytic algorithm that, given a prime p = poly(n), a graph Gridn,n
+with weights µ : E(Gridn,n ) → N given as an oracle D that returns the weights modulo p, and two
+vertices u, v ∈ V (Gridn,n ) described by their indices P
+                                                        in the layer such that the distance between u
+and v is a power of two, computes the value Wu,v = P u,v-path µ(P ) mod p.
+    The algorithm runs in time O(n3+ε ) using free space O(log n), catalytic space 2Ω(√nlog n) and
+     3+ε
+O( 23n√log n ) weight oracle queries.
+Proof. Our goal is to use the OUTER procedure from Lemma 6.6.
+    To do so, we need the following: a suitable choice of the parameter C, two catalytic vector
+registers of length n/C, three log(n)-bit free space variables and two more log(C)-bit variables for
+the description of √  the first and last color class.
+    We set C := 2   ⌈ (ε/2.1) log n⌉
+                                     and allocate the two register vectors r#in
+                                                                              „, r# „ according to Remark A.
+                                                                                   out
+Let ℓu , iu and ℓv , iv be the indices of u and v respectively. We can easily compute ℓv − ℓu , from
+which we can compute a suitable ℓ to use the right level of recursion for OUTERℓ . Similarly, we
+allocate the three log(n)-bit integers for layer counting ℓin , ℓout , ℓmid , where ℓin := ℓu and ℓout := ℓv .
+The value of ℓmid may be arbitrary as it is immediately replaced in the procedure. We also allocate
+the two values cin , cout for the color classes of u and v respectively.
+    Finally, we also use Lemma 6.5 on the subgraph H(ℓin , ℓout , 0, n, iu , iv , 1) to obtain an oracle D′
+which sets the weight zero to every edge coming from the layer ℓu unless it is incident with u, and
+to every edge coming to the layer ℓv unless it is incident with v, and it mirrors the original oracle
+D otherwise.
+    As observed in the proof of Lemma 6.6, we can also run the OUTERℓ procedure in reverse with
+flipped signs to subtract the values. Therefore, we perform the following procedure:
+   1. Run OUTERℓ (r#in
+                     „, r# „; ℓ , ℓ , ℓ ; c , c ) // r# „[v ] +=                     r#in
+                                                                                        „[v ] · W
+                                                                            P
+                          out in out mid in out        out out                             in     vin ,vout ∀vout
+                                                                          vin ∈Vin
+
+   2. Record the value r#out
+                          „[v] to free space as r .
+                                                 1
+
+   3. Run OUTERℓ (r#in
+                     „, r# „; ℓ , ℓ , ℓ ; c , c )−1 // r# „[v ] −=                     r#in
+                                                                                          „[v ] · W
+                                                                              P
+                          out in out mid in out          out out                             in     vin ,vout ∀vout
+                                                                            vin ∈Vin
+
+   4. Update r#in
+                „[u] += 1.
+
+   5. Run OUTERℓ (r#in
+                     „, r# „; ℓ , ℓ , ℓ ; c , c ) // r# „[v ] +=                     r#in
+                                                                                        „[v ] · W
+                                                                            P
+                          out in out mid in out        out out                             in     vin ,vout ∀vout
+                                                                          vin ∈Vin
+
+   6. Record the value r#out
+                          „[v] to free space as r .
+                                                 2
+
+   7. Run OUTERℓ (r#in
+                     „, r# „; ℓ , ℓ , ℓ ; c , c )−1 // r# „[v ] −=                     r#in
+                                                                                          „[v ] · W
+                                                                              P
+                          out in out mid in out          out out                             in     vin ,vout ∀vout
+                                                                            vin ∈Vin
+
+   8. Update r#in
+                „[u] −= 1.
+
+   9. Return r2 − r1 (mod p).
+    To argue correctness, we need to show that the catalytic space has been restored to the original
+state and that the value returned is indeed correct. First, we note that line 3 undoes all changes
+performed by line 1 and line 7 undoes all changes made by line 5. Then, the only two changes are
+lines 4 and 8, which add and subtract 1 from r#in„[u] respectively, and these two lines again negate
+each other. Therefore, the catalytic space has the same content at the beginning and the end of
+the procedure.
+    Next, we consider correctness of the result. Let τ#in
+                                                        „ be the initial value in r# „[u] and let τ# „ be
+                                                                                    in              out
+the initial value in rout [v]. By Lemma 6.6 and our setup for the weights, r1 = τ#out
+                     # „                                                               „ + τ# „ · W and
+                                                                                             in    u,v
+
+
+                                                     32
+r2 = τ#out
+        „ + (τ# „ + 1) · W . Thus, r − r = W , and performing all the arithmetic modulo p
+               in           u,v             2  1        u,v
+ensures that we indeed return Wu,v mod p.
+   We now analyze time and space complexity. We split the analysis into two steps: first, we
+consider the resources
+               √         needed for OUTERℓ . In the worst case, the depth necessary for OUTERℓ to
+                                                                        ℓ
+work is ℓ = ⌈ log n⌉. Then, Lemma 6.6 gives        √ us that OUTER uses free space ℓ · (log C + 4) +
+O(log |F| + log n) = ⌈ (ε/2.1) log n⌉ · (log(2⌈ (ε/2.1) log n⌉ ) + 4) + O(log
+                      p
+                                                                           p p + log n) = O(log nn). The
+catalytic space used is ℓ · Cn · log |F| + O(n/C · log(n/C) · log(|F|)) = ⌈ (ε/2.1) log n⌉ · ⌈√(ε/2.1) log n⌉·
+                                                                                                               ·
+                                                                                                      2
+                 n                     n
+log n+O( ⌈√(ε/2.1) log n⌉·
+                           ·log( ⌈√(ε/2.1) log n⌉·
+                                                   )·log n) = 2Ω(√nlog n) . The total time spent is (4C)ℓ ·O(n3 )+
+           2                √   2             √                                     √                √
+5 · ℓ−1       i ≤ (4 · 2⌈ (ε/2.1) log n⌉ )⌈ (ε/2.1) log n⌉ · O(n3 ) + 5 · (4 · 2⌈ (ε/2.1) log n⌉ )⌈ (ε/2.1) log n⌉ =
+   P
+      i=0 (4C)
+                                                        3+ε
+O(n3+ε ) plus we use (4C)ℓ · O(( Cn )3 ) = O( 23n√log n ) oracle queries.
+    Regarding the rest of the program, we need to allocate a constant number of O(log(n))-bit free
+                                                                                                        n
+space variables, and two vectors of O(log(p))-bit field elements of length n/C = √(ε/2.1)                 log n
+                                                                                                                in the
+                                                                                                   2
+catalytic space.
+    Thus, the total free space usage is O(log n). We also use 2Ω(√nlog n) + √(ε/2.1)     n
+                                                                                            log n
+                                                                                                  ·log(p) = 2Ω(√nlog n)
+                                                                                   2
+catalytic space. The running time is 4 · O(n3+ε ) + O(poly(log(n))) = O(n3+ε ), as each of the lines
+2, 4, 6, 8, 9 requires logarithmic time in the worst case and the other lines are covered by the time
+complexity of OUTERℓ . We only use oracle queries in OUTERℓ , so the number of weight oracle
+                 3+ε
+queries is O( 23n√log n ).
+
+    We remark that the assumption on the distance between u and v being a power of two is only
+done for simplicity of exposition. It is possible to support arbitrary distances at the cost of O(1)
+bits of free space per level of recursion, which would amount only to O(log n) additional free space
+required.
+
+6.2    Computing edit distance, LCS and discrete Fréchet distance
+Our goal is now to establish Theorem 6.1 and then Theorem 6.2. To compute edit distance and
+longest common subsequence we will need to calculate a certain N -bit number x where N = O(n2 ).
+We do not have enough space to store x or the intermediate results so we cannot compute it
+directly. Instead we will compute x modulo various O(log n)-bit primes, i.e. in Chinese remainder
+representation, and then access individual bits of x using the algorithm of [HAB02] from Proposition
+2.11.
+     Next we will explain how to compute edit distance of two strings using Theorem 6.7. We will
+reduce computation of edit distance to computing a total path weight value in a particular grid
+graph. From the binary representation of the total path weight value we can determine the edit
+distance of the two strings. The grid graph will be a simple modification of the usual edit distance
+graph. We can compute the total path weight value in the grid graph modulo any O(log n)-bit
+prime using Theorem 6.7. Using Proposition 2.11 we can recover the binary representation of the
+total path weight value and hence compute the edit distance of the two strings.
+     For two strings x and y of length n, define the edit distance graph EDx,y to have vertex set
+{0, . . . , n} × {0, . . . , n}, horizontal edges (i, j) → (i + 1, j) of cost 1, for 0 ≤ i < n and 0 ≤ j ≤ n,
+vertical edges (i, j) → (i, j + 1) of cost 1, for 0 ≤ i ≤ n and 0 ≤ j < n, and diagonal edges
+(i, j) → (i + 1, j + 1), for 0 ≤ i, j < n, where the cost of the edge is 0 if xi+1 = yj+1 and it is 1
+otherwise.
+     It is well known that the edit distance of x and y is the minimum cost of a path from (0, 0) to
+(n, n) in EDx,y (see e.g. [AKO10b, CGK16]). (Here by the cost of a path we understand the sum
+of the costs of the edges on the path as opposed to the weight of a path which is the product of
+
+                                                          33
+                                                  ⇝
+
+
+
+                          EDn,n
+
+                                                                           Grid2n,2n
+
+Figure 4: The transformation from EDn,n into Grid2n,2n . The source and sink vertices of EDn,n
+and Grid2n,2n which correspond to each other are shown in the same color. There are no edges in
+Grid2n,2n outside the dashed square.
+
+
+the weights.) We will embed EDx,y into Grid2n,2n so that the minimum cost of a path from (0, 0) to
+(n, n) in EDx,y can be determined from a particular total path weight in Grid2n,2n . To embed EDx,y
+into Grid2n,2n we will rotate the graph by 45 degrees clockwise (Fig. 4) and split each diagonal edge
+into two by adding an auxiliary vertex.
+      We will define weights of the edges in Grid2n,2n as follows. Each vertex (i, j) ∈ {0, . . . , 2n}2
+of Grid2n,2n , where i = j + 1 (mod 2), corresponds to an auxiliary diagonal vertex, and its only
+outgoing edge (i, j) → (i + 1, j) has weight 1; the other two out-going edges have weight 0. For each
+vertex (i, j) ∈ {0, . . . , 2n}2 where i = j (mod 2) we let i′ = (i − j + n)/2 and j ′ = (i + j − n)/2. If
+(i′ , j ′ ) ∈ {0, . . . , n} × {0, . . . , n} then the vertex (i, j) in Grid2n,2n corresponds to a vertex (i′ , j ′ ) in
+EDx,y . We set weights of edges leaving (i, j) in Grid2n,2n as follows:
+
+   1. If 0 ≤ i′ < n then the edge (i, j) → (i + 1, j − 1) has weight 16n .
+
+   2. If 0 ≤ j ′ < n then the edge (i, j) → (i + 1, j + 1) has weight 16n .
+
+   3. Finally, if 0 ≤ i′ , j ′ < n then the edge (i, j) → (i + 1, j) has weight 1 if xi′ +1 = yj ′ +1 , and
+      weight 16n otherwise.
+
+The weight of all other edges in Grid2n,2n is set to zero. We call Grid2n,2n with this particular
+weighting scheme Gridx,y .
+    Hence, vertex (0, 0) of EDx,y corresponds to the vertex (0, n) in Gridx,y , and vertex (n, n) corre-
+sponds to the vertex (2n, n) in Gridx,y . There is a one-to-one correspondence between paths from
+(0, 0) to (n, n) in EDx,y and paths from (0, n) to (2n, n) in Gridx,y that go only through non-zero-
+weight edges. A path of cost w from (0, 0) to (n, n) in EDx,y corresponds to a path of weight 16nw
+in Gridx,y . (A cost-one edge in EDx,y corresponds to an edge with weight 16n in Gridx,y and a
+cost-zero edge in EDx,y corresponds to an edge of weight 1 in Gridx,y . The auxiliary diagonal edges
+of EDx,y have weight 1 in Gridx,y so they don’t affect the product of weights.)
+    Given n and O(log n)-bit prime p in binary, we can compute 16n mod p in O(log n)-space by
+repeated squaring and multiplications. Hence, it is straightforward to implement a weight oracle
+
+
+                                                          34
+D for Gridx,y as required by Theorem 6.7. The oracle will use space O(log n) for its internal
+computation and it will need an access to the two input strings x and y. If the length of the two
+strings is not a power of two the oracle can extend the graph Gridx,y by extra vertices to make it of
+desired size Grid2n′ ,2n′ (where n < n′ < 2n is a power of two) where there will be a path of weight 1
+leading from the original target vertex (2n, n) to the new target vertex (2n′ , n), and all other new
+edges will be assigned weight 0.
+    Notice, there are at most 32n = 9n paths from (0, 0) to (n, n) in EDx,y as each vertex has
+out-degree at most 3 and each path is of length at most 2n. Hence, there are at most 9n < 16n
+paths of non-zero weight from (0, n) to (2n, n) in Gridx,y . For w ∈ {0, . . . , n}, let nw denote the
+number of paths of cost w from (0, 0) to (n,P   n) in EDx,y . The total path weight from s = (0, n) to
+t = (2n, n) in Gridx,y corresponds to Ws,t = 2n   w=0 16
+                                                         nw · n . Since each n < 16n , if we represent
+                                                               w              w
+Ws,t in base 16n each digit will correspond to one of nw ’s. Furthermore, if Ws,t is represented in
+binary then bits 4n(w + 1) − 1, . . . , 4nw represent nw in binary (where the lowest order bit has
+index 0). Thus, if we determine Ws,t we can determine the first non-zero nw for w = 0, . . . , 2n by
+inspecting the binary representation of Ws,t . (This requires O(log n)-bits of additional space.) The
+binary representation of Ws,t has N = (2n + 1)4n = 8n2 + 4n bits. We can access the individual
+bits of Ws,t using Proposition 2.11 that will make at most O(N 2 ) = O(n4 ) queries to Ws,t mod pi ,
+i < N , where each of the queries can be answered by running the algorithm from Theorem 6.7 on
+our Gridx,y . Hence, we can compute the edit distance of x and y.
+    Overall the algorithm requires only O(log n)-space in addition to the space needed by the
+algorithm of Theorem 6.7 to answer Ws,t mod pi queries. This establishes Theorem 6.1 for edit
+distance.
+    We note that we do not establish the precise time complexity, as it also depends on the time
+complexity of Proposition 2.11 which we do not attempt to optimize here.
+    The same approach also works for the weighted versions of edit distance if the weights are
+O(log n)-bit integers with appropriate changes to the weighting scheme. The number of bits in the
+number would then be O(n2 · wmax ), where wmax = poly(n) is the largest possible weight, which
+would still yield a polynomial time algorithm.
+    Longest common subsequence of two strings can be computed in a similar manner. Instead of
+the graph EDx,y one considers an almost identical graph LCSx,y where horizontal and vertical edges
+have cost zero and each diagonal edge (i, j) → (i + 1, j + 1) has cost one if xi+1 = yj+1 and cost zero
+otherwise. The length of the longest common subsequence of x and y corresponds to the maximum
+cost of a path from (0, 0) to (n, n). Similarly to the edit distance we embed LCSx,y into Grid2n,2n ,
+and compute the value of the total path weight Ws,t , for s = (0, n) to t = (2n, n). From the binary
+representation of Ws,t we can determine the maximum cost of a path from (0, 0) to (n, n) that
+appears in the original graph LCSx,y . This implies Theorem 6.1 for longest common subsequence.
+     Computing the discrete Fréchet distance of two point sequences x and y can be done using a
+similar technique, while using a well-known reduction that is already implicit in the algorithm by
+Eiter and Mannila [EM94]. By our assumption on the distance oracle, we know that all the pairwise
+distances of points from the two sequences are from {0, . . . , poly(n)}. For m ∈ {0, . . . , poly(n)} we
+can define a graph Frechx,y,m on a vertex set {0, . . . , n} × {0, . . . , n} with horizontal, vertical and
+diagonal edges like in the edit distance graph except that we remove edges leading into each vertex
+(i, j) where the distance between xi and yj is more than m. Such vertices will become unreachable.
+The cost of all the remaining edges will be one. In this graph Frechx,y,m , there is a path from (0, 0)
+to (n, n) if and only if the discrete Fréchet distance of x and y is at most m. Again we can embed
+the graph into Grid2n,2n while assigning weight 0 to missing edges and weight one to edges that
+are present. We can use the algorithm from Theorem 6.7 to determine the total path weight from
+
+                                                    35
+(0, n) into (2n, n) modulo a prime. As all paths will have weight one the total path weight counts
+the number of paths from (0, n) into (2n, n). To determine whether the discrete Fréchet distance
+of x and y is at most m we just have to check whether the total path weight is non-zero. The total
+path weight is zero if and only if its value is zero modulo the first 4n primes. Thus, we can check
+whether there is a path from (0, 0) to (n, n) in Frechx,y,m in time O(n4+ε ).
+    Using O(log n) iterations of the algorithm, we perform binary search on m from {0, . . . , poly(n)}
+to find the smallest m with the property that the discrete Fréchet distance of x and y is at most
+m. This is the discrete Fréchet distance of x and y. We conclude Theorem 6.2.
+
+
+References
+[AAKS14]     Pankaj K Agarwal, Rinat Ben Avraham, Haim Kaplan, and Micha Sharir. Computing
+             the discrete fréchet distance in subquadratic time. SIAM Journal on Computing,
+             43(2):429–449, 2014.
+
+[AAV26]      Aryan Agarwala, Yaroslav Alekseev, and Antoine Vinciguerra. Linear matroid inter-
+             section is in catalytic logspace. In 17th Innovations in Theoretical Computer Science
+             Conference, ITCS 2026, volume 362 of LIPIcs, pages 3:1–3:23. Schloss Dagstuhl -
+             Leibniz-Zentrum für Informatik, 2026.
+
+[ABC+ 06]    Eric Allender, David A. Mix Barrington, Tanmoy Chakraborty, Samir Datta, and
+             Sambuddha Roy. Grid graph reachability problems. In 21st Annual IEEE Conference
+             on Computational Complexity (CCC 2006), 16-20 July 2006, Prague, Czech Republic,
+             pages 299–313. IEEE Computer Society, 2006.
+
+[ABW15]      Amir Abboud, Arturs Backurs, and Virginia Vassilevska Williams. Tight hardness
+             results for LCS and other sequence similarity measures. In FOCS, 2015.
+
+[ACS06]      Carlos ER Alves, Edson N Caceres, and Siang Wun Song. A coarse-grained parallel
+             algorithm for the all-substrings longest common subsequence problem. Algorithmica,
+             45(3):301–335, 2006.
+
+[ADG+ 03]    Alexandr Andoni, Michel Deza, Anupam Gupta, Piotr Indyk, and Sofya Raskhod-
+             nikova. Lower bounds for embedding edit distance into normed spaces. In Proceedings
+             of the Fourteenth Annual ACM-SIAM Symposium on Discrete Algorithms, 2003.
+
+[AFM+ 25]    Yaroslav Alekseev, Yuval Filmus, Ian Mertz, Alexander Smal, and Antoine Vin-
+             ciguerra. Catalytic computing and register programs beyond log-depth. In 50th In-
+             ternational Symposium on Mathematical Foundations of Computer Science, MFCS
+             2025, volume 345 of LIPIcs, pages 6:1–6:18. Schloss Dagstuhl - Leibniz-Zentrum für
+             Informatik, 2025.
+
+[AGMP13] Alexandr Andoni, Assaf Goldberger, Andrew McGregor, and Ely Porat. Homomorphic
+         fingerprints under misalignments: Sketching edit and shift distances. In STOC, 2013.
+
+[AHWW16] Amir Abboud, Thomas Dueholm Hansen, Virginia Vassilevska Williams, and Ryan
+         Williams. Simulating branching programs with edit distance and friends. In Proceed-
+         ings of the Forth-Eighth Annual ACM SIGACT Symposium on Theory of Computing,
+         2016.
+
+
+
+                                                  36
+[AK07]      Alexandr Andoni and Robert Krauthgamer. The computational hardness of estimating
+            edit distance [extended abstract]. In FOCS, 2007.
+
+[AK08]      Alexandr Andoni and Robert Krauthgamer. The smoothed complexity of edit distance.
+            In ICALP, 2008.
+
+[AKO10a]    Alexandr Andoni, Robert Krauthgamer, and Krzysztof Onak. Polylogarithmic ap-
+            proximation for edit distance and the asymmetric query complexity. In FOCS, 2010.
+
+[AKO10b]    Alexandr Andoni, Robert Krauthgamer, and Krzysztof Onak. Polylogarithmic ap-
+            proximation for edit distance and the asymmetric query complexity. In 2010 IEEE
+            51st Annual Symposium on Foundations of Computer Science, pages 377–386. IEEE,
+            2010.
+
+[AKS87]     Miklós Ajtai, János Komlós, and Endre Szemerédi. Deterministic simulation in
+            logspace. In Proceedings of the nineteenth annual ACM symposium on Theory of
+            computing, pages 132–140, 1987.
+
+[AL98]      Eric Allender and Klaus-Jörn Lange. Ruspace(log n) $\subseteq$ DSPACE (log2 n /
+            log log n). Theory Comput. Syst., 31(5):539–550, 1998.
+
+[AM25]      Aryan Agarwala and Ian Mertz. Bipartite matching is in catalytic logspace. In 66th
+            IEEE Annual Symposium on Foundations of Computer Science, FOCS 2025. IEEE,
+            2025.
+
+[AO09]      Alexandr Andoni and Krzysztof Onak. Approximating edit distance in near-linear
+            time. In STOC, pages 199–204. ACM, 2009.
+
+[AR18]      Amir Abboud and Aviad Rubinstein. Fast and deterministic constant factor approxi-
+            mation algorithms for lcs imply new circuit lower bounds. In LIPIcs-Leibniz Interna-
+            tional Proceedings in Informatics, volume 94. Schloss Dagstuhl-Leibniz-Zentrum fuer
+            Informatik, 2018.
+
+[AS16]      Noga Alon and Joel H Spencer. The probabilistic method. John Wiley & Sons, 2016.
+
+[BBG08]     Kevin Buchin, Maike Buchin, and Joachim Gudmundsson. Detecting single file move-
+            ment. In Proceedings of the 16th ACM SIGSPATIAL international conference on
+            Advances in geographic information systems, pages 1–10, 2008.
+
+[BBG+ 11]   Kevin Buchin, Maike Buchin, Joachim Gudmundsson, Maarten Löffler, and Jun Luo.
+            Detecting commuting patterns by clustering subtrajectories. International Journal of
+            Computational Geometry & Applications, 21(03):253–282, 2011.
+
+[BBRS98]    Greg Barnes, Jonathan F Buss, Walter L Ruzzo, and Baruch Schieber. A sublin-
+            ear space, polynomial time algorithm for directed st connectivity. SIAM Journal on
+            Computing, 27(5):1273–1282, 1998.
+
+[BC92]      Michael Ben-Or and Richard Cleve. Computing algebraic formulas using a constant
+            number of registers. SIAM J. Comput., 21(1):54–58, 1992.
+
+[BCK+ 14]   Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, and Florian Speelman.
+            Computing with a full memory: catalytic space. In Proceedings of the forty-sixth
+            annual ACM symposium on Theory of computing, pages 857–866, 2014.
+
+                                              37
+[BDRS25]    Sagar Bisoyi, Krishnamoothy Dinesh, Bhabya Rai, and Jayalal Sarma. Almost-
+            catalytic computation. In Algorithms and Complexity - 14th International Confer-
+            ence, CIAC 2025, volume 15680 of Lecture Notes in Computer Science, pages 35–51.
+            Springer, 2025.
+
+[BDS22]     Sagar Bisoyi, Krishnamoorthy Dinesh, and Jayalal Sarma. On pure space vs catalytic
+            space. Theor. Comput. Sci., 921:112–126, 2022.
+
+[BEG+ 18]   Mahdi Boroujeni, Soheil Ehsani, Mohammad Ghodsi, MohammadTaghi HajiAghayi,
+            and Saeed Seddighin. Approximating edit distance in truly subquadratic time: Quan-
+            tum and MapReduce. In SODA, 2018.
+
+[BES06]     Tuğkan Batu, Funda Ergun, and Cenk Sahinalp. Oblivious string embeddings and
+            edit distance approximations. In Proceedings of the seventeenth annual ACM-SIAM
+            symposium on Discrete algorithm, pages 792–801. Society for Industrial and Applied
+            Mathematics, 2006.
+
+[BFM+ 25]   Harry Buhrman, Marten Folkertsma, Ian Mertz, Florian Speelman, Sergii Strelchuk,
+            Sathyawageeswar Subramanian, and Quinten Tupker. Quantum catalytic space. In
+            20th Conference on the Theory of Quantum Computation, Communication and Cryp-
+            tography, TQC 2025, volume 350 of LIPIcs, pages 11:1–11:24. Schloss Dagstuhl -
+            Leibniz-Zentrum für Informatik, 2025.
+
+[BGSW16] Karl Bringmann, Fabrizio Grandoni, Barna Saha, and Virginia Vassilevska Williams.
+         Truly sub-cubic algorithms for language edit distance and RNA-folding via fast
+         bounded-difference min-plus product. In FOCS, 2016.
+
+[BI15]      Arturs Backurs and Piotr Indyk. Edit distance cannot be computed in strongly sub-
+            quadratic time (unless seth is false). In Proceedings of the forty-seventh annual ACM
+            symposium on Theory of computing, pages 51–58. ACM, 2015.
+
+[BK15]      Karl Bringmann and Marvin Künnemann. Quadratic conditional lower bounds for
+            string problems and dynamic time warping. In Foundations of Computer Science
+            (FOCS), 2015 IEEE 56th Annual Symposium on, pages 79–97. IEEE, 2015.
+
+[BK18]      Karl Bringman and Marvin Künnemann. Multivariate fine-grained complexity of
+            longest common subsequence. In SODA, 2018.
+
+[BKLS18]    Harry Buhrman, Michal Koucký, Bruno Loff, and Florian Speelman. Catalytic space:
+            Non-determinism and hierarchy. Theory Comput. Syst., 62(1):116–135, 2018.
+
+[BLMZ10]    Nikhil Bansal, Moshe Lewenstein, Bin Ma, and Kaizhong Zhang. On the longest
+            common rigid subsequence problem. Algorithmica, 56(2):270–280, February 2010.
+
+[BS19]      Mahdi Boroujeni and Saeed Seddighin. Improved mpc algorithms for edit distance
+            and ulam distance. In SPAA, 2019.
+
+[CFH+ 21]   Kuan Cheng, Alireza Farhadi, MohammadTaghi Hajiaghayi, Zhengzhong Jin, Xin
+            Li, Aviad Rubinstein, Saeed Seddighin, and Yu Zheng. Streaming and small space
+            approximation algorithms for edit distance and longest common subsequence. In 48th
+            International Colloquium on Automata, Languages, and Programming (ICALP 2021),
+            pages 54–1. Schloss Dagstuhl–Leibniz-Zentrum für Informatik, 2021.
+
+                                              38
+[CGK16]     Diptarka Chakraborty, Elazar Goldenberg, and Michal Koucký. Streaming algorithms
+            for embedding and computing edit distance in the low distance regime. In Proceedings
+            of the forty-eighth annual ACM symposium on Theory of Computing, pages 712–725,
+            2016.
+
+[CGM+ 25] James Cook, Surendra Ghentiyala, Ian Mertz, Edward Pyne, and Nathan S
+          Sheffield. The structure of in-place space-bounded computation. arXiv preprint
+          arXiv:2510.12005, 2025.
+
+[CLMP25]    James Cook, Jiatu Li, Ian Mertz, and Edward Pyne. The structure of catalytic space:
+            Capturing randomness and time via compression. In Proceedings of the 57th Annual
+            ACM Symposium on Theory of Computing, STOC 2025, pages 554–564. ACM, 2025.
+
+[CM20]      James Cook and Ian Mertz. Catalytic approaches to the tree evaluation problem. In
+            Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing,
+            STOC 2020, pages 752–760. ACM, 2020.
+
+[CM22]      James Cook and Ian Mertz. Trading time and space in catalytic branching programs.
+            In 37th Computational Complexity Conference, CCC 2022, volume 234 of LIPIcs,
+            pages 8:1–8:21. Schloss Dagstuhl - Leibniz-Zentrum für Informatik, 2022.
+
+[CM24]      James Cook and Ian Mertz. Tree evaluation is in space O(log n · log log n). In Pro-
+            ceedings of the 56th Annual ACM Symposium on Theory of Computing, STOC 2024,
+            pages 1268–1278. ACM, 2024.
+
+[CP26]      James Cook and Ted Pyne. Efficient catalytic graph algorithms. In 17th Innovations
+            in Theoretical Computer Science Conference, ITCS, volume 362 of LIPIcs, pages 43:1–
+            43:22, 2026.
+
+[CT17]      Diptarka Chakraborty and Raghunath Tewari. An o (n ε) space and polynomial time
+            algorithm for reachability in directed layered planar graphs. ACM Transactions on
+            Computation Theory (TOCT), 9(4):1–11, 2017.
+
+[DGJ+ 20]   Samir Datta, Chetan Gupta, Rahul Jain, Vimal Raj Sharma, and Raghunath Tewari.
+            Randomized and symmetric catalytic computation. In Computer Science - Theory
+            and Applications - 15th International Computer Science Symposium in Russia, CSR
+            2020, volume 12159 of Lecture Notes in Computer Science, pages 211–223. Springer,
+            2020.
+
+[DPT24]     Dean Doron, Edward Pyne, and Roei Tell. Opening up the distinguisher: A hardness
+            to randomness approach for bpl=l that uses properties of BPL. In Proceedings of the
+            56th Annual ACM Symposium on Theory of Computing, STOC 2024, pages 2039–
+            2049. ACM, 2024.
+
+[DPTW25] Dean Doron, Edward Pyne, Roei Tell, and R. Ryan Williams. When connectivity is
+         hard, random walks are easy with non-determinism. In Michal Koucký and Nikhil
+         Bansal, editors, Proceedings of the 57th Annual ACM Symposium on Theory of Com-
+         puting, STOC 2025, pages 1108–1117. ACM, 2025.
+
+[Ede26]     Roman Edenhofer. A space-space trade-off for directed st-connectivity. arXiv preprint,
+            2026.
+
+
+                                               39
+[EM94]     Thomas Eiter and Heikki Mannila. Computing discrete fréchet distance. 1994.
+
+[EPA99]    Jeff Edmonds, Chung Keung Poon, and Dimitris Achlioptas. Tight lower bounds for
+           st-connectivity on the nnjag model. SIAM Journal on Computing, 28(6):2257–2284,
+           1999.
+
+[FMST25]   Marten Folkertsma, Ian Mertz, Florian Speelman, and Quinten Tupker. Fully char-
+           acterizing lossy catalytic computation. In Raghu Meka, editor, 16th Innovations in
+           Theoretical Computer Science Conference, ITCS 2025, volume 325 of LIPIcs, pages
+           50:1–50:13. Schloss Dagstuhl - Leibniz-Zentrum für Informatik, 2025.
+
+[GJST19]   Chetan Gupta, Rahul Jain, Vimal Raj Sharma, and Raghunath Tewari. Unambiguous
+           catalytic computation. In 39th IARCS Annual Conference on Foundations of Software
+           Technology and Theoretical Computer Science, FSTTCS 2019, volume 150 of LIPIcs,
+           pages 16:1–16:13. Schloss Dagstuhl - Leibniz-Zentrum für Informatik, 2019.
+
+[GJST24]   Chetan Gupta, Rahul Jain, Vimal Raj Sharma, and Raghunath Tewari. Lossy catalytic
+           computation. CoRR, abs/2408.14670, 2024.
+
+[GTS25]    Chetan Gupta, Raghunath Tewari, and Vimal Raj Sharma. Efficient isolation of
+           perfect matching in o(log n) genus bipartite graphs. CoRR, abs/2511.21217, 2025.
+
+[HAB02]    William Hesse, Eric Allender, and David A. Mix Barrington. Uniform constant-
+           depth threshold circuits for division and iterated multiplication. J. Comput. Syst.
+           Sci., 65(4):695–716, 2002.
+
+[KHO21]    Masashi Kiyomi, Takashi Horiyama, and Yota Otachi. Longest common subsequence
+           in sublinear space. Information Processing Letters, 168:106084, 2021.
+
+[KKR08]    Sampath Kannan, Sanjeev Khanna, and Sudeepa Roy. Stcon in directed unique-
+           path graphs. In IARCS Annual Conference on Foundations of Software Technology
+           and Theoretical Computer Science (2008), pages 256–267. Schloss Dagstuhl–Leibniz-
+           Zentrum für Informatik, 2008.
+
+[KKS05]    Man-Soon Kim, Sang-Wook Kim, and Miyoung Shin. Optimization of subsequence
+           matching under time warping in time-series databases. In Proceedings of the 2005
+           ACM symposium on Applied computing, pages 581–586, 2005.
+
+[KMPS25]   Michal Koucký, Ian Mertz, Edward Pyne, and Sasha Sami. Collapsing catalytic classes.
+           In 66th IEEE Annual Symposium on Foundations of Computer Science, FOCS 2025.
+           IEEE, 2025.
+
+[Kou16]    Michal Koucký. Catalytic computation. Bull. EATCS, 118, 2016.
+
+[KP99]     Eamonn J Keogh and Michael J Pazzani. Scaling up dynamic time warping to mas-
+           sive datasets. In European Conference on Principles of Data Mining and Knowledge
+           Discovery, pages 1–11. Springer, 1999.
+
+[LPS88]    Alexander Lubotzky, Ralph Phillips, and Peter Sarnak. Ramanujan graphs. Combi-
+           natorica, 8(3):261–277, 1988.
+
+
+
+
+                                             40
+[LPT24]       Jiatu Li, Edward Pyne, and Roei Tell. Distinguishing, predicting, and certifying:
+              On the long reach of partial notions of pseudorandomness. In 65th IEEE Annual
+              Symposium on Foundations of Computer Science, FOCS 2024, pages 1–13. IEEE,
+              2024.
+
+[Mer23]       Ian Mertz. Reusing space: Techniques and open problems. Bull. EATCS, 141, 2023.
+
+[Mor94]       Moshe Morgenstern. Existence and explicit constructions of q+ 1 regular ramanujan
+              graphs for every prime power q. Journal of Combinatorial Theory, Series B, 62(1):44–
+              62, 1994.
+
+[Pyn25]       Edward Pyne. Derandomizing logspace with a small shared hard drive. Comput.
+              Complex., 34(2):13, 2025.
+
+[Rei08]       Omer Reingold. Undirected connectivity in log-space. J. ACM, 55(4):17:1–17:24, 2008.
+
+[RTV06]       Omer Reingold, Luca Trevisan, and Salil Vadhan. Pseudorandom walks on regular
+              digraphs and the rl vs. l problem. In Proceedings of the thirty-eighth annual ACM
+              symposium on Theory of computing, pages 457–466, 2006.
+
+[Sav70]       Walter J Savitch. Relationships between nondeterministic and deterministic tape com-
+              plexities. Journal of computer and system sciences, 4(2):177–192, 1970.
+
+[Sha25]       Yakov Shalunov. Improved bounds on the space complexity of circuit evaluation.
+              CoRR, abs/2504.20950, 2025.
+
+[SS13]        Michael Saks and C Seshadhri. Space efficient streaming algorithms for the distance to
+              monotonicity and asymmetric edit distance. In Proceedings of the twenty-fourth annual
+              ACM-SIAM symposium on Discrete algorithms, pages 1698–1709. SIAM, 2013.
+
+[Vad12]       Salil Vadhan. Pseudorandomness. Foundations and Trends® in Theoretical Computer
+              Science, 7(1–3):1–336, 2012.
+
+[Wil25]       R Ryan Williams. Simulating time with square-root space. In Proceedings of the 57th
+              Annual ACM Symposium on Theory of Computing, pages 13–23, 2025.
+
+
+A     Catalytic Technicalities
+In this section, we deal with the remaining technical details of our catalytic algorithms.
+
+Catalytic vectors mod p. Our algorithm views pieces of its catalytic memory as vectors of
+registers r1 , . . . , rm storing values from {0, . . . , p − 1}. If we allocate w = ⌈log p⌉ bits to each of
+the registers in a naive way the initial value in some of the registers could be out of the allowed
+range when p is not a power of two. Previous works [BCK+ 14, CGM+ 25] addressed this issue
+using techniques which lead to large time overhead when accessing individual registers. Here we
+present a different technique which builds on the previous ones which is suitable for machines that
+have random access to the catalytic tape. Our technique incurs O(log n log p) overhead to access a
+register given by its index.
+    Our solution will use 8mw bits of the catalytic tape to store the registers. It has three phases:
+pre-processing phase taking time O(m·poly(log(m+p))), working phase when we can work with the
+registers, and post-processing phase taking time O(m · poly(log(m + p))) which returns the catalytic
+
+                                                    41
+tape to its original state (assuming all the registers are already returned to the same value as they
+had at the beginning of the working phase.)
+    Assume that m is a power of two. Choose some constant C ≥ 1, set M = mC . The registers
+are allocated as follows. We will divide the allocated space into groups of b = 8 log M cells, each
+cell having w bits. The i-th group of cells, i = 1, . . . , m/ log M , will accommodate log M registers
+r1+(i−1) log M , . . . , ri log M . Within the group, the j-th register will use the j-th cell that contains a
+value in range {0, . . . , p − 1}. Hence, depending on the exact details of the computational model
+locating the cell storing a given register takes time at most O(log M log p) to inspect cells in a given
+group.
+    The only issue is that initially a group might contain fewer than log M cells with a value in
+the range {0, . . . , p − 1}. (Cells with a value in that range keep the value in that range as register
+cannot be assigned a value outside of its range.) We call such groups unhealthy.
+    Unhealthy groups will be modified during the pre-processing stage so that they will be usable in
+the working stage. During the pre-processing stage we will create a linked list of the unhealthy cells
+so that during the post-processing phase we will be able to return them to their original contents.
+The pointers of the linked list will use space obtained by compressing each unhealthy group so only
+O(log m) extra bits will be needed to store the pointer to the first unhealthy group.
+    During the pre-processing phase if a group is unhealthy, then all but at most b/8 cells in the
+group have the most significant bit set to one. We will flip the most significant bit of the first
+b/4 cells in the group. Since b/4 − b/8 ≥ log M the group is now suitable to accommodate log M
+registers within its first b/4 cells. The latter 3b/4 cells will be compressed by removing their most
+significant bit which will free 3b/4 bits. The 3b/4 bits will be used to store the pointer to the next
+unhealthy group (log M bits) and information about the deleted most significant bits (5b/8 bits).
+    The most significant bits are encoded as triples: for each triple we have one indicator bit saying
+whether it consists of only 1’s and if not we specify the whole triple. The indicators occupy b/4
+bits and the explicit triples take at most 3b/8 bits. Together this is at most 5b/8 bits so there are
+at least 3b/4 − 5b/8 = b/8 = C log m ≥ log m bits available for the pointer.
+    In the post-processing phase we go through the list of unhealthy groups and undo the compres-
+sion and the bit flips.
+    Notice, the unhealthy groups provide extra unused space when C > 1. This extra space can
+be used if we need to manage multiple vectors in the catalytic memory at once without incurring
+overhead O(log n) bits for a separate pointer to unhealthy cell list in each of the vectors.
+    The above construction uses 8mw bits to store about mw bits of information. One can easily
+improve the construction to require space only (2 + ϵ)nw by a better compression of unhealthy
+groups and by making the groups constant time larger. This would affect the time of pre- and
+post-processing by poly-logarithmic factors and the access time by a constant factor.
+
+
+
+
+                                                     42
+

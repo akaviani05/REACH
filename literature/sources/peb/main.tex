@@ -1,0 +1,399 @@
+\documentclass[a4paper,
+               DIV=14, 
+               11pt,
+               titlepage=off,
+               abstract=true,
+               listof=totoc]{scrartcl}
+\pdfoutput=1
+\usepackage{style}
+\setkomafont{disposition}{\normalfont\bfseries}
+\usepackage{quantikz}
+
+\newcommand{\teval}[2]{\mathsf{TreeEval}_{#1,#2}}
+\newcommand{\treeeval}{\mathsf{TreeEval}}
+\newcommand{\TC}{\mathsf{TC^1}}
+\newcommand{\lcfl}{\mathsf{LOGCFL}}
+\newcommand{\xwire}{X}
+\newcommand{\tree}[1]{{#1}}
+\renewcommand\Affilfont{\itshape}
+
+\begin{document}
+
+\title{Polynomial-Time Almost Log-Space Tree Evaluation by Catalytic Pebbling}
+
+\author{Vahid R. Asadi
+\qquad
+Richard Cleve
+}
+\affil{{University of Waterloo}\thanks{Emails: \href{mailto:vrasadi@uwaterloo.ca}{vrasadi@uwaterloo.ca}, \href{mailto:cleve@uwaterloo.ca}{cleve@uwaterloo.ca}}
+}
+
+\date{\vspace{-6ex}}
+
+\maketitle
+
+\begin{abstract}
+The Tree Evaluation Problem ($\treeeval$) is a computational problem originally proposed as a candidate to prove a separation between complexity classes $\PClass$ and $\LClass$. Recently, this problem has gained significant attention after Cook and Mertz (STOC 2024) showed that $\treeeval$ can be solved using $O(\log n\log\log n)$ bits of space. Their algorithm, despite getting very close to showing $\treeeval \in \LClass$, falls short, and in particular, it does not run in polynomial time.
+
+In this work, we present the first polynomial-time, almost logarithmic-space algorithm for $\treeeval$. For any $\eps>0$, our algorithm solves $\treeeval$ in time $\poly(n)$ while using $O(\log^{1 +\eps}n)$ space. Furthermore, our algorithm has the additional property that it requires only $O(\log n)$ bits of free space, and the rest can be catalytic space.
+Our approach is to trade off some (catalytic) space usage for a reduction in time complexity.
+\end{abstract}
+
+% The Tree Evaluation Problem ($\mathsf{TreeEval}$) is a computational problem originally proposed as a candidate to prove a separation between complexity classes $\mathsf{P}$ and $\mathsf{L}$. Recently, this problem has gained significant attention after Cook and Mertz (STOC 2024) showed that $\mathsf{TreeEval}$ can be solved using $O(\log n\log\log n)$ bits of space. Their algorithm, despite getting very close to showing $\mathsf{TreeEval} \in \mathsf{L}$, falls short, and in particular, it does not run in polynomial time.
+
+% In this work, we present the first polynomial-time, almost logarithmic-space algorithm for $\mathsf{TreeEval}$. For any $\varepsilon>0$, our algorithm solves $\mathsf{TreeEval}$ in time $\mathrm{poly}(n)$ while using $O(\log^{1 +\varepsilon}n)$ space. Furthermore, our algorithm has the additional property that it requires only $O(\log n)$ bits of free space, and the rest can be catalytic space.
+% Our approach is to trade off some (catalytic) space usage for a reduction in time complexity.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction and statement of results}\label{sec:intro}
+The Tree Evaluation Problem ($\treeeval$) is a computational problem that was originally proposed in \cite{CMWBS12} as a candidate to separate the complexity classes $\PClass$ and $\LClass$. The problem consists of a $d$-ary tree of height $h$ where an arbitrary function is assigned to each internal node that maps $d\ell$ bits to $\ell$ bits, and there is a $\ell$ bit string assigned to each leaf node as input. The output is the value of the root when the tree is evaluated in a bottom-up way from the leaves. The intuition behind the proposal to separate $\PClass$ and $\LClass$ using this problem was that, in the setting where $d=2$ and $h=\ell=\log n$ for some $n\in\N$, the most natural algorithm for $\treeeval$ is to evaluate the tree by \emph{pebbling} it, and while this process is polynomial-time, it needs $\Omega(\log^2 n)$ space ($\log n$ pebbles, each consisting of $\log n$ bits). The fact that the functions at the nodes are arbitrary suggests that there is no special structure that can be exploited to permit a strategy much better than pebbling.
+
+Recently, a novel construction of Cook and Mertz~\cite{CM23} improved this bound significantly. In particular, they showed that $\treeeval$ can be solved in space $O(\log n\cdot 
+\log\log n)$. Although this does not quite show $\treeeval\in \LClass$, it invalidated the intuition that $\widetilde{\Omega}(\log^2 n)$ is the minimum amount of space needed to solve it.
+Goldreich \cite{Gol25b} slightly improved the space bound to $O(\log n\cdot 
+\log\log n /\log\log\log n)$.
+The results in~\cite{CM23} were employed in the acclaimed result in \cite{Wil25},
+showing that every multi-tape Turing machine running in time $t$ can be simulated by another multi-tape Turing machine running in space $O(\sqrt{t\log t})$.
+
+A drawback of the Cook-Mertz construction~\cite{CM23} (and that of \cite{Gol25b}) is that it does not run in polynomial time. Intuitively, this is because, to keep the workspace as small as possible, they do all of the operations in a \emph{catalytic} way. The catalytic model of computation, defined in \cite{BCKLS14}, is a model in which the algorithm has access to an additional amount of space, but it must return that space to its original configuration; hence the term catalytic. The Cook-Mertz construction uses methodologies from catalytic computation in order to keep the space usage small; however, this approach requires a lot of recalculations, resulting in a super-polynomial runtime.
+
+A natural question is: what kind of space efficiency is possible for procedures that run in polynomial time? Recently, \cite{HenzingerPR2026} asked whether a polynomial-time procedure can use less than $\Omega(\log^2 n)$ space (stated as an open question), and they obtained results about a different question:
+\begin{quote}
+    \emph{What is the minimum amount of catalytic space required to solve $\treeeval$ in polynomial time using $O(\log n)$ free space?}
+\end{quote}
+Catalytic space is apparently a weaker resource than free space.
+From the known results that $\treeeval \in \lcfl \subseteq \TC$ and the main result in \cite{BCKLS14}, polynomial time using $O(\log n)$ free space and \emph{polynomial} catalytic space is sufficient for $\treeeval$.
+\cite{HenzingerPR2026} improved on this by showing that, for all $\eps > 0$, $\treeeval$ can be solved in polynomial time, using $O(\log n)$ free space and only $2^{O(\log^\eps n)}$ catalytic space.
+Their
+algorithm employs results from \emph{locally decodable codes} and \emph{private information retrieval systems}.
+Note that, for small $\eps > 0$, $2^{O(\log^\eps n)}$ is asymptotically less than $n^{\delta}$, for all $\delta > 0$; 
+however, it  is asymptotically larger than $\log^c n$, for all $c \in \mathbb{N}$.
+
+Our main result is the following.
+\begin{theorem}[Main Theorem]\label{thm:main}
+    For any $\eps > 0$, we have that $\treeeval$ can be solved in time $n^{1/\eps+O(1)}$, while using $O(\log n)$ bits of free space and $\widetilde{O}(\log^{1+\eps} n)$ bits of catalytic space.
+\end{theorem}
+Although this implies $\treeeval$ can be solved in polynomial-time using asymptotically less than $\log^2n$ total space, our result is a polynomial-time algorithm in a more restrictive space model, with only $O(\log n)$ free space, supplemented by $O(\log^{1+\eps}n)$ catalytic space.
+
+Our approach is self-contained, using the standard methodologies of catalytic computation, similar to those employed in~\cite{CM23}, in a manner that trades off some (catalytic) space usage for a reduction in time complexity. One way of viewing our results is as an approach that is complementary to that of Cook-Mertz for analyzing the conjecture that $\treeeval\in\LClass$. While their approach prioritizes minimizing workspace at the cost of super-polynomial time, we focus on maintaining polynomial-time efficiency and logarithmic free space while reducing the required catalytic space.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Preliminaries}
+We fix the following notation throughout this work. We have $[n]=\{1,2,\dots, n\}$. For a fixed prime $p\in\N$ and some parameter $n\in\N$, we use the term \emph{register} for elements in $\Z_p$, and denote them by lowercase letters $x_1,x_2,\dots$~. We also use the term $\emph{array}$ for a collection of $\log n$ registers. We denote these by uppercase letters $\xwire_1,\xwire_2,\dots$~. In this work, $\log$ is always the base-2 logarithm.
+
+For a $d$-ary tree $T$, we denote the root by $\O$, and children of node $u\in \{0,1,\dots,d\}^{\leq h}$ are named by the string $ui$ where $i\in \{0,1,\dots,d\}$.
+Now, we formally define the Tree Evaluation Problem.
+
+\begin{definition}[Tree evaluation problem]\label{def:treeval}
+    Let $d,\ell,h \in \N$. The tree evaluation problem $\teval{h}{\ell}^d$ is defined by a $d$-ary rooted tree $T$, such that an $\ell$-bit value in $\bits^\ell$ is assigned to every leaf node $u\in\{0,1,\dots,d-1\}^h$ of $T$, and a function $f_u : \bits^{d\ell} \to \bits^\ell$ is assigned to every internal node $u \in\{0,1,\dots,d-1\}^{<h}$.
+     The goal is to evaluate the function corresponding to the root in a bottom-up manner.
+\end{definition}
+
+\begin{remark}
+    In this work, we will exclusively focus on the case where $d=2$, and $h=\ell=\log n$ for some $n\in \N$. In this case, we will simplify the notation by dropping the subscripts and the superscript, denoting it by $\treeeval$. Extending our results to the general case is fairly simple, but it is not necessary to obtain the main result.
+\end{remark}
+
+The following equation plays a principal role in the Cook-Mertz construction:
+\begin{lemma}[\cite{CM23}]\label{lem:formula}
+    Let $p\geq 2$ be a prime, and $d<m=p-1$. Let $\omega_m$ be a fixed primitive $m$-th root of unity in $\Z_p$, and let $\tau_i,x_i$ for $i\in[d]$ be arbitrary values in $\Z_p$. Then, it holds that
+    \begin{align*}
+    m^{-1}\sum_{j\in [m]}\prod_{i\in[d]}(\omega_{m}^j\tau_i+x_i) = \prod_{i\in[d]}x_i \enspace.
+    \end{align*}
+\end{lemma}
+
+Based on \cref{lem:formula}, one can construct algorithms that perform computations using a full memory.
+A simple example is the circuit in \cref{fig:Z5}, that adds the monomial $x_1x_2x_3$ to the last register.
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{CM-Z5.png}
+%\includegraphics[scale=0.24]{CM-Z5.png}
+\caption{A circuit corresponding to \cref{lem:formula}, illustrated for $p=5$.
+A simple pattern of gates is repeated $m = p-1$ times.
+The $\oplus$ and $\ominus$ symbols denote addition and subtraction (modulo~$p$).
+For any initial values of $\tau_1,\tau_2,\dots,\tau_{m} \in \mathbb{Z}_p$, the first $m-1$ registers incur no net change and the output of the last register is $\tau_m + x_1x_2\cdots x_{m-1} \bmod p$.
+The gate labeled $\omega$, multiplies by $\omega_m$, a fixed primitive $m$-th root of unity in $\mathbb{Z}_p$.
+The gate acting on $m$ registers 
+is an arithmetic generalization of a Toffoli gate, that maps each $(a_1,\dots,a_{m-1},a_{m})\in \mathbb{Z}_p^m$ to $(a_1,\dots,a_{m-1},a_{m}+a_1a_2\dots a_{m-1} \bmod p)$.
+}\label{fig:Z5}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Overview of construction in terms of circuit diagrams}
+
+Here we demonstrate the basic idea behind the algorithm in~\cref{thm:main} in the language of circuit diagrams 
+(an algorithmic description and it's analysis are in \cref{sec:main}).
+As in~\cite{CM23}, the function $f_u:\{0,1\}^{2\log n} \rightarrow \{0,1\}^{\log n}$ associated with each internal node $u$ in the tree is extended to a function $F_u : (\mathbb{Z}_p)^{2\log n} \rightarrow (\mathbb{Z}_p)^{\log n}$, where $p$ is set to a prime larger than $2\log n+1$.
+The $\log n$ output values of $F$ are each polynomials of degree $\le 2 \log n$.
+We begin by introducing in \cref{fig:notation} a condensed circuit notation where each wire carries an array consisting of $\ell = \log n$ elements of $\mathbb{Z}_p$.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[scale=0.11]{CM-array1-1V2.png}\hspace*{32mm}\includegraphics[scale=0.11]{CM-array1-2.png}\hspace*{4mm}
+\vspace*{6mm}\newline
+\includegraphics[scale=0.11]{CM-array2-1.png}\hspace*{16mm}\includegraphics[scale=0.11]
+{CM-array2-2.png}
+\caption{Condensed circuit notation, where the wires carry arrays consisting of $\ell$ registers, illustrated for $\ell=3$.
+The input to $F$ is $2\ell$ elements of $\mathbb{Z}_p$ and the output is $\ell$ elements of $\mathbb{Z}_p$.}\label{fig:notation}
+\end{figure}
+
+\noindent
+In \cref{fig:notation} (for $\ell = \log n$) the gate labeled $F$ represents a function $(\mathbb{Z}_p)^{2\log n} \rightarrow (\mathbb{Z}_p)^{\log n}$ (associated with some node in the $\treeeval$ instance).
+The inputs to the gate labeled $F$ are the first two arrays, and the output of $F$ is added point-wise to the third array.
+
+\cref{fig:CM} contains circuits that illustrate the recursive structure of the Cook-Mertz construction.
+This figure is for the case $h = 2$, but it is not too difficult to see how it generalizes to larger height~$h$.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{CM-CMV2.png}
+%\includegraphics[scale=0.29]{CM-CMV2.png}
+\caption{Depiction of two levels of the Cook-Mertz recursive tree-evaluation algorithm to compute $G(X_0,X_1,X_2,X_3) = F(F_0(X_0,X_1),F_1(X_2,X_3))$.
+Each dashed-line box labelled ``$m$ times" is shorthand for $m$ sequential repetitions of its contents.}\label{fig:CM}
+\end{figure}
+
+If we expand the condensed notation (explained in \cref{fig:notation}) that occurs in \cref{fig:CM} and also expand the repetitions, then we obtain circuit structures similar to the circuit shown in \cref{fig:Z5}, but for polynomials rather than monomials. Since this kind of circuit structure works for each monomial,
+it follows by linearity (over the field $\mathbb{Z}_p$) that it works for each polynomial.
+Therefore, the net effect of the circuit on the left side is to add the polynomials of $G(X_0,X_1,X_2,X_3)$ to the first array.
+
+In \cref{fig:CM}, it can be seen from (two level) nested $m$-fold repetitions that this makes $(2m)^2$ recursive calls to each of the inputs $X_0,X_1,X_2,X_3$.
+More generally, for the case where the depth of $G$ is $r$, this approach makes $(2m)^r$ recursive calls 
+to each of the input arrays $X_0,X_1,\dots,X_{2^r-1}$.
+Setting $r = \log n$, we can recover the result in~\cite{CM23}, where $3\log n$ registers that are $\mathbb{Z}_p$-valued are used for the data storage,%
+\footnote{In addition to the data storage, the algorithm also requires $O(\log n \log\log n)$ free bits for the program control.}
+which amounts to $O(\log n \log\log n)$ bits and the length of the computation (resulting from unraveling the recurrence) is 
+\begin{align*}
+    (2m)^{\log n}n^{O(1)} = (4\log n)^{\log n}n^{O(1)} = n^{\log\log n + O(1)} \enspace.
+\end{align*}
+
+Now, we are ready to explain the basic idea behind our new catalytic pebbling method.
+The idea is to evaluate $r = \eps \log\log n$ levels of the tree as our recursive step, in a manner that balances (calatytic) space usage with run-time efficiency.
+\cref{fig:pebbling} (on the next page) shows the case where $r=2$, but it's not too difficult to see how it generalizes to larger $r$.
+\begin{figure}[h!]
+\centering
+%\includegraphics[scale=0.236]{CM-pebblingV2.png}
+\includegraphics[width=\textwidth]{CM-pebblingV2.png}
+\caption{Computing $G(X_0,X_1,X_2,X_3) = F(F_0(X_0,X_1),F_1(X_2,X_3))$ by the catalytic pebbling method (the $r=2$ case of a subtree of depth $r$).
+The first four (in general, $2^r$) registers store the catalytic pebbles.}\label{fig:pebbling}
+\end{figure}
+
+For each depth-$r$ subtree, its $2^r$ input arrays are stored so as to avoid having to recursively recompute them; however, for space efficiency, these input arrays are stored \emph{catalytically}, as offsets to registers that already store data (and we refer to this as \emph{calalytic pebbling}).
+
+The benefit of this approach is that it makes only $2m$ recursive calls to each of the inputs $X_0,X_1,\dots,X_{2^r-1}$, instead of the $(2m)^r$ recursive calls that would result from a direct application of the Cook-Mertz approach.
+The price paid for this savings in recursive cost is the additional space required to store the catalytic pebbles, which is $2^r = \log^{\eps}n$ arrays, each of which contains $\log n$ registers that are $\mathbb{Z}_p$-valued; the total number of bits is $O(\log^{1+\eps}n \log\log n)$.
+
+Note that, since $G(X_0,X_1,\dots,X_{2^r-1})$ is of depth $r = \eps \log\log n$, each output register is a polynomial of degree $\log^{1+\eps} n$ in terms of the registers in the arrays $X_0,X_1,\dots,X_{2^r-1}$.
+Therefore, for the construction in \cref{fig:pebbling} to work correctly (specifically the repetitions in the red dashed-line box), we need to set $p \approx \log^{1+\eps} n$ (slightly larger than $\log n$, which is sufficient for a direct application of the Cook-Mertz construction).
+This does not affect the asymptotic space usage, because it suffices to use $(1+\eps)\log\log n$ bits to store elements of~$\mathbb{Z}_p$.
+
+For depth $r = \eps \log\log n$, the number of steps of the Cook-Mertz construction (in the blue dashed-line boxes in \cref{fig:pebbling}) is bounded by
+\begin{align*}
+    \bigl(8 \log^{1+\eps}n\bigr)^{\eps\log\log n}n^{O(1)}
+    =
+    2^{O((\log \log n)^2)}n^{O(1)} \enspace,
+\end{align*}
+which is polynomial.
+Note that this internal Cook-Mertz construction does not act directly on the inputs to the subtree $X_0,X_1,\dots,X_{2^r-1}$; rather, it acts indirectly on these inputs by the process delineated by the red dashed-line box.
+
+If we evaluate the entire tree in terms of subtrees that are each of depth $r=\eps \log\log n$ (where the computation \emph{within} each subtree is along the lines of the construction in \cref{fig:pebbling}) then how many such subtree-evaluations do we have to perform?
+The structure of the subtrees is an $(\log^{\eps}n)$-ary tree of depth $(\log n)/(\eps\log\log n)$.
+For each node, every one of it's $\log^{\eps}n$ subtrees must be evaluated $\log^{1+\eps}n$ times (as in the middle part of \cref{fig:pebbling}), so that's $\log^{1+2\eps}n$ recursive subtree evaluations at each level.
+Unraveling the recursion, we get that the total number of subtree evaluations is 
+\begin{align*}
+\bigl(\log^{1+2\eps}n\bigr)^{(\log n)/(\eps\log\log n)}
+= 2^{\log n\bigl(\frac{\log\log^{1+2\eps}n}{\eps\log\log n}\bigr)} 
+= n^{\frac{1+2\eps}{\eps}} 
+= n^{\frac{1}{\eps}+2} \enspace.
+\end{align*}
+
+The above does not account for rounding $\eps\log\log n$  to an integer and for setting $p$ to a prime such that $p=O(\log^{1+\eps}n)$.
+It is straightforward to show that, accounting for these, as well as the cost associated with each subtree evaluation, results in a 
+circuit-size (and run-time) that is $n^{1/\eps+O(1)}$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Formal analysis in terms of algorithms}\label{sec:main}
+We provide the proof of \cref{thm:main} in this section. Specifically, we state our algorithm in terms of pseudocode, prove its correctness, and analyze its complexity.
+Let an instance of $\treeeval$ parameterized by $n$ be given, and let $\eps>0$ be an arbitrary constant. The starting point is to fix a prime $p$, such that $\log^{1+\eps} n +1 \leq p \leq 2\log^{1+\eps} n$, and let $m=p-1$. Throughout the following, all arithmetic operations are performed modulo $p$, and we treat all registers as elements of $\Z_p$. Also, we use $\omega$ as a shorthand notation a fixed primitive $m$-th root of unity $\omega_m$.
+
+We now present the formal algorithm. Our approach employs a subroutine on subtrees of height $r=\eps\log\log n$, which adapts the Cook-Mertz construction. We begin by recalling this construction, hereafter referred to as the \ref{algone}.
+
+In this algorithm, $\xwire_u$ denotes the output of the node $u\in \bits^{\leq r}$. If $u\in \bits^r$ is a leaf node, $X_u$ is simply the value assigned to that node. For an internal node $u\in \bits^{< r}$, recall that we use $f_u:\bits^{2\log n}\to\bits^{\log n}$ for the function assigned to $u$, and let $F_u:(\Z_p)^{2\log n}\to(\Z_p)^{\log n}$ denote its extension to $\Z_p$. 
+With this notation established, we have the recurrence $\xwire_u = F_u(\xwire_{u0},\xwire_{u1})$. The goal of the subroutine is to take the workspace registers $(\tau_1,\tau_2,\tau_{\mathrm{out}})$ and a node $u$ as input, and return $(\tau_1,\tau_2,\tau_{\mathrm{out}}+X_u)$ as output.
+
+
+\begin{center}
+\resizebox{0.90\textwidth}{!}{%
+\begin{tcolorbox}[title=\customlabel{algone}{CM Subroutine}: Cook-Mertz construction for instances of height $\eps\log\log n$]
+
+\paragraph{Input:} A $\treeeval$ instance $\tree{t}$ of height $r=\eps\log\log n$ with workspace arrays $(\tau_1,\tau_2,\tau^{(1)}_{\mathrm{out}})$.
+\newline
+\paragraph{The recursive step (input node $u\in \bits^{\leq r}$):}
+\begin{enumerate}
+ 
+    \item \textbf{If} $u\in\bits^r$ is a leaf node, update the workspace arrays to
+    $$(\tau_1, \tau_2, \tau^{(1)}_{\mathrm{out}}+X_u)\enspace.$$ 
+    \item  \textbf{Otherwise, for} $i \in [m]$:
+    \begin{enumerate}
+        \item Multiply each register of the first and second arrays of workspace by $\omega$, so that their state becomes
+        $$(\omega^i\tau_1, \omega^i\tau_2,\tau^{(i)}_{\mathrm{out}}) \enspace.$$
+        \item \textbf{Call} the recursive step\footnote{After proper rearrangement of arrays.\label{footnote}} first on $u0$ and then on $u1$, so that the state of the workspace arrays updates to
+        $$(\omega^i\tau_1+X_{u0}, \omega^i\tau_2+X_{u1}, \tau^{(i)}_{\mathrm{out}})\enspace.$$
+        \item Apply $F_u$ on the first and second arrays, and define $\tau^{(i+1)}_{\mathrm{out}}$ to be
+        $$ \tau^{(i+1)}_{\mathrm{out}}:=\tau^{(i)}_{\mathrm{out}}+m^{-1}F_u\left(\omega^i\tau_1+X_{u0}, \omega^i\tau_2+X_{u1}\right) \enspace.$$
+        Then update the workspace to be
+        $$\left(\omega^i\tau_1+X_{u0}, \omega^i\tau_2+X_{u1}, \tau^{(i+1)}_{\mathrm{out}}\right)\enspace.$$
+        \item \textbf{Call} the recursive step\textsuperscript{\ref{footnote}} again first on $u0$ and then on $u1$, this time subtracting the values so that the state of the workspace arrays updates to
+        $$\left(\omega^i\tau_1, \omega^i\tau_2, \tau^{(i+1)}_{\mathrm{out}}\right)\enspace.$$
+    \end{enumerate}
+\end{enumerate}
+
+\end{tcolorbox}
+}
+\end{center}
+
+Our \ref{alg:main} proceeds by partitioning the tree into subtrees of height $r =  \eps\log\log n$. 
+Each subtree is evaluated using the \ref{algone} and their values are stored catalytically.
+
+We first establish the notation for the tree decomposition. Let $T$ be the given $\treeeval$ instance partitioned into subtrees of height $r$. Define $w=\log n/r =\log n/(\eps\log\log n)$ as the depth of the decomposition, and let $k=2^r=\log^\eps n$ as the branching factor. We identify subtree $t$ by a string of elements of $\{0,\dots,k-1\}^{\leq r}$.
+For each subtree $t\in\{0,\dots,k-1\}^{<w}$, and any $j\in\{0,\dots,k-1\}$, let the concatenation $tj$ denote the$j$-th child subtree of $t$.
+
+
+Following the same logic, if $t\in \{0,\dots,k-1\}^w$, we treat it as a leaf node of the decomposition, where $X_{{t}}$ is simply the input value assigned to that node. Otherwise, for any internal node $\tree{t}\in\{0,\dots,k-1\}^{<w}$, we let $F_{\tree{t}}:(\Z_p)^{k \log n}\to(\Z_p)^{\log n}$ be the polynomial extension of the function assigned to that node, when we abstract away the inner structure of the subtree and view it as a function of its $k$ children. 
+Therefore, the values satisfy the recurrence $X_{\tree{t}} = F_{\tree{t}}(X_{\tree{t0}},X_{\tree{t1}},\dots,X_{\tree{t(k-1)}})$.
+
+\begin{center}
+\resizebox{0.90\textwidth}{!}{%
+\begin{tcolorbox}[title=\customlabel{alg:main}{Main Algorithm}: The catalytic pebbling algorithm.]
+\paragraph{Input:} A $\treeeval$ instance $T$ of height $\log n$, pebble arrays and workspace arrays $(\rho_1,\rho_2,\dots,\rho_{k}, \tau_1,\tau_2, \tau^{(1)}_{\mathrm{out}})$.
+\newline
+\paragraph{The recursive step (input subtree $\tree{t}$ where $\tree{t}\in\{0,\dots,k-1\}^{\leq w}$):}
+\begin{enumerate}
+    \item \textbf{If} $\tree{t}\in \{0,\dots,k-1\}^w$, therefore it is a leaf, so update the output array by adding the corresponding input. The state of the arrays becomes
+    $$\left(\rho_1,\rho_2,\dots,\rho_{k},\tau_1,\tau_2, \tau^{(1)}_{\mathrm{out}}+X_{\tree{t}}\right)\enspace.$$\label{stp:base}
+    \item \textbf{Otherwise, for} $i\in[m]$:
+    \begin{enumerate}
+    \item Multiply each register of the pebble arrays by $\omega$, so that their state becomes
+        $$\left(\omega^i\rho_1,\omega^i\rho_2,\dots,\omega^i\rho_{k},\tau_1,\tau_2, \tau^{(i)}_{\mathrm{out}}\right)\enspace.$$
+    \item \textbf{For} $\tree{j}\in \{0,\dots,k-1\}$:\label{stp:call1}
+        \begin{enumerate}
+            \item \textbf{Call} the recursive step\footnote{After proper rearrangement of arrays.} on $\tree{tj}$ and update the corresponding pebble array to get
+            $$\left(\omega^i\rho_1+X_{\tree{t0}},\dots,\omega^i\rho_{j+1}+X_{\tree{tj}},\omega^i\rho_{j+2},\dots,\omega^i\rho_{k},\tau_1,\tau_2, \tau^{(i)}_{\mathrm{out}}\right)\enspace.$$
+        \end{enumerate}
+    \item \textbf{Run} the \ref{algone} on the subtree $\tree{t}$, while the inputs to the subroutine are the pebble arrays, and the workspace registers of the subroutine are $(\tau_1,\tau_2, \tau^{(i)}_{\mathrm{out}})$.
+    By setting $\tau^{(i+1)}_{\mathrm{out}}$ to be
+        \begin{align*}
+            \tau^{(i+1)}_{\mathrm{out}}:=\tau^{(i)}_{\mathrm{out}}+m^{-1}F_{\tree{t}}\left(\omega^i\rho_1+X_{\tree{t0}},\omega^i\rho_2+X_{\tree{t1}},\dots,\omega^i\rho_{k}+X_{\tree{t(k-1)}}\right)\enspace,
+        \end{align*}
+        we can say that the state of the arrays will change to
+        \begin{align*}
+            \left(\omega^i\rho_1+X_{\tree{t0}},\omega^i\rho_2+X_{\tree{t1}},\dots,\omega^i\rho_{k}+X_{\tree{t(k-1)}}
+            ,\tau_1,\tau_2
+            , \tau^{(i+1)}_{\mathrm{out}}\right)\enspace.
+        \end{align*}\label{stp:update}
+    \item \textbf{For} $\tree{j}\in \{0,\dots,k-1\}$:\label{stp:call2}
+        \begin{enumerate}
+            \item \textbf{Call} the recursive step\textsuperscript{\ref{footnote}} again on $\tree{tj}$ and update the corresponding pebble array, this time by subtracting the output, so that we get
+            $$\left(\omega^i\rho_1,\dots,\omega^i\rho_{j+1},\omega^i\rho_{j+2}+X_{\tree{t(j+1)}} ,\dots,\omega^i\rho_{k}+X_{\tree{t(k-1)}},\tau_1,\tau_2, \tau^{(i+1)}_{\mathrm{out}}\right)\enspace.$$
+        \end{enumerate}
+    \end{enumerate}
+\end{enumerate}
+\end{tcolorbox}
+}
+\end{center}
+
+
+
+\subsection{Analysis of the algorithm}
+
+\paragraph{Proof of correctness.} The correctness follows from an induction on $n$. The base case $n=1$ is straightforward: the input consists of a single leaf, and the algorithm correctly adds its value to the output array in Step~\ref{stp:base}. For the inductive step, assume the algorithm works correctly for all instances of size $<n$. It follows that the recursive calls in Steps~\ref{stp:call1} and \ref{stp:call2} return results consistent with our inductive hypothesis. Therefore, the state of the arrays align with the algorithm's specification. The correctness of the subsequent update in Step~\ref{stp:update} then depends on the correctness of the \ref{algone}, which is established by \cref{lem:formula}. For a rigorous proof of the \ref{algone}, we refer the reader to \cite{CM23}.
+
+It remains to be shown that the final state of the arrays matches the following.
+
+\begin{align*}
+    \left(\rho_1,\rho_2,\dots,\rho_{k},\tau_1,\tau_2, \tau^{(1)}_{\mathrm{out}}+X_{\tree{\O}}\right)\enspace,
+\end{align*}
+First, observe that for any pebble array, each step results in a multiplication by $\omega$. Therefore, after $m$ steps, each register is multiplied by $\omega^m$. Given that $\omega$ is a primitive $m$-th root of unity, $\omega^m=1$, and the registers return to their initial state. Regarding the output array we have
+\begin{align*}
+    \tau^{(m+1)}_{\mathrm{out}}&= \tau^{(1)}+\sum_{i\in[m]}\Big(m^{-1}F_{\tree{\O}}\left(\omega^i\rho_1+X_{\tree{0}},\omega^i\rho_2+X_{\tree{1}},\dots,\omega^i\rho_{k}+X_{\tree{(k-1)}}\right)\Big) \\
+    &=\tau^{(1)} + F_{\tree{\O}}\left(X_{\tree{0}},X_{\tree{1}},\dots,X_{\tree{(k-1)}}\right) \\
+    &=\tau^{(1)} + X_{\tree{\O}} \enspace,
+\end{align*}
+where second equality follows from \cref{lem:formula}, and the property that each $F^{(j)}_{\tree{t}}$ for $j\in[\log n]$ is a polynomial of degree $k\log n=\log^{1+\eps} n$. Therefore, at the end of the recursive call, the state of the arrays is as expected: all pebble and workspace arrays have been returned to their initial states, and the output has been added to the output array.
+
+\paragraph{Runtime analysis.} We analyze the runtime by first bounding the number of recursive calls in the outer subroutine. Note that we can view this process as a tree of height $w$, where the arity of each node is $k=\log^{\eps} n$ (we are counting the number of arrays). Each child is invoked $2m$ times. Given our choice of $p\leq2\log^{1+\eps} n$, the total number of recursive calls in the outer subroutine is at most
+
+\begin{align*}
+    (2mk)^w \leq (4\log^{1+\eps} n\log^{\eps} n )^{\left(\frac{\log n}{\eps\log \log n}\right)} &= (4\log^{1+2\eps} n)^{\left(\frac{\log n}{\eps\log \log n}\right)} \\
+    &= 2^{\left(2+(1+2\eps)\log\log n\right)\left(\frac{\log n}{\eps\log \log n}\right)} \\
+    &= 2^{\left(\frac{2\log n}{\eps\log\log n} + \frac{(1+2\eps)\log n}{{\eps}}\right)} \\
+    &= \left(2^{\log n} \right)^{\frac{2}{\eps\log\log n}+\frac{1+2\eps}{\eps}} \\
+    &= n^{2+\frac{1}{\eps}+o(1)} \enspace,
+\end{align*}
+where $o(1)$ term in the exponent accounts for setting $p$ to be a prime and rounding $\eps\log\log n$ to the nearest integer.
+
+Each recursive call requires a runtime equivalent to one execution of the \ref{algone}. By similar reasoning, and accounting for the $n^{O(1)}$ overhead required to arithmetize functions of the form $\bits^{2\log n}\to\bits^{\log n}$, the runtime of the \ref{algone} is
+
+\begin{align*}
+    (8\log^{1+\eps}n )^{\eps\log\log n} n^{O(1)} &= 2^{(3+(1+\eps)\log\log n)(\eps\log\log n)} \cdot n^{O(1)} \\
+    &\leq 2^{O_\eps((\log\log n)^2)} n^{O(1)}\enspace.
+\end{align*}
+
+Combining the two, we conclude that the total runtime of \ref{alg:main} will be
+\begin{align*}
+    T(n) &= n^{2+\frac{1}{\eps}+o(1)} \cdot 2^{O_\eps((\log\log n)^2)} n^{O(1)}\\ 
+    &\leq n^{\frac{1}{\eps}+O(1)} \enspace.
+\end{align*}
+
+\paragraph{Space analysis.} To analyze the space complexity of the \ref{alg:main}, we partition the space into three components, namely the \emph{workspace} (denoted by $\tau_i$), the \emph{catalytic pebbles} (denoted by $\rho_i$), and the \emph{control space}. Each array in the workspace and the pebble set consists of $\log n$ registers, where each register stores an element of $\Z_p$, therefore requires $\lceil\log p\rceil=\log\log n +O(1)$ many bits to represent. We have 3 arrays in the workspace and $k=\log^{\eps}n$ many arrays for pebbles. Summing these, we require a total of 
+\begin{align*}
+ (3+\log^\eps n)\cdot\log n\cdot \left(\log\log n+O(1)\right) =\tilde{O}(\log^{1+\eps} n)   
+\end{align*}
+many bits to represent the workspace and pebble space. This part of the space is catalytic. Regardless of the initial values written on them, they will always have those values at the end of execution.
+
+In addition, we need to take the control space into account.
+The control space is dominated by the space used to store the counters for all the nested loops.
+There are $O(\log n / \log\log n)$ loops in the~\ref{alg:main} that each repeat $\log^{O(1)} n$ times, so that's $O\bigl((\log n / \log\log n)(\log\log n)\bigr) = O(\log n)$ bits to store these the counters.
+There are additional counters in the~\ref{algone} too, but these consume $O((\log\log n)^2)$ bits, since the depth of these subtrees is $O(\log\log n)$.
+
+\begin{proof}[Proof of \cref{thm:main}]
+We showed that the \ref{alg:main} solved $\treeeval$ while using $O(\log n)$ bits of free space, $\widetilde{O}(\log^{1+\eps}n)$ bits of catalytic space, and a has a running time of $n^{\frac{1}{\eps}+O(1)}$.
+\end{proof}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}\label{sec:conc}
+
+In this work, we present the first polynomial-time and almost logarithmic-space algorithm for $\treeeval$. For any arbitrary small constant $\eps>0$, we show that it is possible to solve $\treeeval$ in time $n^{1/\eps +O(1)}$ and simultaneous space $O(\log^{1+\eps}n)$. Our construction has the additional property that it only uses $O(\log n)$ bits of free space, and the rest is catalytic. This can be viewed as a hybrid between the well-known \emph{pebbling} technique, used by \cite{CMWBS12}, and the recent Cook-Mertz construction from \cite{CM23}. To see this, we briefly discuss two extreme scenarios:
+
+\begin{itemize}
+    \item \textbf{When $r=0$.} In this case, our algorithm matches the standard Cook-Mertz construction. This is because when $r=0$, each subtree is equivalent to a single node, so the algorithm does not make use of the inner subroutine. We note that in this case, although the space is logarithmic, the runtime will be super-polynomial, which in turn will result in the need for super-logarithmic control space. This is essentially what happens in the Cook-Mertz construction, and it is the reason why that construction falls short of showing $\treeeval\in \LClass$.
+    \item \textbf{When $r=\log\log n$.} On the other extreme, setting $r=\log\log n$ (or, equivalently, $\eps=1$) matches the complexity of the standard pebbling algorithm for $\treeeval$. In this case, the algorithm has access to $O(\log^2 n)$ bits of pebble space, runs in polynomial time, and makes use of subtrees of height $\log\log n$. The input to these subtrees will be $\log^2 n$ bits long, which we can keep in the pebbling space, and use to evaluate the final output. 
+\end{itemize}
+\subsection{Miscellaneous comments}
+\paragraph{Low-degree extension.} A careful reader may notice that in our work, we did not bother with the better encoding of the inputs (as shown in \cite{Gol25}) using low-degree extension, which will result in avoiding the $O(\log\log n)$ blowup in the space complexity due to representing field elements in bits. This is intentional, due to a couple of reasons. The first reason is that we believe staying away from the low-degree extension keeps the notation slightly simpler and will make this manuscript more approachable for non-experts in the field. The second reason is that, because we aim for a $O(\log^{1+\eps}n)$ space complexity, shaving an $O(\log\log n)$ term will not improve the results. So it gives us more incentive to keep things simpler by sticking to the slightly less optimal representation of field elements.
+
+\paragraph{Reducing height by increasing arity.}
+As discussed previously, \cite{Gol25b} improves slightly on \cite{CM23} to show an $o(\log n \cdot \log\log n)$ algorithm for $\treeeval$. Their idea is to think of subtrees of height $\log\log\log n$ as a single mega-node that maps inputs of length $\log\log n\log n$ to $\log n$ bits of output. This can be viewed as a new tree with lower height, at the cost of increased arity. Although both works deal with subtrees of carefully chosen heights, there are fundamental differences in how they handle them, and in particular, we exploit the substructure within the subtrees so as to achieve polynomial time and in a very restrictive space model.
+
+\subsection*{Acknowledgments} This research was partially supported
+by Canada’s NSERC, a Mike and Ophelia Lazaridis Fellowship, and a Cheriton Graduate Scholarship.
+
+
+\printbibliography
+\appendix
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\end{document}
+
+

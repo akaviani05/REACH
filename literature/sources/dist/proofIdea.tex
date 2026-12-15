@@ -1,0 +1,81 @@
+\subsection{Proof Idea}
+We discuss the essential ideas behind our results.
+\subsubsection{Tradeoff between space and catalytic space}
+Cook \& Pyne \cite{CP} give simple catalytic algorithms for directed
+reachability that
+not only are time efficient but are catalytic space efficient as well, using
+roughly quadratic space\footnote{They also describe linear space randomized
+	algorithms.}. Their technique (called somewhat picturesquely ``stirring
+the pot'' by Nathan Sheffield in an expository essay \cite{Sheff}) consists of
+associating a catalytic register with each vertex -- these together constitute
+the ``pot''. Now ``stirring'' this consists of translating the value of each
+register by the current value of each of its in-neighbours in some arbitrary
+order several times. Unstirring is the process of stirring the pot in an
+order reverse of the initial one and restores the original values if done
+exactly the same number of times as stirring. Their crucial observation is
+that if the value of the source register is changed initially then after
+stirring, the value obtained at the destination vertex
+changes iff there is a path from the source vertex $s$ to the
+destination vertex $t$.
+Thus, stirring followed by saving the value at $t$ followed by
+unstirring followed by changing the value at $s$ by $1$, stirring again
+and comparing the stored value at $t$ with the new value
+before unstirring and restoring the value at $s$ catalytically reveals the
+presence of $s,t$-reachability.
+
+Our first observation is that the stirring technique, applied to a layered version of the original graph, computes a polynomial (if we offset the value at a vertex by $x$ times each predecessor's
+value) that we call the \emph{stirring polynomial} and further this is identical
+with the generating function of walks aka \emph{walk polynomial} in the original graph.
+
+The stirring technique in \cite{CP} has been developed by Edenhofer
+\cite{Edenhofer}
+to give a work space vs. catalytic space tradeoff for reachability as well.
+We mimic their construction to give a similar tradeoff for matrix powering
+(which is basically a tabulation of walk polynomials)
+and generalise it to iterated matrix product or equivalently  branching
+program evaluation. This tradeoff yields a near linear catalytic space
+simulation of the matrix power of $n$ while restricting to logarithmic work
+space and polynomial time\footnote{Henceforth abbreviated to near linear
+	$\CLP$.}. Our next observation is that this yields determinant
+of an $n \times n$ matrix in near linear $\CLP$ using an identity
+relating the generating function of elementary symmetric polynomials the
+power polynomials.
+
+On the other hand we show that it also yields a polynomial time and
+logarithmic space algorithm for powering matrices to small powers,
+$2^{\Theta(\sqrt{\log{n}})}$ while staying in sublinear catalytic space,
+$\mcO(\frac{n}{2^{\Theta(\sqrt{\log{n}})}})$ \footnote{Henceforth
+	any unqualified use of the word sublinear will refer to
+	$\mcO(\frac{n}{2^{\Theta(\sqrt{\log{n}})}})$ and short/small will refer to
+	$2^{\Theta(\sqrt{\log{n}})}$.}. Notice that short distances
+can be computed in these bounds as well since the smallest
+non-zero exponent in a walk polynomial of a small power will yield that.
+
+
+\subsubsection{Sublinear space algorithms}
+Next we turn to the recent publication \cite{CDKMR} that leverages the
+techniques in \cite{CP} to give a sublinear  $\CLP$ bound for
+reachability mirroring similar uncatalysed bound from \cite{BBRS} which
+has not been improved for nearly three decades. \cite{CDKMR} construct a
+sparsified version of the input graph where linear length walks are replaced
+by sublinear walks preserving reachability where the edges
+are related to walks of length $2^{\Theta(\sqrt{\log{n}})}$.
+
+We are able to modify the construction of \cite{CDKMR} so that
+we store distance information on the short-walk-edges. Since we already had
+(weighted) distance in near linear space this works out to sublinear space
+when run on the sparsified graph of \cite{CDKMR}. This includes being able
+to compute the weights corresponding to the distances in short walks in
+sublinear space.
+
+This yields the first sublinear $\CLP$ algorithm for distance
+in a weighted (polynomially bounded) directed graph. In fact, this is true even if we ignore the word
+catalytic; it remains the first sublinear space algorithm for distance in weighted
+digraphs which is simultaneously in polynomial time.
+
+\subsection{Applications}
+We now turn to some applications of our results concerning matrix powering and distance. We first establish determinant computation in near linear $\CLP$ using an identity which relates generating function of elementary symmetric polynomials and power polynomials. In a way similar to the determinant we show Pfaffian computation of a matrix in near linear $\CLP$.
+
+We also show two graph matching applications. The first is the search and decision version of planar perfect matching in near linear $\CLP$. The weighted decision version uses a space efficient version of Kastelyn's algorithm and Pfaffian computation based on \cite{MSV}. The search version is handled using a careful application of catalytic isolation \cite{ACD}.
+
+We also show planar bipartite perfect matching in sublinear $\CLP$. For this we use the Miller and Naor algorithm \cite{MN}, that reduces computation of flows to distances in planar graphs.

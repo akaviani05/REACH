@@ -1,0 +1,700 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{anyt/global//global/global}
+    \entry{peb}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=b45225f0432a1877dfc2bca5156ddae6}{%
+           family={Asadi},
+           familyi={A\bibinitperiod},
+           given={Vahid\bibnamedelima R.},
+           giveni={V\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+        {{hash=bcc1d99f54046308388d253fdacfe211}{%
+           family={Cleve},
+           familyi={C\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{cb8defe1b5ad852c3b1f73f88eccf51f}
+      \strng{fullhash}{cb8defe1b5ad852c3b1f73f88eccf51f}
+      \strng{bibnamehash}{cb8defe1b5ad852c3b1f73f88eccf51f}
+      \strng{authorbibnamehash}{cb8defe1b5ad852c3b1f73f88eccf51f}
+      \strng{authornamehash}{cb8defe1b5ad852c3b1f73f88eccf51f}
+      \strng{authorfullhash}{cb8defe1b5ad852c3b1f73f88eccf51f}
+      \field{labelalpha}{AC26}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Withdrawn April 7, 2026; v1 discussed only as a failed argument}
+      \field{title}{Polynomial-Time Almost Log-Space Tree Evaluation by Catalytic Pebbling}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2604.02606
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2604.02606
+      \endverb
+    \endentry
+    \entry{bbrs}{report}{}
+      \name{author}{4}{}{%
+        {{hash=013b4e4327a33e9b73bfa3d11ed5f448}{%
+           family={Barnes},
+           familyi={B\bibinitperiod},
+           given={Greg},
+           giveni={G\bibinitperiod}}}%
+        {{hash=00dd854bd0403d3906b97aaf29ad36eb}{%
+           family={Buss},
+           familyi={B\bibinitperiod},
+           given={Jonathan\bibnamedelima F.},
+           giveni={J\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+        {{hash=0399466e2f0ef75a67fe2fcacc604103}{%
+           family={Ruzzo},
+           familyi={R\bibinitperiod},
+           given={Walter\bibnamedelima L.},
+           giveni={W\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=b2be37394715f5a181bf85edb1af76fd}{%
+           family={Schieber},
+           familyi={S\bibinitperiod},
+           given={Baruch},
+           giveni={B\bibinitperiod}}}%
+      }
+      \list{institution}{1}{%
+        {University of Washington}%
+      }
+      \strng{namehash}{f336b7e98a65fc018661277dedec947a}
+      \strng{fullhash}{7095707b915f94efd8a45cd8164d630b}
+      \strng{bibnamehash}{7095707b915f94efd8a45cd8164d630b}
+      \strng{authorbibnamehash}{7095707b915f94efd8a45cd8164d630b}
+      \strng{authornamehash}{f336b7e98a65fc018661277dedec947a}
+      \strng{authorfullhash}{7095707b915f94efd8a45cd8164d630b}
+      \field{labelalpha}{BBR+92}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Journal version: SIAM J. Comput. 27 (1998), 1273--1282}
+      \field{number}{92-03-05}
+      \field{title}{A Sublinear Space, Polynomial Time Algorithm for Directed $s$-$t$ Connectivity}
+      \field{year}{1992}
+    \endentry
+    \entry{cat}{report}{}
+      \name{author}{5}{}{%
+        {{hash=943aa2819943e83c2f2d4f4a65384244}{%
+           family={Buhrman},
+           familyi={B\bibinitperiod},
+           given={Harry},
+           giveni={H\bibinitperiod}}}%
+        {{hash=bcc1d99f54046308388d253fdacfe211}{%
+           family={Cleve},
+           familyi={C\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=c0342c6f7e82c16f84a302ae234a9108}{%
+           family={Koucký},
+           familyi={K\bibinitperiod},
+           given={Michal},
+           giveni={M\bibinitperiod}}}%
+        {{hash=7409546c80d3dc7afe00a9f152350ded}{%
+           family={Loff},
+           familyi={L\bibinitperiod},
+           given={Bruno},
+           giveni={B\bibinitperiod}}}%
+        {{hash=1dc4ddbdf664879e0a477b72d095c4bb}{%
+           family={Speelman},
+           familyi={S\bibinitperiod},
+           given={Florian},
+           giveni={F\bibinitperiod}}}%
+      }
+      \list{institution}{1}{%
+        {ECCC}%
+      }
+      \strng{namehash}{77b40f21d1c99e06e25952965e97c805}
+      \strng{fullhash}{296acac4f035752daf8a8f992a000f42}
+      \strng{bibnamehash}{296acac4f035752daf8a8f992a000f42}
+      \strng{authorbibnamehash}{296acac4f035752daf8a8f992a000f42}
+      \strng{authornamehash}{77b40f21d1c99e06e25952965e97c805}
+      \strng{authorfullhash}{296acac4f035752daf8a8f992a000f42}
+      \field{labelalpha}{BCK+14}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{number}{TR14-053}
+      \field{title}{Computing with a Full Memory: Catalytic Space}
+      \field{year}{2014}
+    \endentry
+    \entry{front}{inproceedings}{}
+      \name{author}{5}{}{%
+        {{hash=3b3e86dabc4eb339b9072d03feda0a00}{%
+           family={Chmel},
+           familyi={C\bibinitperiod},
+           given={Petr},
+           giveni={P\bibinitperiod}}}%
+        {{hash=239fda8680e721e00556dba25453191e}{%
+           family={Dudeja},
+           familyi={D\bibinitperiod},
+           given={Aditi},
+           giveni={A\bibinitperiod}}}%
+        {{hash=c0342c6f7e82c16f84a302ae234a9108}{%
+           family={Koucký},
+           familyi={K\bibinitperiod},
+           given={Michal},
+           giveni={M\bibinitperiod}}}%
+        {{hash=80e5804478bd5e287165ad06e2665e05}{%
+           family={Mertz},
+           familyi={M\bibinitperiod},
+           given={Ian},
+           giveni={I\bibinitperiod}}}%
+        {{hash=a588bd282d15376ffee65fd4bcd82048}{%
+           family={Rajgopal},
+           familyi={R\bibinitperiod},
+           given={Ninad},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{772fe946fb451e21b587e8dba7b92325}
+      \strng{fullhash}{df6352637723f31cbc73db88616563fb}
+      \strng{bibnamehash}{df6352637723f31cbc73db88616563fb}
+      \strng{authorbibnamehash}{df6352637723f31cbc73db88616563fb}
+      \strng{authornamehash}{772fe946fb451e21b587e8dba7b92325}
+      \strng{authorfullhash}{df6352637723f31cbc73db88616563fb}
+      \field{labelalpha}{CDK+26}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{CCC}
+      \field{eprinttype}{arxiv}
+      \field{title}{Frontier Space-Time Algorithms Using Only Full Memory}
+      \field{year}{2026}
+      \verb{doi}
+      \verb 10.4230/LIPIcs.CCC.2026.29
+      \endverb
+      \verb{eprint}
+      \verb 2602.21089v1
+      \endverb
+    \endentry
+    \entry{dist}{misc}{}
+      \name{author}{3}{}{%
+        {{hash=1f2b5d16c9d37cc4609910082656cbc7}{%
+           family={Chakraborty},
+           familyi={C\bibinitperiod},
+           given={Srijan},
+           giveni={S\bibinitperiod}}}%
+        {{hash=afad0b4c399ee1630f04ab61f5184ef9}{%
+           family={Datta},
+           familyi={D\bibinitperiod},
+           given={Samir},
+           giveni={S\bibinitperiod}}}%
+        {{hash=aa9acbd607f5e4a60e3d22d9e07ef02b}{%
+           family={Shandilya},
+           familyi={S\bibinitperiod},
+           given={Kushagra},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{36df9709fc4029b5a3db8ee51bab7208}
+      \strng{fullhash}{36df9709fc4029b5a3db8ee51bab7208}
+      \strng{bibnamehash}{36df9709fc4029b5a3db8ee51bab7208}
+      \strng{authorbibnamehash}{36df9709fc4029b5a3db8ee51bab7208}
+      \strng{authornamehash}{36df9709fc4029b5a3db8ee51bab7208}
+      \strng{authorfullhash}{36df9709fc4029b5a3db8ee51bab7208}
+      \field{labelalpha}{CDS26}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arxiv}
+      \field{title}{Catalytic Space-Efficient Algorithms for Distance and Determinant}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2610.41723v1
+      \endverb
+    \endentry
+    \entry{cm}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=6a9082bf3ceb2db6675a6117f728b71c}{%
+           family={Cook},
+           familyi={C\bibinitperiod},
+           given={James},
+           giveni={J\bibinitperiod}}}%
+        {{hash=80e5804478bd5e287165ad06e2665e05}{%
+           family={Mertz},
+           familyi={M\bibinitperiod},
+           given={Ian},
+           giveni={I\bibinitperiod}}}%
+      }
+      \strng{namehash}{548a8bfcabbc9c0fd41de1a7e299564d}
+      \strng{fullhash}{548a8bfcabbc9c0fd41de1a7e299564d}
+      \strng{bibnamehash}{548a8bfcabbc9c0fd41de1a7e299564d}
+      \strng{authorbibnamehash}{548a8bfcabbc9c0fd41de1a7e299564d}
+      \strng{authornamehash}{548a8bfcabbc9c0fd41de1a7e299564d}
+      \strng{authorfullhash}{548a8bfcabbc9c0fd41de1a7e299564d}
+      \field{labelalpha}{CM25}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Revised author manuscript following STOC 2024}
+      \field{title}{Tree Evaluation is in Space $O(\log n\cdot\log\log n)$}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://iuuk.mff.cuni.cz/~iwmertz/papers/cm25.tree_evaluation_is_in_space_lognloglogn.pdf
+      \endverb
+      \verb{url}
+      \verb https://iuuk.mff.cuni.cz/~iwmertz/papers/cm25.tree_evaluation_is_in_space_lognloglogn.pdf
+      \endverb
+    \endentry
+    \entry{tree}{misc}{}
+      \name{author}{5}{}{%
+        {{hash=6d0042ba6060405425561c0184e8ece1}{%
+           family={Cook},
+           familyi={C\bibinitperiod},
+           given={Stephen},
+           giveni={S\bibinitperiod}}}%
+        {{hash=f25f6b4485698e82b8570681c3cdc020}{%
+           family={McKenzie},
+           familyi={M\bibinitperiod},
+           given={Pierre},
+           giveni={P\bibinitperiod}}}%
+        {{hash=1de5ce99ac3f062a2c517dc01e48b112}{%
+           family={Wehr},
+           familyi={W\bibinitperiod},
+           given={Dustin},
+           giveni={D\bibinitperiod}}}%
+        {{hash=104c825437150d43e7ae2adf60ecb7ce}{%
+           family={Braverman},
+           familyi={B\bibinitperiod},
+           given={Mark},
+           giveni={M\bibinitperiod}}}%
+        {{hash=482bda8feb4075beeaf3fa2990ea6640}{%
+           family={Santhanam},
+           familyi={S\bibinitperiod},
+           given={Rahul},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{10679a3a416931adbf7e211d5bbca3f7}
+      \strng{fullhash}{701e82e4ec6e78bbfa1d15b1671b186b}
+      \strng{bibnamehash}{701e82e4ec6e78bbfa1d15b1671b186b}
+      \strng{authorbibnamehash}{701e82e4ec6e78bbfa1d15b1671b186b}
+      \strng{authornamehash}{10679a3a416931adbf7e211d5bbca3f7}
+      \strng{authorfullhash}{701e82e4ec6e78bbfa1d15b1671b186b}
+      \field{labelalpha}{CMW+10}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arxiv}
+      \field{title}{Pebbles and Branching Programs for Tree Evaluation}
+      \field{year}{2010}
+      \verb{eprint}
+      \verb 1005.2642v1
+      \endverb
+    \endentry
+    \entry{cp}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=6a9082bf3ceb2db6675a6117f728b71c}{%
+           family={Cook},
+           familyi={C\bibinitperiod},
+           given={James},
+           giveni={J\bibinitperiod}}}%
+        {{hash=1ded403f266a94ea98d6c1ad86f872ad}{%
+           family={Pyne},
+           familyi={P\bibinitperiod},
+           given={Edward},
+           giveni={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{14253cc2f589b21cff1fabe853f00384}
+      \strng{fullhash}{14253cc2f589b21cff1fabe853f00384}
+      \strng{bibnamehash}{14253cc2f589b21cff1fabe853f00384}
+      \strng{authorbibnamehash}{14253cc2f589b21cff1fabe853f00384}
+      \strng{authornamehash}{14253cc2f589b21cff1fabe853f00384}
+      \strng{authorfullhash}{14253cc2f589b21cff1fabe853f00384}
+      \field{labelalpha}{CP26}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{ITCS}
+      \field{title}{Efficient Catalytic Graph Algorithms}
+      \field{year}{2026}
+      \verb{doi}
+      \verb 10.4230/LIPIcs.ITCS.2026.43
+      \endverb
+    \endentry
+    \entry{dptw}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=26f85f654be8f996def31f71eea56e12}{%
+           family={Doron},
+           familyi={D\bibinitperiod},
+           given={Dean},
+           giveni={D\bibinitperiod}}}%
+        {{hash=1ded403f266a94ea98d6c1ad86f872ad}{%
+           family={Pyne},
+           familyi={P\bibinitperiod},
+           given={Edward},
+           giveni={E\bibinitperiod}}}%
+        {{hash=77c4a0f47ad0699323d39abd717ea10f}{%
+           family={Tell},
+           familyi={T\bibinitperiod},
+           given={Roei},
+           giveni={R\bibinitperiod}}}%
+        {{hash=fae3fd8ed553265acb8288519a5a1f55}{%
+           family={Williams},
+           familyi={W\bibinitperiod},
+           given={Ryan},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{c4cf936de751e0faf6b75d6296424dea}
+      \strng{fullhash}{f0487da06962c93bdf55ffed7d75ddfb}
+      \strng{bibnamehash}{f0487da06962c93bdf55ffed7d75ddfb}
+      \strng{authorbibnamehash}{f0487da06962c93bdf55ffed7d75ddfb}
+      \strng{authornamehash}{c4cf936de751e0faf6b75d6296424dea}
+      \strng{authorfullhash}{f0487da06962c93bdf55ffed7d75ddfb}
+      \field{labelalpha}{DPT+25}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{STOC}
+      \field{title}{When Connectivity Is Hard, Random Walks Are Easy with Non-determinism}
+      \field{year}{2025}
+      \verb{doi}
+      \verb 10.1145/3717823.3718303
+      \endverb
+    \endentry
+    \entry{eden}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=d1b3d956e0e3d5ea7b52bff054087e41}{%
+           family={Edenhofer},
+           familyi={E\bibinitperiod},
+           given={Roman},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{d1b3d956e0e3d5ea7b52bff054087e41}
+      \strng{fullhash}{d1b3d956e0e3d5ea7b52bff054087e41}
+      \strng{bibnamehash}{d1b3d956e0e3d5ea7b52bff054087e41}
+      \strng{authorbibnamehash}{d1b3d956e0e3d5ea7b52bff054087e41}
+      \strng{authornamehash}{d1b3d956e0e3d5ea7b52bff054087e41}
+      \strng{authorfullhash}{d1b3d956e0e3d5ea7b52bff054087e41}
+      \field{labelalpha}{Ede26}
+      \field{sortinit}{E}
+      \field{sortinithash}{8da8a182d344d5b9047633dfc0cc9131}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arxiv}
+      \field{title}{A Space-space Trade-off for Directed $st$-Connectivity}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2602.21088v1
+      \endverb
+    \endentry
+    \entry{emp}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=348274340579994ae310818f097fdd61}{%
+           family={Edmonds},
+           familyi={E\bibinitperiod},
+           given={Jeff},
+           giveni={J\bibinitperiod}}}%
+        {{hash=d5ab7af3ff4ee6c5a553cd863842fb6e}{%
+           family={Medabalimi},
+           familyi={M\bibinitperiod},
+           given={Venkatesh},
+           giveni={V\bibinitperiod}}}%
+        {{hash=1813007d96ae80284b22fd39a7996df9}{%
+           family={Pitassi},
+           familyi={P\bibinitperiod},
+           given={Toniann},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{7a3d98ecf7066b0f8d8eb42ea4977901}
+      \strng{fullhash}{7a3d98ecf7066b0f8d8eb42ea4977901}
+      \strng{bibnamehash}{7a3d98ecf7066b0f8d8eb42ea4977901}
+      \strng{authorbibnamehash}{7a3d98ecf7066b0f8d8eb42ea4977901}
+      \strng{authornamehash}{7a3d98ecf7066b0f8d8eb42ea4977901}
+      \strng{authorfullhash}{7a3d98ecf7066b0f8d8eb42ea4977901}
+      \field{labelalpha}{EMP18}
+      \field{sortinit}{E}
+      \field{sortinithash}{8da8a182d344d5b9047633dfc0cc9131}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{CCC}
+      \field{title}{Hardness of Function Composition for Semantic Read Once Branching Programs}
+      \field{year}{2018}
+      \verb{doi}
+      \verb 10.4230/LIPIcs.CCC.2018.15
+      \endverb
+    \endentry
+    \entry{epa}{article}{}
+      \name{author}{3}{}{%
+        {{hash=348274340579994ae310818f097fdd61}{%
+           family={Edmonds},
+           familyi={E\bibinitperiod},
+           given={Jeff},
+           giveni={J\bibinitperiod}}}%
+        {{hash=12dc50ec194edfdf16b496cb2b6c2ba9}{%
+           family={Poon},
+           familyi={P\bibinitperiod},
+           given={Chung\bibnamedelima Keung},
+           giveni={C\bibinitperiod\bibinitdelim K\bibinitperiod}}}%
+        {{hash=377adab834300ec292fa5170aa6b2a35}{%
+           family={Achlioptas},
+           familyi={A\bibinitperiod},
+           given={Dimitris},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{07ae534319e0f7ec32d2d8072aed81c1}
+      \strng{fullhash}{07ae534319e0f7ec32d2d8072aed81c1}
+      \strng{bibnamehash}{07ae534319e0f7ec32d2d8072aed81c1}
+      \strng{authorbibnamehash}{07ae534319e0f7ec32d2d8072aed81c1}
+      \strng{authornamehash}{07ae534319e0f7ec32d2d8072aed81c1}
+      \strng{authorfullhash}{07ae534319e0f7ec32d2d8072aed81c1}
+      \field{labelalpha}{EPA99}
+      \field{sortinit}{E}
+      \field{sortinithash}{8da8a182d344d5b9047633dfc0cc9131}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{SIAM J. Comput.}
+      \field{title}{Tight Lower Bounds for $st$-Connectivity on the {NNJAG} Model}
+      \field{volume}{28}
+      \field{year}{1999}
+      \field{pages}{2257\bibrangedash 2284}
+      \range{pages}{28}
+    \endentry
+    \entry{hlw}{article}{}
+      \name{author}{3}{}{%
+        {{hash=7a2e07605478413e89736ff680e2593c}{%
+           family={Hoory},
+           familyi={H\bibinitperiod},
+           given={Shlomo},
+           giveni={S\bibinitperiod}}}%
+        {{hash=3799f17b3ff4ed819996ef9220d1b820}{%
+           family={Linial},
+           familyi={L\bibinitperiod},
+           given={Nathan},
+           giveni={N\bibinitperiod}}}%
+        {{hash=94bdc407739d530448ac88956c6c98a5}{%
+           family={Wigderson},
+           familyi={W\bibinitperiod},
+           given={Avi},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{36b43dceaf100b79205ddd9a0fd9c257}
+      \strng{fullhash}{36b43dceaf100b79205ddd9a0fd9c257}
+      \strng{bibnamehash}{36b43dceaf100b79205ddd9a0fd9c257}
+      \strng{authorbibnamehash}{36b43dceaf100b79205ddd9a0fd9c257}
+      \strng{authornamehash}{36b43dceaf100b79205ddd9a0fd9c257}
+      \strng{authorfullhash}{36b43dceaf100b79205ddd9a0fd9c257}
+      \field{labelalpha}{HLW06}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Bull. Amer. Math. Soc.}
+      \field{title}{Expander Graphs and Their Applications}
+      \field{volume}{43}
+      \field{year}{2006}
+      \field{pages}{439\bibrangedash 561}
+      \range{pages}{123}
+    \endentry
+    \entry{hpr}{misc}{}
+      \name{author}{3}{}{%
+        {{hash=d04abe5d359e31cc4db0bc35f0cc498a}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Alexandra},
+           giveni={A\bibinitperiod}}}%
+        {{hash=1ded403f266a94ea98d6c1ad86f872ad}{%
+           family={Pyne},
+           familyi={P\bibinitperiod},
+           given={Edward},
+           giveni={E\bibinitperiod}}}%
+        {{hash=a4d62709d4d3e7605725ab13801bdf8d}{%
+           family={Ragavan},
+           familyi={R\bibinitperiod},
+           given={Seyoon},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{8a29668aac2c31c92ea685a178a911ba}
+      \strng{fullhash}{8a29668aac2c31c92ea685a178a911ba}
+      \strng{bibnamehash}{8a29668aac2c31c92ea685a178a911ba}
+      \strng{authorbibnamehash}{8a29668aac2c31c92ea685a178a911ba}
+      \strng{authornamehash}{8a29668aac2c31c92ea685a178a911ba}
+      \strng{authorfullhash}{8a29668aac2c31c92ea685a178a911ba}
+      \field{labelalpha}{HPR26}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arxiv}
+      \field{title}{Catalytic Tree Evaluation from Matching Vectors}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2602.14320v3
+      \endverb
+    \endentry
+    \entry{liu}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=a67d6b77fd0169f3d328595652faa4d7}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={David},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{a67d6b77fd0169f3d328595652faa4d7}
+      \strng{fullhash}{a67d6b77fd0169f3d328595652faa4d7}
+      \strng{bibnamehash}{a67d6b77fd0169f3d328595652faa4d7}
+      \strng{authorbibnamehash}{a67d6b77fd0169f3d328595652faa4d7}
+      \strng{authornamehash}{a67d6b77fd0169f3d328595652faa4d7}
+      \strng{authorfullhash}{a67d6b77fd0169f3d328595652faa4d7}
+      \field{labelalpha}{Liu13}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arxiv}
+      \field{title}{Pebbling Arguments for Tree Evaluation}
+      \field{year}{2013}
+      \verb{eprint}
+      \verb 1311.0293v1
+      \endverb
+    \endentry
+    \entry{lzpc}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=21ec88f32494e3b3c67f5e246cc99353}{%
+           family={Lu},
+           familyi={L\bibinitperiod},
+           given={Pinyan},
+           giveni={P\bibinitperiod}}}%
+        {{hash=eae7bf665554fba9fdf19724f8f38079}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Jialin},
+           giveni={J\bibinitperiod}}}%
+        {{hash=12dc50ec194edfdf16b496cb2b6c2ba9}{%
+           family={Poon},
+           familyi={P\bibinitperiod},
+           given={Chung\bibnamedelima Keung},
+           giveni={C\bibinitperiod\bibinitdelim K\bibinitperiod}}}%
+        {{hash=432ecd624d7b0bb1926744a2a227b7e8}{%
+           family={Cai},
+           familyi={C\bibinitperiod},
+           given={Jin-Yi},
+           giveni={J\bibinithyphendelim Y\bibinitperiod}}}%
+      }
+      \strng{namehash}{c3cd19c4c3e7969d5fed3764e6e3a6e9}
+      \strng{fullhash}{e760bdb5fccd9364945ac80bfa95b2e0}
+      \strng{bibnamehash}{e760bdb5fccd9364945ac80bfa95b2e0}
+      \strng{authorbibnamehash}{e760bdb5fccd9364945ac80bfa95b2e0}
+      \strng{authornamehash}{c3cd19c4c3e7969d5fed3764e6e3a6e9}
+      \strng{authorfullhash}{e760bdb5fccd9364945ac80bfa95b2e0}
+      \field{labelalpha}{LZP+05}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{ISAAC}
+      \field{title}{Simulating Undirected $st$-Connectivity Algorithms on Uniform {JAGs} and {NNJAGs}}
+      \field{year}{2005}
+      \verb{doi}
+      \verb 10.1007/11602613_77
+      \endverb
+    \endentry
+    \entry{sav}{article}{}
+      \name{author}{1}{}{%
+        {{hash=c3ccc587301a873d94719b7044c1a76c}{%
+           family={Savitch},
+           familyi={S\bibinitperiod},
+           given={Walter\bibnamedelima J.},
+           giveni={W\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \strng{namehash}{c3ccc587301a873d94719b7044c1a76c}
+      \strng{fullhash}{c3ccc587301a873d94719b7044c1a76c}
+      \strng{bibnamehash}{c3ccc587301a873d94719b7044c1a76c}
+      \strng{authorbibnamehash}{c3ccc587301a873d94719b7044c1a76c}
+      \strng{authornamehash}{c3ccc587301a873d94719b7044c1a76c}
+      \strng{authorfullhash}{c3ccc587301a873d94719b7044c1a76c}
+      \field{labelalpha}{Sav70}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Computer and System Sciences}
+      \field{title}{Relationships between nondeterministic and deterministic tape complexities}
+      \field{volume}{4}
+      \field{year}{1970}
+      \field{pages}{177\bibrangedash 192}
+      \range{pages}{16}
+      \verb{doi}
+      \verb 10.1016/S0022-0000(70)80006-X
+      \endverb
+    \endentry
+    \entry{lec}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=ca5f7e86f967df27e3f4153922fe0035}{%
+           family={Trevisan},
+           familyi={T\bibinitperiod},
+           given={Luca},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{ca5f7e86f967df27e3f4153922fe0035}
+      \strng{fullhash}{ca5f7e86f967df27e3f4153922fe0035}
+      \strng{bibnamehash}{ca5f7e86f967df27e3f4153922fe0035}
+      \strng{authorbibnamehash}{ca5f7e86f967df27e3f4153922fe0035}
+      \strng{authornamehash}{ca5f7e86f967df27e3f4153922fe0035}
+      \strng{authorfullhash}{ca5f7e86f967df27e3f4153922fe0035}
+      \field{labelalpha}{Tre08}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Berkeley CS278, handout N7}
+      \field{title}{Notes for Lecture 7}
+      \field{year}{2008}
+    \endentry
+    \entry{will}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=fae3fd8ed553265acb8288519a5a1f55}{%
+           family={Williams},
+           familyi={W\bibinitperiod},
+           given={Ryan},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{fae3fd8ed553265acb8288519a5a1f55}
+      \strng{fullhash}{fae3fd8ed553265acb8288519a5a1f55}
+      \strng{bibnamehash}{fae3fd8ed553265acb8288519a5a1f55}
+      \strng{authorbibnamehash}{fae3fd8ed553265acb8288519a5a1f55}
+      \strng{authornamehash}{fae3fd8ed553265acb8288519a5a1f55}
+      \strng{authorfullhash}{fae3fd8ed553265acb8288519a5a1f55}
+      \field{labelalpha}{Wil25}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arxiv}
+      \field{title}{Simulating Time With Square-Root Space}
+      \field{year}{2025}
+      \verb{eprint}
+      \verb 2502.17779v1
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

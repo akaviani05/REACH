@@ -1,0 +1,359 @@
+                 Where directed reachability spends its space
+
+                                            Reachability project
+
+                                             15 December 2026
+
+                                                   Abstract
+         Two polynomial-time algorithms save a factor exponential in the square root of the logarithm of
+     the vertex count. Both split a walk at its midpoint and enumerate the block containing that midpoint.
+     The catalytic algorithm reuses the same three vectors throughout this recursion, but still repeats the
+     enumeration at every depth. We isolate the resulting time cost, reconstruct the deterministic algorithm
+     with explicit counting bounds, and identify the input-access restriction behind the known automaton
+     lower bound. Tree evaluation illustrates how to escape a related restriction and why a direct transfer
+     would still cost too much time.
+
+
+Contents
+1 A short-walk problem sufficient for the target                                                               2
+
+2 What the automaton lower bound actually excludes                                                             3
+
+3 What catalytic memory changes                                                                                3
+
+4 Checking the deterministic catalytic benchmark                                                               4
+
+5 What tree evaluation suggests, and what it does not                                                          6
+
+
+
+
+                                                       1
+1    A short-walk problem sufficient for the target
+Given a read-only directed graph on 𝑛 vertices, decide whether 𝑠 reaches 𝑡, including by a walk of length
+zero. We want worst-case polynomial time and 𝑂 (𝑛 1−𝜀 ) writable bits for a fixed 𝜀 > 0. Count the stack
+and all borrowed bits. We can scan the adjacency matrix instead of using unit-cost neighbor queries at
+polynomial overhead. All logarithms are binary.
+The midpoint recursion of Savitch [Sav70] stores only two endpoints, a trial midpoint and a control record
+at each level. For distance at most one, test equality or adjacency; for distance at most 2 𝑗 , try all vertices as
+midpoints of two walks of length at most 2 𝑗 −1 . These tests are equivalent by splitting and concatenation.
+Taking 𝑗 = ⌈log 𝑛⌉ suffices by simplicity of a shortest path. The recursion uses 𝑂 (log2 𝑛) bits but allows
+(2𝑛) 𝑗 leaf calls. This is a reconstruction from the standard formulation (compare [Tre08, Section 4]); the
+original article was unavailable.
+
+How short can the walks be? For any fixed 0 < 𝑎 < 1, put 𝐷 = 2 ⌊𝑎 log 𝑛⌋ . Suppose we can test distance
+at most 𝐷 in polynomial time and 𝑂 (𝑛 1−𝑏 ) bits for some fixed 0 < 𝑏 < 1. Then general reachability has a
+polynomial-time algorithm in                                      
+                                       𝑂 (𝑛/𝐷 + 1) log 𝑛 + 𝑛 1−𝑏
+bits. In fact this holds even if the test handles only this one threshold.
+To see this, add loops and use the test to define an implicit graph with an arc for each distance at most 𝐷.
+Take a set of landmarks hitting every full block of 𝐷/2 consecutive vertices on one fixed simple witness
+path, and add 𝑠, 𝑡. Consecutive hits, including the endpoints, can be chosen at distance at most 𝐷; a
+final incomplete block causes no problem. Conversely each arc expands to a real walk. Section 4 gives a
+polynomial list of candidate sets of size 𝑂 ((𝑛/𝐷) log 𝑛), computable from short seeds. Ordinary search on
+each set needs only a visited bit per occurrence: repeatedly scan all pairs and mark reachable neighbors
+until no change. Reuse the threshold tester between arcs. For bounded 𝐷 handle the finitely many small
+sizes directly. Thus even a small fixed saving for a small fixed power of the distance suffices. The reverse
+implication for the distance predicate is not assumed.
+
+The classical alternative. Barnes, Buss, Ruzzo and Schieber [BBR+92, Sections 2–4] avoid sampling.
+Partition the finite breadth-first distances from 𝑠 by residue modulo 𝐷. Some class contains at most 𝑛/𝐷
+vertices. Try each offset 𝑗, abandoning an attempt on overflow. Keep 𝑠 and all levels of that class found so
+far, starting with level 𝑗. If the last level is 𝑑, the vertices at minimum distance exactly 𝐷 from the stored set
+form level 𝑑 + 𝐷. Indeed a shortest path to that level passes through level 𝑑, and no stored vertex is deeper.
+Every earlier vertex is within 𝐷 − 1 of 𝑠 or a stored level, and later ones are too far. Use a separate buffer
+for the next level. Check 𝑡 within 𝐷 of the stored set each round. This implementation uses thresholds
+𝑗, 𝑗 − 1, 𝐷, 𝐷 − 1 (negative means false).
+For the local test, partition vertices into 𝐶 balanced classes. For an input subset of one class, compute the
+entire output subset of another at distance at most 2𝑟 . At depth zero scan edges and loops. Otherwise,
+for each middle class, recursively propagate the input to that class, propagate the resulting vector to the
+target class, and union into the answer. Induction follows by the midpoint split. Keep only the current
+middle vector and accumulator at each depth. General endpoints or input sets cost polynomially many
+calls. For other thresholds split into floor and ceiling halves, with equality at zero. This spells out the vector
+refinement following Figure 2 of [BBR+92].
+With 𝐷 = 2𝑟 , the recursion has (2𝐶)𝑟 base calls for the full schedule and
+                                                                         √︁ uses 𝑂 ((𝑟 + 1) ( ⌈𝑛/𝐶⌉ + log 𝑛))
+bits. The outer search stores 𝑂 ((1 + 𝑛/𝐷) log 𝑛) bits. Hence 𝑟 ≍ log 𝐶 ≍ log 𝑛 gives polynomial time and
+
+
+                                                        2
+      √
+𝑛/2Ω ( log 𝑛) bits. For a fixed power saving in both arrays we would need 𝑟, log 𝐶 = Ω(log 𝑛). The schedule
+would then have 2Ω (log 𝑛) calls. This is a cost of the schedule, not a lower bound for distance testing.
+                          2
+
+
+
+
+2    What the automaton lower bound actually excludes
+In the node-named jumping automaton on graphs (NNJAG) of [EPA99, Sections 2–3], all 𝑝 pebbles start at 𝑠.
+A nonuniform transition sees their vertex names and one of 𝑞 states. It may follow an outgoing port from a
+pebbled vertex or copy another pebble’s position. Knowing a vertex name does not authorize reading its
+outgoing edges. Space is 𝑆 = 𝑝 log 𝑛 + log 𝑞. The probabilistic model samples a deterministic machine, with
+worst-case space and error at most 1/4 on each input.
+This model accommodates much more than local exploration. Breadth-first and depth-first search, Savitch’s
+recursion and the classical sublinear-space algorithm all admit pebble implementations [EPA99, Section
+1.1]; see also [DPT+25, footnote 1]. Even Reingold’s undirected connectivity algorithm has a uniform
+logarithmic-space implementation [LZP+05, Section 4.2]. A pebble tracks the original vertex; constant-size
+labels per level track the virtual vertex in the iterated graph. At the base, keep a pebble at the previous
+endpoint and probe ports at the new endpoint until finding the return edge. This uses undirectedness. The
+simulation does not need to read arbitrary vertex names.
+Theorem 3.1 of [EPA99] gives worst-input expected time
+
+                           𝑇 ≥ 2Ω (log (𝑛/𝑆 ) )
+                                        2
+                                                   if 𝑆 = 𝑂 (𝑛 1−𝛿 ) for fixed 𝛿 > 0.
+
+Thus even randomization in that model fails at our target. In the general regime the bound is
+
+                                    Ω 𝑛𝑆/log 𝑛 2Ω (log (𝑛 log 𝑛/𝑆 )/log log 𝑛) .
+                                      √︁                2
+
+
+                                                  √
+Polynomial time there implies 𝑆 ≥ 𝑛 log 𝑛/2𝑂 ( log 𝑛 log log 𝑛) . One cannot substitute the benchmark space
+into the first formula. Section 13 explicitly leaves the gap near linear space open.
+The hard distribution explains why the restriction matters. In Sections 4–6 a random special terminal
+among many reachable “super goals” has an edge to an otherwise isolated 𝑡 with probability half. Until the
+machine pebbles that terminal, it cannot distinguish the paired inputs. In contrast, on this distribution an
+unrestricted algorithm just scans the column of 𝑡 for a one. This solves the promise problem in logarithmic
+space, not general reachability.
+The proof recursively replaces vertices by hidden paths. Once a path is entered, a wrong outgoing label
+can lead into decoys. Lemma 8.1 bounds the probability that a short section makes large progress, with
+room to union bound over starting configurations. A goal exposes at most 𝑓 edges of the collapsed graph
+(Lemma 6.2). Fixing the base gadgets lets a machine simulate the collapsed instance (Lemma 8.2); Lemma
+8.3 iterates the loss over the levels. We use the published progress estimate, without a fresh verification of
+every collision bound in Sections 10–12. The crucial implication fails for arbitrary row queries: reading a
+collapsed edge need not be paid for by first reaching its tail.
+
+
+3    What catalytic memory changes
+A catalytic algorithm must work for every initial tape and restore it exactly. A transparent update adds the
+answer to an arbitrary register and restores the others. Inverting the program subtracts the answer. This is
+stronger than returning a decision bit and permits nesting [BCK+14, Sections 3–4]. A polynomial worst-
+case time bound permits ordinary simulation on zero-filled storage. Without it, the disjoint-configuration
+
+                                                      3
+argument of Theorem 19 only bounds time averaged over uniform initial tapes: distinct initial tapes cannot
+merge because their final tapes differ.
+
+Subtract two executions. Cook and Pyne [CP26, Theorems 13 and 18] push values along edges by
+reversible additions. Run once with the starting register incremented and once without, undoing each run
+before the next. Taking the difference eliminates the initial tape. With separate layers the difference counts
+exact-length walks. With two alternating banks the old destination is still present. For loop-augmented
+adjacency 𝐴 the difference instead obeys
+
+                                 𝑧 −1 = 0,     𝑧 0 = 𝑒𝑠 ,         𝑧𝑖+1 = 𝑧𝑖 −1 + 𝑧𝑖 𝐴.
+
+Over the integers its support is precisely the vertices at distance at most 𝑖 + 1, by induction using loops. Use
+a single loop per vertex; each coordinate is at most (𝑛 + 1)𝑖+1 . Modular execution computes the residues of
+this nonnegative statistic.
+Theorem 1 uses wide registers and 𝑂       e(𝑛 2 ) catalyst bits. Theorem 2 states one-sided randomized 𝑂
+                                                                                                       e(𝑛)
+bits and 𝑂 (𝑛𝑚) time for 𝑚 ≥ 𝑛 edges with oracle access. There is a width discrepancy on page 43:13:
+           e
+𝐵𝑛 = (𝑛 + 1)𝑛 + 1 and the printed 5⌈log 𝐵𝑛 ⌉ bits per register would be too many. Here is a sufficient fix.
+Take 𝑃 = ⌈𝑛 log(𝑛 + 1)⌉ + 1 (or an integer upper bound within a factor two), sample a positive modulus
+up to 𝑃 2 , and use 𝑤 = ⌈log(4𝑛 4 𝑃 2 )⌉ bits. A uniform common shift modulo 2𝑤 leaves any given register
+outside the largest whole number of modulus blocks with probability at most 1/(4𝑛 4 ). Test validity before
+use, undo the shift on every exit, and treat a failed trial as no evidence. For a positive answer at most 𝑃
+distinct primes divide the statistic; the prime number theorem gives success Ω(1/log 𝑛) per trial. Repeat
+independently 𝑂 (log 𝑛) times. This repair also works deterministically in polynomial time by enumeration.
+
+Compose two updates. For the full version of Chmel et al. [CDK+26, Lemma 3.4], let 𝐴1, 𝐴2 be the two
+half-walk blocks for one middle class. On row vectors 𝑥, 𝑦, 𝑧, perform
+
+                       𝑧 ← 𝑧 − 𝑦𝐴2,     𝑦 ← 𝑦 + 𝑥𝐴1,            𝑧 ← 𝑧 + 𝑦𝐴2,    𝑦 ← 𝑦 − 𝑥𝐴1 .
+
+The net effect is 𝑧 ← 𝑧 + 𝑥𝐴1𝐴2 . Each call can borrow the third vector because it restores it for every initial
+content. Summing over the 𝐶 midpoint classes gives the full block. Three vectors of ⌈𝑛/𝐶⌉ field elements
+suffice at all depths. A stack recording the class and one of four instructions per level determines register
+permutations, endpoints and direction by replay from the root. It takes 𝑂 (𝑟 log(4𝐶) + log 𝑛) clean bits. The
+base-call count is exactly (4𝐶)𝑟 .
+Edenhofer [Ede26, Section 3] uses three calls per class, omitting the initial subtraction and retaining separate
+scratch blocks by depth. The additive offset is allowed because a difference of two runs recovers the answer.
+For length 𝐿 ≤ 𝑛, the bounds are 𝑂 (log 𝑛 + log 𝐿 log 𝐶) clean bits and 𝑂 ((𝑛/𝐶) log2 𝑛) catalyst bits. At
+powers of two the schedule has (3𝐶) log 𝐿 base calls. The space tradeoff alone therefore does not yield
+polynomial time for 𝐶, 𝐿 both polynomial powers.
+
+
+4    Checking the deterministic catalytic benchmark
+Here we reconstruct Theorem 1 of the conference paper [CDK+26] using the full version’s Sections 3–5.
+We allow any polynomial slowdown. This avoids needing its sharper seed constant or randomized running
+time.
+
+
+
+
+                                                            4
+A list of landmarks. Let 𝐷 be an even power of two at most 𝑛. Choose a prime 𝑞 between 𝑛 and 2𝑛
+by trial division and identify vertices with distinct field elements. A uniform pair (𝑎, 𝑏) ∈ F𝑞2 generates
+𝑀 = ⌈16𝑞/𝐷⌉ samples 𝑎𝑖 + 𝑏 for distinct 𝑖 (use all vertices directly if 𝑀 > 𝑞). Ignore out-of-range values or
+replace them by 𝑠. For a fixed set of 𝐷/2 vertices, the number of hits before replacement has mean at least
+eight and variance at most its mean by pairwise independence. The bad pairs missing the set have density
+at most 1/8.
+Use the eight-neighbor graph on Z𝑞2 in [HLW06, Construction 8.1 and Theorem 8.2]. Its neighbors are two
+coordinate shears by twice the other coordinate, with optional unit translation in the changed coordinate,
+and their inverses. We import its constant spectral gap. Make the walk lazy and take a constant power so the
+norm on mean-zero vectors is at most 1/4. For bad-set projection 𝐵 and this transition 𝑃, ∥𝐵𝑃𝐵∥ ≤ 1/8 + 1/4
+by separating the uniform projection. Starting uniformly, the chance of staying bad for 𝑗 samples is at most
+(1/8)(3/8) 𝑗 −1 by multiplying these restricted operators. With 𝑗 = 𝑂 (log 𝑛) a union bound covers every full
+block on one fixed simple witness. The same seed need not work for different graphs. Enumerate starts
+and neighbor choices; each description has 𝑂 (log 𝑛) bits and each occurrence can be regenerated by replay.
+This is a version of the sampling argument of [CDK+26, Section 5].
+
+The outer graph. Keep occurrences distinct. Include 𝑠, 𝑡, and pad with isolated dummies to a power of
+two 𝐻 = 𝑂 ((𝑛/𝐷) log 𝑛 + 1). For real occurrences 𝑖, 𝑗 of vertices 𝑢𝑖 , 𝑢 𝑗 set
+
+                                              𝑊𝑖 𝑗 = (𝐴𝐷 )𝑢𝑖 ,𝑢 𝑗
+
+over the integers, and set dummy rows and columns to zero. A good seed gives a walk between designated
+occurrences by the block argument in Section 1. Shorten it to a simple path and pad to exactly 𝐻 steps with
+loops. Conversely a positive term of (𝑊 𝐻 )𝑠𝑡 expands into a genuine walk. Thus some seed gives a positive
+integer exactly on yes instances.
+The last equality in the full version’s Section 4.3 identifies this weighted sum with a count of length-𝑛
+walks. In general the expanded length is 𝐷𝐻 , and a projected walk can have several lifts. For example,
+with only 𝑠 → 𝑢 → 𝑡 and added loops, two occurrences of 𝑢 give two choices for the first intermediate
+occurrence even for a fixed expansion through 𝑢 at the first boundary. Instead use
+
+                                         0 ≤ (𝑊 𝐻 )𝑠𝑡 ≤ 𝐻 𝐻 −1𝑛𝐷𝐻 .
+
+Its bit length is 𝑂 (𝑛 log2 𝑛) here. Testing modulo every prime up to 𝑛 4 suffices for large 𝑛 by the prime
+number theorem, with small cases handled directly. No reconstruction or probabilistic zero test is needed.
+
+Implementation. Use the three-vector recursion with one class on 𝑊 and 𝐻 steps. A base call must add
+𝑥𝑊 to an arbitrary output vector. For each pair of original vertex classes, aggregate 𝑥 over input copies into
+a dirty vector by addition, run the inner block update for 𝐴𝐷 , and distribute its destination to all output
+copies by addition. To remove the dirt, first subtract the old inner destination from the outer output before
+distributing the new one; undo the inner update and the aggregation. Repeat the same operation with
+no aggregation and opposite output signs. The difference is exactly the required block contribution by
+linearity. Ignore dummies. A unit source and observed target can likewise be implemented by differencing
+two restored outer evaluations. This realizes the interfaces in Lemmas 4.3–4.4 of [CDK+26].
+For each prime choose a valid common shift as in Section 3 by enumeration, enlarging the word size so 2𝑤
+exceeds twice the number of registers times the modulus. The union bound ensures existence. Preserve
+the quotient of each shifted word and update only its residue. Undo the translation after all registers have
+
+
+
+                                                       5
+been restored. All addressing,
+                      √         seed replay and modular arithmetic require 𝑂 (log 𝑛) clean space beyond the
+                     ⌊ log 𝑛⌋
+stacks. At 𝐶 = 𝐷 = 2          ,
+
+                                  catalyst bits = 𝑂 ((𝐻 + ⌈𝑛/𝐶⌉) log 𝑛),
+                                     clean bits = 𝑂 (log 𝑛 + log 𝐷 log(4𝐶)),
+                                          time ≤ 𝑛𝑂 (1) 𝐻 2𝐶 2 (4𝐶) log 𝐷 .
+                   √
+The first is 𝑛/2Ω ( log 𝑛) , the second logarithmic, and the third polynomial. The 𝐻 2 factor is 4log 𝐻 . The
+recent distance extension [CDS26, Section 4] uses the same witness segmentation for a shortest path; it
+does not remove the repeated middle-class loop.
+
+
+5    What tree evaluation suggests, and what it does not
+Write 𝑁 for explicit tree input length, 𝑘 for the alphabet size and ℎ for height. In a thrifty program a query
+to an internal function must use the true child values. The last useful child queries before parent queries
+induce a pebbling with a bottleneck of ℎ nodes. At that state, subsequent parent arguments reveal ℎ values
+that can be omitted from an encoding of the input. Counting gives 𝑘 ℎ states for deterministic thrifty binary
+tree evaluation [CMW+10, Theorem 33]; see also [Liu13, Section 3]. Semantic read-once lower bounds use
+different hypotheses: for example [EMP18, Theorem 3] fixes hard ternary functions and varies the leaves.
+Cook and Mertz [CM25, Lemmas 4.4–4.5, Theorem 5.2] avoid both constraints. Extend each output bit of
+the local table to a multilinear polynomial 𝐹 of degree at most 2⌈log 𝑘⌉. For the nonzero elements of a field
+𝐾 with 𝑚 = |𝐾 | − 1 > deg 𝐹 ,                 ∑︁
+                                        𝑚 −1       𝐹 (𝑥 + 𝑎𝜏) = 𝐹 (𝑥).
+                                             𝑎∈𝐾 ×
+
+Every positive power through the degree sums to zero. Scale the dirty child registers, add the true children
+recursively, evaluate the extended table, then undo the additions and scaling. This needs repeated reads and
+arbitrary table entries. Packing digits over a subfield yields 𝑂 (ℎ log log 𝑘 + log 𝑘) space for large 𝑘, hence
+𝑂 (log 𝑁 log log 𝑁 ) in the usual binary setting. The repeated evaluations can cost exp(𝑂 (ℎ log log 𝑘)) times
+polynomial overhead, too large when both ℎ and log 𝑘 grow as log 𝑁 .
+Henzinger, Pyne and Ragavan [HPR26, Theorem 1.1] use matching-vector encodings: a sparse decoder
+isolates the true child pair while scanning the table. The number of recursive oracle calls per level is
+                                                                                   𝜂
+constant for fixed 𝜂 > 0, giving polynomial time, 𝑂 (log 𝑁 ) clean bits and 2𝑂 (log 𝑁 ) catalytic bits. This is
+an imported result. A midpoint recurrence on a graph has 𝑛 possible middle vertices for each pair. The
+literal expansion has (2𝑛) ⌈log 𝑛⌉ leaf occurrences. A polynomial in that tree size does not meet the graph
+time budget. Williams [Wil25, Sections 3 and 5] shows how to use implicit trees for a space simulation,
+without guaranteeing polynomial time for the simulation.
+
+A failed shortcut. Asadi and Cleve withdrew their proposed blocked algorithm [AC26]. The distinction
+is between extending the Boolean function of a whole subtree and composing local extensions. For two-bit
+labels, let each of two children output twice the same bit, the product of its four input bits. Let the parent
+multiply all four received bits. On Boolean inputs the result is the product of eight bits. As a composition
+over a field it is the square of that product. With 𝑥 = 0, all offsets one, and 𝐾 = F17 , every nonzero sample
+gives 𝑎 16 = 1, although the desired constant is zero. This refutes the degree justification for the shortcut,
+not the possibility of blocking. Computing the multilinear extension directly by enumerating a block’s
+boundary assignments can itself take superpolynomial time.
+
+
+                                                        6
+What sharing a cell means. The relevant saving is simultaneous use, not lossless compression of
+independent bits. In the four updates of Section 3, 𝑦 may already hold a value needed by a suspended call.
+We never need to decode the new contribution 𝑥𝐴1 from 𝑦 + 𝑥𝐴1 alone. The two applications of 𝐴2 make
+the old contribution cancel in the destination. As Chmel et al. suggest in their future-work discussion
+[CDK+26], this is a candidate for getting beyond pebbling. But an NNJAG can itself do modular arithmetic
+in its state. If every graph read still comes from a pebbled tail and all moves are legal, initializing the catalyst
+to zero and charging its bits to the state gives an ordinary NNJAG. A successful use of sharing must also
+evade this simulation.
+
+The remaining question. At distance 𝐷 = 𝑛 Θ(1) and with 𝐶 = 𝑛 Θ(1) classes, a procedure that computes
+a single threshold bit in polynomial time with a fixed power saving in space suffices. It need not expose
+the whole matrix or restore arbitrary registers. The sharper algebraic challenge is to implement the block
+update without paying for all 𝐶 choices anew at each depth. This is a sufficient interface, not a necessary
+condition on solutions.
+
+
+
+
+                                                         7
+References
+[AC26]   Vahid R. Asadi and Richard Cleve. Polynomial-Time Almost Log-Space Tree Evaluation by
+         Catalytic Pebbling. Withdrawn April 7, 2026; v1 discussed only as a failed argument. 2026.
+         url: https://arxiv.org/abs/2604.02606.
+[BBR+92] Greg Barnes, Jonathan F. Buss, Walter L. Ruzzo, and Baruch Schieber. A Sublinear Space,
+         Polynomial Time Algorithm for Directed 𝑠-𝑡 Connectivity. 92-03-05. Journal version: SIAM J.
+         Comput. 27 (1998), 1273–1282. University of Washington, 1992.
+[BCK+14] Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, and Florian Speelman. Computing
+         with a Full Memory: Catalytic Space. TR14-053. ECCC, 2014.
+[CDK+26] Petr Chmel, Aditi Dudeja, Michal Koucký, Ian Mertz, and Ninad Rajgopal. “Frontier Space-Time
+         Algorithms Using Only Full Memory”. In: CCC. 2026. doi: 10.4230/LIPIcs.CCC.2026.29.
+         arXiv: 2602.21089v1.
+[CDS26]  Srijan Chakraborty, Samir Datta, and Kushagra Shandilya. Catalytic Space-Efficient Algorithms
+         for Distance and Determinant. 2026. arXiv: 2610.41723v1.
+[CM25]   James Cook and Ian Mertz. Tree Evaluation is in Space 𝑂 (log 𝑛 · log log 𝑛). Revised author
+         manuscript following STOC 2024. 2025. url: https: //iuuk .mff. cuni.cz /~iwmertz/
+         papers/cm25.tree_evaluation_is_in_space_lognloglogn.pdf.
+[CMW+10] Stephen Cook, Pierre McKenzie, Dustin Wehr, Mark Braverman, and Rahul Santhanam. Pebbles
+         and Branching Programs for Tree Evaluation. 2010. arXiv: 1005.2642v1.
+[CP26]   James Cook and Edward Pyne. “Efficient Catalytic Graph Algorithms”. In: ITCS. 2026. doi:
+         10.4230/LIPIcs.ITCS.2026.43.
+[DPT+25] Dean Doron, Edward Pyne, Roei Tell, and Ryan Williams. “When Connectivity Is Hard,
+         Random Walks Are Easy with Non-determinism”. In: STOC. 2025. doi: 10.1145/3717823.
+         3718303.
+[Ede26]  Roman Edenhofer. A Space-space Trade-off for Directed 𝑠𝑡-Connectivity. 2026. arXiv: 2602.
+         21088v1.
+[EMP18]  Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi. “Hardness of Function Composition
+         for Semantic Read Once Branching Programs”. In: CCC. 2018. doi: 10.4230/LIPIcs.CCC.
+         2018.15.
+[EPA99]  Jeff Edmonds, Chung Keung Poon, and Dimitris Achlioptas. “Tight Lower Bounds for 𝑠𝑡-
+         Connectivity on the NNJAG Model”. In: SIAM J. Comput. 28 (1999), pp. 2257–2284.
+[HLW06]  Shlomo Hoory, Nathan Linial, and Avi Wigderson. “Expander Graphs and Their Applications”.
+         In: Bull. Amer. Math. Soc. 43 (2006), pp. 439–561.
+[HPR26]  Alexandra Henzinger, Edward Pyne, and Seyoon Ragavan. Catalytic Tree Evaluation from
+         Matching Vectors. 2026. arXiv: 2602.14320v3.
+[Liu13]  David Liu. Pebbling Arguments for Tree Evaluation. 2013. arXiv: 1311.0293v1.
+[LZP+05] Pinyan Lu, Jialin Zhang, Chung Keung Poon, and Jin-Yi Cai. “Simulating Undirected 𝑠𝑡-
+         Connectivity Algorithms on Uniform JAGs and NNJAGs”. In: ISAAC. 2005. doi: 10.1007/
+         11602613_77.
+[Sav70]  Walter J. Savitch. “Relationships between nondeterministic and deterministic tape complexi-
+         ties”. In: Journal of Computer and System Sciences 4 (1970), pp. 177–192. doi: 10.1016/S0022-
+         0000(70)80006-X.
+[Tre08]  Luca Trevisan. Notes for Lecture 7. Berkeley CS278, handout N7. 2008.
+[Wil25]  Ryan Williams. Simulating Time With Square-Root Space. 2025. arXiv: 2502.17779v1.
+
+
+
+
+                                                  8
+

@@ -1,0 +1,740 @@
+            Catalytic Approaches to the Tree Evaluation Problem
+                             James Cook                                                           Ian Mertz
+                        University of Toronto                                                University of Toronto
+                              Canada                                                               Canada
+                        jcook@cs.berkeley.edu                                                mertz@cs.toronto.edu
+ABSTRACT                                                                    KEYWORDS
+The study of branching programs for the Tree Evaluation                     complexity theory, branching programs, catalytic computing,
+Problem (TreeEval), introduced by S. Cook et al. (TOCT                      tree evaluation problem
+2012), remains one of the most promising approaches to                      ACM Reference Format:
+separating L from P. Given a label in [k] at each leaf of a                 James Cook and Ian Mertz. 2020. Catalytic Approaches to the
+complete binary tree and an explicit function in [k]2 → [k]                 Tree Evaluation Problem. In Proceedings of the 52nd Annual ACM
+for recursively computing the value of each internal node                   SIGACT Symposium on Theory of Computing (STOC ’20), June
+from its children, the problem is to compute the value at the               22–26, 2020, Chicago, IL, USA. ACM, New York, NY, USA,
+root node. The problem is parameterized by the alphabet                     10 pages. https://doi.org/10.1145/3357713.3384316
+size k and the height h of the tree. A branching program
+implementing the straightforward recursive algorithm uses                   ACKNOWLEDGMENTS
+Θ((k + 1)h ) states, organized into 2h − 1 layers of width up to            The authors would like to thank Stephen Cook and Toniann
+kh . Until now no better deterministic algorithm was known.                 Pitassi for many helpful discussions leading up to this paper.
+   We present a series of three new algorithms solving TreeEval.            We would also like to thank the anonymous reviewers for
+They are inspired by the work of Buhrman et al. on catalytic                their useful suggestions. Both authors are partially funded
+space (STOC 2012), applied outside the catalytic-space set-                 by NSERC.
+ting. First we give a novel branching program with 24h poly(k)
+layers of width 23k , which beats the straightforward algorithm             1      INTRODUCTION
+when h = ω(k/ log k). Next we give a branching program                      The deterministic time and space classes, such as L, P,
+with k2h poly(k) layers of width k3 . This has total size com-              PSPACE, EXP, and EXPSPACE are fundamental to complex-
+parable to the straightforward algorithm, but is implemented                ity theory. While the containments SPACE(k) ⊆ TIME(2k )
+using the catalytic framework. Finally we interpolate be-                   and TIME(k) ⊆ SPACE(k) are exercises that would show
+tween the two algorithms to give a branching program with                   up in a first complexity course, figuring out whether these
+(O( hk ))2h poly(k) layers of width (O( hk ))ϵh for any constant            containments are strict or not has proved to be one of the
+ϵ > 0, which beats the straightforward algorithm for all                    greatest challenges in the field. As an example, one way to
+h ≥ k1/2+poly ϵ . These are the first deterministic branching               separate P from PSPACE would be to separate P from NP,
+programs to beat the straightforward algorithm, but more                    but determining whether P = NP has remained unsolved for
+importantly this is the first non-trivial approach to proving               fifty years. The Tree Evaluation Problem [7] has emerged
+deterministic upper bounds for TreeEval.                                    over the past ten years as a candidate for separating L from
+   We also contribute new machinery to the catalytic com-                   P.
+puting program, which may be of independent interest to
+some readers.                                                               1.1     The Tree Evaluation Problem and
+                                                                                    L vs. P
+CCS CONCEPTS                                                                Definition 1 (Tree Evaluation Problem [7]). The tree evalu-
+• Theory of computation → Computational complex-                            ation problem TreeEvalh,k is parameterized by a height h and
+ity and cryptography; Design and analysis of algorithms.                    an alphabet size k. The input is a full binary tree of height h,
+                                                                            where every leaf is labeled with an element of [k] and every
+                                                                            internal node is labeled with a function from [k] × [k] to [k].
+Permission to make digital or hard copies of all or part of this work       The output is the value of the root of the tree, where the
+for personal or classroom use is granted without fee provided that
+copies are not made or distributed for profit or commercial advantage
+                                                                            tree is evaluated bottom-up in the natural way. We will often
+and that copies bear this notice and the full citation on the first page.   omit the subscripts and write TreeEval.
+Copyrights for components of this work owned by others than the au-
+thor(s) must be honored. Abstracting with credit is permitted. To copy         The input to TreeEvalh,k has size (2h−1 − 1)k2 log k +
+otherwise, or republish, to post on servers or to redistribute to lists,    2h−1
+                                                                                 log k = O(2h poly(k)). The problem is in P: it can be
+requires prior specific permission and/or a fee. Request permissions
+from permissions@acm.org.                                                   solved in polynomial time by evaluating every node, starting
+STOC ’20, June 22–26, 2020, Chicago, IL, USA                                from the leaves, in an order that ensures a node’s two children
+© 2020 Copyright held by the owner/author(s). Publication rights            get evaluated before its parent.
+licensed to ACM.
+ACM ISBN 978-1-4503-6979-4/20/06. . . $15.00                                   However, it is not a log-space algorithm. The space used
+https://doi.org/10.1145/3357713.3384316                                     depends on the order in which the nodes are evaluated, since
+STOC ’20, June 22–26, 2020, Chicago, IL, USA                                                                 James Cook and Ian Mertz
+
+
+child values can be forgotten once a parent is evaluated. An       by cleverly cancelling out the “noise” that the bits in the
+argument based on a “pebbling game” [7, 14] shows that             catalytic space introduce into the computation by inverting
+even the most space-efficient version of the algorithm must        the computation and then subtracting off the contribution
+at some point simultaneously store h values, requiring space       of the noise.
+Ω(h log k) ⊆ ω(h + log k) for non-constant h, k.                      While there has been a flurry of work [4, 5, 8, 11, 15]
+   We call this algorithm the pebbling algorithm. (Specifically,   following the definition of catalytic computing in [3] (see e.g.
+the most efficient version of the algorithm, using Θ(h log k)      [12] for a survey of early results), the preliminary results of
+space.)                                                            [1, 2] solved a slightly different type of problem. The catalytic
+                                                                   computing model involves having a small clean work tape
+1.2     Branching Programs and Lower                               and exponentially more “catalytic space”, but [1] and [2]
+        Bounds                                                     study what can be done by constantly reusing a small (even
+                                                                   constant size) work tape. Since we are looking to rule out
+In order to prove space lower bounds for TreeEval, a natural
+                                                                   logspace algorithms for TreeEval, it is this latter approach
+model which previous work has focused on is the branching
+                                                                   which seems more immediately applicable.
+program model, where space is represented by the (logarithm
+of the) size of the program. The pebbling algorithm described
+                                                                   1.4    Our Results
+in the previous section can be translated into a branching
+program whose states are arranged into 2h − 1 layers, corre-       In this work we show how the catalytic computing framework
+sponding to the order in which the nodes are evaluated. The        can be applied to the tree evaluation problem to give novel
+number of states in a layer varies depending on how many           algorithms, even for the simple model of layered branching
+values the algorithm must remember at the corresponding            programs. We present the following three programs (recall
+point in its execution, but the pebbling-based lower bound         that the layered branching program for the pebbling algo-
+shows that at least one layer will always have at least kh         rithm has length 2h poly(k) and width kh )
+nodes. We say this algorithm has length 2h − 1 and width kh .         Theorem 1 (One-hot algorithm). There exists a lay-
+The size of a branching program is the number of states; a         ered branching program solving TreeEvalh,k with length at
+careful analysis shows this one has size Θ((k + 1)h ). (This is    most 4h poly(k) and width 23k .
+equivalent to Θ(kh ) so long as h = O(k)).)
+   While no unconditional lower bounds are known, a tight             Theorem 2 (Binary algorithm). There exists a layered
+Ω(kh ) lower bound is known for a number of natural restric-       branching program solving TreeEvalh,k with length at most
+tions. In the read-once restriction the branching program          (2k)2h poly(k) and width k3 .
+only looks at each bit of the input at most once, while in the
+thrifty restriction the branching program must read only bits         Theorem 3 (Hybrid algorithm). For every ϵ > 0
+corresponding to the actual evaluation of the tree may be          there exists a C = O(1/ϵ) and a branching program solv-
+read (so for example if the children of a node v evaluate to x     ing TreeEvalh,k with length at most (C hk + 1)2h poly(k) and
+and y, the branching program must not read any values of the       width (C hk + 1)ϵh .
+function at v other than the value at (x, y)). The pebbling
+                                                                     While the constants in the exponent mean these algorithms
+algorithm fulfills both of these conditions, but either one of
+                                                                   don’t beat the pebbling algorithm in all cases, for h large
+them is enough to guarantee a lower bound of Ω(kh ) [9][7],
+                                                                   (but still o(k)) we do indeed achieve an o(kh ) size branching
+and neither of these restrictions assume any other structure
+                                                                   program.
+on the branching program such as being layered.
+                                                                   1.5    Important Ideas
+1.3     Catalytic Computing
+                                                                   This is the first non-trivial approach to proving upper bounds
+The catalytic computing framework of [3], which came out           for TreeEval, and in our opinion it highlights a number of
+of a fascinating line of work [1, 2] on branching programs         interesting ideas in catalytic computing and branching pro-
+and circuits, proposes a novel way to use space in a more          grams, which we will highlight before going into the body of
+efficient way when computing circuits with simple invertible       the paper.
+operations. The idea is deceptively simple: assume that we
+have a small amount of clean work space but an exponentially          Pebbling games. The previous best-known algorithm for
+larger amount of “catalytic space”, which is free to use but       TreeEval was based on a strategy for the pebbling game on a
+is full of junk bits that have to be returned to their original    complete binary tree.
+configuration at the end of the computation. Since we have            The optimal strategy for this game is well-understood,
+no assumptions on the bits in the catalytic space it would         leading to a Ω(kh ) lower bound on the number of states used
+seem like it can’t help us compute anything, but Buhrman           by any pebbling-based branching program. Every subsequent
+et al. [3] show that if we are working with mathematical           deterministic lower bound for TreeEval, for generalized classes
+instructions that are invertible, this invertibility can help us   of branching program beyond pebbling, has arrived at the
+in two ways: first, by letting us use the space in a way that      same quantity Ω(kh ), effectively by showing how to relate
+can be easily reset at the end of the computation, and second,     every algorithm back to the pebbling game. From its initial
+Catalytic Approaches to the Tree Evaluation Problem                                          STOC ’20, June 22–26, 2020, Chicago, IL, USA
+
+
+definition in [7] it has been widely believed that pebbling        value associated with a leaf, or an internal node’s function
+gives the optimal lower bound [13].                                evaluated at one of its k2 possible inputs.
+   Our algorithms defeat this common lower bound by using
+                                                                     The input consists of 2h−1 + (2h−1 − 1)k2 pieces, each of
+techniques far removed from pebbling.
+                                                                   which is a value in [k].
+   Use of algebraic techniques. The main result of [3] is to use
+catalytic computing to efficiently compute the majority of         2.1     Branching Programs
+poly n bits, which they do in an algebraic way by summing          There are different definitions of branching programs. Ours
+the input and then using Fermat’s Little Theorem. This relies      is equivalent to that of S. Cook et al. [7], restricted to the
+on an inherent way of turning majority into an algebraic ob-       deterministic case. Each state of a branching program reads
+ject [16]. In TreeEval, each node is labeled with an arbitrary     one piece of the input to TreeEvalh,k (Definition 2): either
+[k] × [k] → [k] function. The encoding we present for each         the single value associated with a leaf, or an internal node’s
+algorithm determines how this function can be interpreted          function evaluated at one of the k2 possible inputs.
+as an algebraic object — for example, the one-hot encoding
+                                                                   Definition 3 (Branching program [7]). A deterministic
+in §3 allows us to interpret it as a sum over products corre-
+                                                                   branching program1 for TreeEvalh,k consists of:
+sponding to a DNF with at most one AND evaluating to 1.
+We then apply techniques from [3]—as well as many novel                 • A set of states V , one of which is identified as the
+improvements on them—to get our results.                                  starting state.
+                                                                        • A set of output states identified in V , each labelled
+   Read-once/thrifty restrictions. Our algorithms avoid the               with a value for the program to output.
+lower bounds in the read-once and thrifty models (§1.2). How            • For every non-output state, a piece of the input to query
+do they do this? Simply put, the “catalytic space” approach               (Definition 2) , and a transition function mapping the
+involves recomputing nodes many many times and checking                   result of the query (in [k]) to the next state.
+the evaluation of every possible pair of inputs at every node,     If the sequence of states induced by an input to TreeEvalh,k
+which leads them to break the read-once and thrifty restric-       ends at an output state (rather than looping infinitely), the
+tions in spectacular fashion. This is the first approach to        program terminates with that output. The size of the branch-
+TreeEval that breaks both restrictions, and furthermore in         ing program is |V |.
+our opinion it does so in a very natural way.
+                                                                      Additionally our programs will be from a restricted model
+   Space-bounded models. We are working in the model of            called a layered branching program, wherein each state v ∈ V
+small total workspace, which in some ways puts our work            is associated with a layer t, such that if v’s transition function
+morally closer to the results of [1, 2] than to [3]. However at    maps it to v ′ ∈ V on some query, then v ′ is in layer t + 1.
+the core of our results are extensions of techniques from [3],
+which gives us new ways to use these techniques designed for       2.2     Invertible Programs and Transparent
+the large (catalytic) space regime in the setting where not                Computation
+even the catalytic tape is available. It would be interesting      We describe our algorithms as register machine programs,
+to see how many of our known catalytic techniques can be           which are described by a set of registers each storing values
+carried over in this way.                                          in some ring R, plus a list of mathematical instructions on
+   Future improvements. The extensions we prove are not            updating those registers. Our algorithms for TreeEval use the
+known to be optimal in terms of how much recomputation is          two-element field R = F2 , but many of our results applyQ   more
+needed, which is the only bottleneck in the strength of our        generally. Each instruction    has the  form  R x ← Rx +      u
+                                                                                                                                i i
+                                                                   (or later, Rx ← Rx + j i ui,j ), where Rx is a register and
+                                                                                           P Q
+results. Thus improving them provides a direct approach to
+improving our results for TreeEval. In fact, an “optimal gen-      each ui is either a constant or a register other than Rx . These
+eralization” of the lemma in question would give a logspace        are similar to the programs used in the catalytic computing
+algorithm for TreeEval, firmly shutting the door on the ap-        work of Buhrman et al. [3]. In particular, every instruction
+                                                                   is reversible—the    instructions Rx ← Rx + (−1) · ui and
+                                                                                                                         Q
+proach of [7].
+                                                                   Rx ← Rx + j (−1) · i ui,j respectively suffice—so we call
+                                                                                 P          Q
+
+2    PRELIMINARIES                                                 them invertible programs.
+                                                                      We will analyze the behaviour of subroutines by comparing
+While we think of the input to TreeEvalh,k as being of size
+                                                                   the register values before and after a subroutine runs. Follow-
+2h−1 log k + (2h−1 − 1)k2 log k, for our computation model it      ing Buhrman et al. [3], we denote the initial value of register
+will be easier to think of our programs as always reading a        Ri with τi and say that a subroutine transparently computes
+whole element of [k] at once.                                      value v into register Ri if Ri = τi + v when it finishes. We
+Definition 2 (One piece of the input). In the below defi-          1
+                                                                    In this paper we only consider uniform branching programs, which
+nitions of register programs and branching programs, each          are branching programs which can be efficiently constructed. The exact
+                                                                   notion of uniformity we use is unimportant, except for noting that any
+instruction or state will be allowed to read one “piece” of        size s branching program we construct for TreeEval can certainly be
+the input to TreeEvalh,k . A piece of the input is either the      constructed uniformly in log s space.
+STOC ’20, June 22–26, 2020, Chicago, IL, USA                                                                     James Cook and Ian Mertz
+
+
+use similar notation for vectors of registers: τ#–i is the initial   a different program than was originally presented in [3] which
+         #–
+value of Ri , and transparently computing a vector #–   v means      will be easier to generalize.
+          #–
+ensuring Ri = τ#–i + #–
+                     v.
+                                                                     Lemma 5 (Lemma 4, [3]). Let Rℓ , Rr and Rp be distinct
+   We depart from [3] by allowing some register indices to
+                                                                     registers. Let Pℓ be an invertible program which transparently
+depend on the input. For example, if vx denotes the value
+                                                                     computes vℓ into register Rℓ and leaves the other registers
+of leaf node x in the input to TreeEval, then the instruction
+                                                   #–                unchanged: in other words,
+R1,vx ← R1,vx + 1 increments a coordinate of R1 depending
+on vx . To connect register programs to branching programs,                                    Rℓ = τℓ + vℓ
+we make one restriction of our register programs, which is                                  Ri = τi ∀i ̸= ℓ.
+that each instruction uses at most one piece of the input.           Similarly, let Pr be a program which updates
+We can then transform register programs into branching
+programs:                                                                                     Rr = τr + vr
+                                                                                            Ri = τi ∀i ̸= r
+Lemma 4. Suppose P is a register program consisting of
+|P | instructions using m registers over F2 that transparently       Then there exists an invertible program Pp which transparently
+                                           #–
+computes #– v into a vector of registers R1 . Then there is a        computes vℓ vr into Rp , leaving all other registers unchanged,
+layered branching program BP of size 1 + |P |2m + k which            i.e.
+outputs v. The states of BP other than the starting and output                               Rp = τp + vℓ vr
+states are organized into |P | layers of size 2m .                                          Ri = τi ∀i ̸= p
+                                                                     Pp uses only the three registers Rv , Rℓ , Rp (not counting any
+   Proof. The first layer of BP consists of a single starting        space used by the programs Pℓ and Pr ) and makes two calls
+state, and the last consists of k output states. Every other         to Pℓ and Pr each, plus four basic instructions of the form
+layer corresponds to an instruction in P , and has a state for       Rp ← Rp ± Rℓ Rr .
+each of the 2m possible register configurations. A state reads
+whichever piece of the input the corresponding instruction             Proof. Program Pp performs as follows:
+uses, and its transition function leads to the state in the           1: Pℓ
+following layer corresponding to the new register values.             2: Rp ← Rp − Rℓ Rr                      ▷ Rp = τp − τℓ τr − vℓ τr
+   In order to make BP output the correct value, initialize all       3: Pr
+registers to zero by choosing 0 ∈ F2 m in the first layer as the      4: Rp ← Rp + Rℓ Rr                      ▷ Rp = τp + τℓ vr + vℓ vr
+                                                                           −1
+starting state, and designating each state in the final layer         5: Pℓ
+                                                 #–                                                           ▷ Rp = τp − τℓ τr + vℓ vr
+as an output state labelled with the value of R1 .            □       6: Rp ← Rp − Rℓ Rr
+                                                                           −1
+                                                                      7: Pr
+3     ALGORITHM 1: ONE-HOT                                            8: Rp ← Rp + Rℓ Rr                              ▷ Rp = τp + vℓ vr
+We first present our one-hot algorithm, named after the              While correctness is given by the inline comments, we moti-
+encoding scheme it uses.                                             vate this program intuitively. At some point (specifically in
+                                                                     step 4) we add (τℓ + fℓ )(τr + fr ) to Rp . This yields the terms
+Definition 4 (One-hot encoding). Let v#–i = {vi,x }x∈[k] be a        τℓ τr + fℓ τr + τℓ fr + fℓ fr , where the fℓ fr term is ultimately
+vector of length k. We say that v#–i stores the value x ∈ [k] if     what we want to be added to Rp . To cancel out all other
+vi,x = 1 and vi,x′ = 0 for all x′ ̸= x.                              terms, we use Pℓ , Pℓ−1 , Pr , and Pr−1 to isolate each term in
+                                                                     succession, noting that the only spurious term that will come
+   The foundation for Algorithm 1 is a formula for the one-
+                                                                     up is τℓ τr . All other registers were reset because they each
+hot encoding of a node in terms of its childrens’ encodings.
+                                                                     have one forward program and one inverse program.
+In TreeEval, if p is the parent of nodes ℓ and r, then for
+                                                                         The number of recursive calls and basic instructions is
+all x ∈ [k], the coordinate vp,x = [vp = x] of p’s one-hot
+                                                                     clear, and the program Pp can be inverted by running it
+encoding is
+                                                                     in reverse order, changing all + operations to − operations
+                                                                     and vice-versa, and switching P calls with P −1 calls for all
+                           X
+              vp,x =               [vℓ,y = 1][vr,z = 1]
+                              −1                                     recursive calls.                                                □
+                       (y,z)∈fp  (x)
+
+To build toward Algorithm 1, in subsection 3.1 we show how           3.2      Parallel Binary Catalytic Products
+to build a reversible program that transparently computes a          Our algorithm for Theorem 1 will use one-hot encodings,
+single product vℓ vr given programs that compute each factor,        so we will need to adapt Lemma 5 to work with vectors of
+then in subsection 3.2 we extend it to efficiently compute the       registers. Thus in place of Rp , Rℓ , and Rr , we will instead
+entire vector v#–p .                                                                # – #–       #–
+                                                                     have vectors Rp , Rℓ , and Rr , and for convenience we treat
+                                                                     each Ri,x as being an element in F2 (so + and − are both
+3.1     Binary Catalytic Products                                    equivalent to a bitflip).
+The key tool in Theorem 1 and all our algorithms is a modified         When we execute the program Pℓ (Pr ), this will flip exactly
+                                                                                      #–                         #–
+form of Lemma 4 from [3]. We state and prove it below, using         one register in Rℓ (exactly one register in Rr ), corresponding
+Catalytic Approaches to the Tree Evaluation Problem                                            STOC ’20, June 22–26, 2020, Chicago, IL, USA
+
+
+to the value of node ℓ (the value of node r, respectively). Our        The analysis is the same as in Lemma 5, as the instructions
+goal will be to do the same for v, i.e. add the function vector        for each pair (y, z) can be treated separately since the only
+ #–                         #–
+fv to the register vector Rv , where fv,i will be 1 if the value       instructions are Rp,fp (y,z) ← Rp,fp (y,z) ± Rℓ,y Rr,z . Each ba-
+of the function computed at node v is i and 0 otherwise.               sic instruction from Lemma 5 is now k2 basic instructions,
+    The key subroutine will be a version of Lemma 5 where ℓ            exactly one for each (y, z) pair, and so all counts are as
+and r are the left and right children of p. The value of vx,i          claimed.                                                       □
+will be 1 if the value of the function computed at node x is i,
+and 0 otherwise. Note that while we specialize the following              Proof of Theorem 1. We show by induction on h that
+lemma to the parameters of our TreeEval instance, this can             there is an invertible program of length at most (4h − 2)k2
+easily be adapted as a generalization of Lemma 5.                      using 3k binary registers which transparently computes the
+                                                          #– # –       one-hot encoding of the value of the root node of a TreeEvalh,k
+Lemma 6 (Lemma 5, parallel sum version). Let Rℓ , Rr                   instance into one set of k registers, leaving the remaining
+      #–
+and Rp be distinct k-dimensional vectors of registers. Let             2k registers at their original values. Given such a program
+vℓ,x = 1 iff x is the value of node ℓ, and let Pℓ be a program         P , Lemma 4 shows we can turn it into a layered branching
+                                                   #–
+which transparently computes v#–ℓ into register Rℓ and leaves          program with 4h poly(k) layers each containing 23k states.
+the other registers unchanged: in other words,                         The branching program produced by Lemma 4 outputs a
+                           #–                                          one-hot encoding; by relabelling the output states with their
+                           Rℓ = τ#–ℓ + v#–ℓ
+                         #–                                            decoded values, we can turn into a program that solves
+                         Ri = τ#–i ∀i ̸= ℓ                             TreeEvalh,k .
+Similarly, let Pr be a program which updates                              For the base case h = 1, the program only needs to read the
+                           #–                                          value of the single node and flip the single register correspond-
+                           Rr = τ#–r + v#–r
+                         #–                                            ing to its value, so the program has length 1 ≤ (41 − 2)k2 .
+                         Ri = τ#–i ∀i ̸= r                             For the inductive step we are given an instance TreeEvalh+1,k ,
+where vr,x = 1 iff r evaluates to x. Then there exists a program       and we inductively assume that there exist programs Pℓ and
+Pp which updates                                                       Pr corresponding to the children ℓ and r of the root p, each
+                           #–
+                           Rp = τ#–p + v#–p                            of which computes a subinstance of height h.
+                        # – #–                                            By Lemma 6, from this we can build a program Pp com-
+                        Ri = τi ∀i ̸= p.
+                                   # – #– # –                          puting the value at node p which uses 3k registers and
+Pp uses only the 3k registers Rp , Rℓ , Rr (not counting any           consists of two calls each to Pℓ and Pr plus 4k2 basic in-
+space used by the programs Pℓ and Pr ). Pp uses two calls              structions. Thus the total length of the program is at most
+to Pℓ and Pr each, plus 4k2 basic instructions of the form             (2 + 2)(4h − 2)k2 + 4k2 ≤ (4h+1 − 2)k2 as promised. For the
+Rp,fp (y,z) ← Rp,fp (y,z) ± Rℓ,y Rr,z , where fp is the function       space usage, since the programs Pℓ and Pr work regardless of
+associated with node p of the TreeEval instance.                       the initial state of the 3k registers they use and reset every-
+   Proof. Program Pp performs as follows (note that we                 thing except the target registers, we will allow both of them
+retain the +/− and P/P −1 distinctions only to stress the              as well as Pp to use the same set of 3k registers, relabeling
+similarity of this program with the one in Lemma 5):                   them as necessary within each program call.                    □
+ 1: Pℓ
+                                                                       4    ALGORITHM 2: BINARY
+ 2: for x; (y, z) such that fp (y, z) = x do
+ 3:     Rp,x ← Rp,x − Rℓ,y RP  r,z
+                                                                        Next is the binary algorithm, once again named after its
+             ▷ Rp,x = τp,x − (y,z)∈f −1 (x) (τℓ,y τr,z + vℓ,y τr,z )    encoding scheme. This algorithm never uses less space than
+                                        p
+                                                                        the straightforward “pebbling” algorithm described in sub-
+ 4: end for
+                                                                        section 1.1, but it is an important step toward building the
+ 5: Pr
+                                                                       “hybrid” algorithm described in section 5. It is worth noting
+ 6: for x; (y, z) such that fp (y, z) = x do
+                                                                        that while it performs slightly worse than pebbling, it does
+ 7:     Rp,x ← Rp,x + Rℓ,y RP  r,z
+                                                                        so with very low width.
+             ▷ Rp,x = τp,x + (y,z)∈f −1 (x) (τℓ,y vr,z + vℓ,y vr,z )
+                                        p                                  This algorithm uses a more compact encoding.
+ 8: end for
+ 9: Pℓ
+      −1                                                                Definition 5 (Binary encoding). Let v#–i = {vi,b }b∈[log k] be a
+10: for x; (y, z) such that fp (y, z) = x do                           vector of length log k. We say that v#– stores the value x ∈ [k]
+                                                                                                              i
+11:     Rp,x ← Rp,x − Rℓ,yP Rr,z                                       if vi,b = xb for all b ∈ [log k], where xb is the bth bit of x
+           ▷ Rp,x = τp,x + (y,z)∈f −1 (x) (−τℓ,y τr,z + vℓ,y vr,z )    when written in binary.
+                                      p
+12: end for                                                               Working with this encoding will require moving from the
+      −1
+13: Pr                                                                 binary products used by Algorithm 1 to products of fan-in
+14: for x; (y, z) such that fp (y, z) = x do                           2 log k. Following the same structure as section 3, we first
+15:     Rp,x ← Rp,x + Rℓ,y Rr,z                                        show how to compute a product of more than two scalar
+                        ▷ Rp,x = τp,x + (y,z)∈f −1 (x) vℓ,y vr,z
+                                          P
+                                                                       values (subsection 4.1), then extend it to efficiently compute
+                                                                       the entire vector v#–p (subsection 4.2).
+                                                    p
+16: end for
+STOC ’20, June 22–26, 2020, Chicago, IL, USA                                                                                                       James Cook and Ian Mertz
+
+
+4.1        d-ary catalytic products                                                            one basic instruction per S for a total of 2d . As before the
+While Lemma 6 can be thought of as a generalization of                                         program P can be inverted by running it in reverse order,
+Lemma 5 to accomodate sums of binary products, our next                                        changing all + operations to − operations and vice-versa, and
+lemma will be a generalization to products of more than two                                    switching Pi calls with Pi−1 calls for all recursive calls. □
+variables.                                                                                       It should be noted that the number of calls to each Pi
+Lemma 7 (Lemma 5, d-ary version). Let R0 , . . . , Rd be                                       can be improved from at most 2d to exactly 2d /d by having
+distinct registers, and let P1 . . . Pd be invertible programs                                 the loop over all S use a Gray code [10] for order, rather
+where Pi updates                                                                               than choosing the order arbitrarily. However, what will be
+                        Ri = τi + vi                                                           important for our TEP algorithm is that the loop runs exactly
+                                                                                               2d times.
+                      Rj = τj ∀j ̸= i
+Then there exists an invertible program P which updates                                        4.2     Parallel d-ary catalytic products
+                                              Y
+                            R0 = τ0 +              vi                                          We now prove an alternative version of Lemma 6 by replacing
+                                               i                                               the one-hot encoding with the binary encoding (Definition 5).
+                        Rj = τj ∀j ̸= 0                                                        If ℓ and r are children of node p and v#–ℓ and v#–r are the binary
+P uses only the d + 1 registers R0 , . . . , Rd (not counting                                  encodings of the values at those nodes, we can compute v#–p
+any space used by the programs Pi ) and makes at most 2d                                       as follows:
+                                                                                                          X                               Y
+calls toQeach Pi , plus 2d basic instructions of the form R0 ←                                   vp,b =       [xb = 1][fp (y, z) = x]         [vℓ,b′ = yb′ ][vr,b′ = zb′ ]
+R0 + c i Ri for values c independent of the register/function                                        (x,y,z)∈[k]   3                  ′
+                                                                                                                                     b ∈[log k]
+values.                                                                                        where tb is the bth bit of t written in binary.
+    Proof. We define some shorthand for the sake of present-                                       Calculating vp,b in this form requires us to compute a
+ing Pv . When we say PS we mean apply all Pi and Pi−1                                          product of fan-in 2 log k (not counting the constant terms
+necessary so that Ri = τi for all i ∈ S and Ri = τi + vi for all                               [xb = 1] and [fp (y, z) = x]) and thus requires considerably
+i∈/ S. In other words for all i ∈ S such that Ri = τi + vi we                                  heavier machinery than Lemma 6, namely Lemma 7. We also
+run Pi−1 and for all i ∈ / S such that Ri = τi we run Pi , and                                 need to be able to compute each bit vℓ,b orQ      vr,b separately
+leave all other registers untouched. Now program P performs                                    in order to cover all subsets of the product b∈[log k] [vℓ,b =
+as follows (with cS left undefined):                                                           yb ][vr,b = zb ], so we have to formulate our recursive statement
+  1: for S ⊆ [d] do                                                                            a bit differently.
+  2:    PS                                                                                         Again note that this is a generalization of all our previous
+                            d
+                            Y                                                                  lemmas, and the “most general” version of Lemma 5, up
+ 3:        R0 ← R0 + cS           Ri                                                           to improvements in the parameters themselves. We discuss
+                            i=1                                                                these issues in Appendix A.
+ 4: end for                                                                                                                                                  #–
+                                                                                               Lemma 8 (Lemma 5, parallel sum + d-ary version). Let Rℓ ,
+At the end of this program,                                                                    #–        #–
+                                                   !                     !                     Rr and Rp be distinct (log k)-dimensional vectors of registers.
+                         X             Y                Y                                      For all T ⊆ [log k] let Pℓ (T ) be a program which updates
+            R0 = τ0 +            cS           τi               τi + vi
+                         S⊆[d]         i∈S              i̸∈S
+                                                                                                                       Rℓ,b = τℓ,b + vℓ,b     ∀b ∈ T
+We will                                                                                                       Ri,b = τi,b when i ̸= ℓ or b ̸∈ T
+     Qd now choose the coefficients cS to make that equal
+τ0 + i=1 vi .                                                                                  where vℓ,b = 1 iff the binary encoding of the value at node ℓ
+   Expanding the polynomial,   we can rewrite it as R0 =                                      has a 1 in the bth position. Let Pr (T ) be defined similarly.
+                                                                                               Then for every T ⊆ [log k] there exists a program Pp (T ) which
+                       
+τ0 +                                                   where dS =                     cS ′ .
+       P             Q            Q                                     P
+        S⊆[d]
+                dS    i∈S
+                            τi         i̸∈S
+                                              vi                             S ′ ⊆S
+                                                                                               updates
+Since our goal is to get R0 = τ0 + 1 · i vi , we can restate our
+                                                   Q
+                                                                                                                  Rp,b = τp,b + vp,b ∀b ∈ T
+goal as: choose coefficients cS such that d∅ = 1 and dS = 0
+                                                                                                              Ri,b = τi,b when i ̸= p or b ̸∈ T
+for all S ̸= ∅.                                                                                                                       # – #– # –
+   Since d∅ = c∅ , we start by setting c∅ = 1. Now this                                        Pp uses only the 3 log k registers Rp , Rℓ , Rr (not counting
+determines the singleton sets d{i} = c{i} + c∅ = 0, namely                                     any space used by the programs Pℓ and Pr ) and makes k2
+c{i} = −c∅ for all i. We similarly set the remaining cS values                                 calls to each Pℓ (T ) and k2 calls total to each Pr (T ) for a total
+in increasing order of S ̸= ∅ under the partial order ⊆, using                                 of 2k2 recursive calls, plus O(k3 log k) basic instructions.
+the formula:                    X                                                                 Proof. We recall our key equation, which we restate as
+                        cS = −       cS ′                                                                 X                               Y
+                                       S ′ ⊊S
+                                                                                                vp,b =       [xb = 1][fp (y, z) = x]        (vℓ,b′ + yb′ )(vr,b′ + zb′ )
+                                                                                                     (x,y,z)∈[k]3                    b′ ∈[log k]
+This ensures that dS = 0 for S ̸= ∅.
+  The number of recursive calls to any Pi is at most once                                      This is because the indicators [vℓ,b′ = yb′ ] and [vr,b′ = zb′ ]
+per loop iteration for a total of at most 2d , while there is                                  can be replaced by taking the negation of their XOR, which
+Catalytic Approaches to the Tree Evaluation Problem                                                                STOC ’20, June 22–26, 2020, Chicago, IL, USA
+
+
+is the same as taking the negation of either one and adding                         5      ALGORITHM 3: HYBRID
+them together mod 2.                                                                Our final algorithm is the hybrid algorithm. As the name
+    Like in the proof of Lemma 7, we say that PSℓ ,Sr means                         suggests it is a synthesis of the two previous approaches: we
+apply whichever P (Sℓ′ ) and P (Sr′ ) is necessary so that Rℓ,b =                   break our registers into blocks such that each element in [k]
+τℓ for each b ∈ Sℓ , Rℓ,b = τℓ + vℓ,b for b ̸∈ Sℓ , and similarly                   falls into only one block (one-hot), and inside the block is
+for Sr . Now program Pp (T ) performs as follows (with cSℓ ,Sr                      identified by a binary encoding (binary).
+left undefined):                                                                       To prove Theorem 3 we no longer need to generalize
+  1: for Sℓ , Sr ⊆ [log k] do                                                       Lemma 5 further, as Lemma 8 provides the most general form
+  2:     PSℓ ,Sr                                                                    we need. However as mentioned before we will generalize the
+  3:     for b ∈ T ; (x, y, z) such that Y
+                                         xb = 1 ∧ fp (y, z) = x do                  encoding to a hybrid encoding that interpolates between the
+ 4:          Rp,b ← Rp,b + cSℓ ,Sr                          (Rℓ,b′ + yb′ · [b′ ̸∈   one-hot and binary encodings.
+                                              b′ ∈[log k]                           Definition 6 (Hybrid encoding). Let a ∈ [log k] be fixed,
+    Sℓ ])(Rr,b′ + zb′ · [b′ ̸∈ Sr ])                                                and let v#–i = {vi,(A,B) }(A,B)∈[a]×[k/(2a −1)] be a vector of
+ 5:      end for                                                                    length a · 2ak−1 . Intuitively we break [k] into blocks of length
+ 6: end for                                                                         2a − 1 so that within a block each element gets a unique non-
+The analysis is the same as in Lemma 6 and Lemma 7, where                           zero binary encoding of length a. More formally for x ∈ [k]
+we think of Sℓ and Sr as being one large set together, over                         let E(x) = (x mod (2a − 1)) + 1 and let F (x) = ⌈ 2ax−1 ⌉. We
+two disjoint parts of a universe of size 2 log k. Again we are                      say that v#–i stores the value x ∈ [k] if vi,(A,B) = [E(x)A =
+forced to choose c∅,∅ = 1 and then for all other Sℓ , Sr which                      1 ∧ F (x) = B] for all (A, B) ∈ [a] × [k/(2a − 1)]. Note that
+are not both empty                                                                  for a = 1 and a = log k we get k blocks of size 1 and 1 block
+                                                                                    of size log k respectively, which recovers the encodings in
+                                     X
+                  cSℓ ,Sr =                           −cS ′ ,Sr′
+                                                            ℓ                       Definition 4 and Definition 5.
+                                    Sℓ′ ⊆Sℓ
+                                     Sr′
+                                         ⊆Sr                                             For all (A, B) ∈ [a] × [k/(2a − 1)] the value vp,(A,B) is given
+                              (Sℓ′ ,Sr
+                                     ′
+                                       )̸=(Sℓ ,Sr )                                 by
+Since there are 2log k = k possible sets Sℓ and Sr , there are
+                                                                                                  X
+                                                                                     vp,(A,B) =        [E(x)A = 1 ∧ F (x) = B][fp (y, z) = x]·
+k2 possible pairs of sets, so the number of recursive calls is as
+                                                                                               (x,y,z)∈[k]3
+claimed. Each line of basic instructions in the loop consists                                            Y
+of k3 basic instructions per b ∈ T ⊆ [log k] the number of                                                      [vℓ,(b,F (y)) = E(y)b ][vr,(b,F (z)) = E(z)b ]
+basic instructions is also as claimed.                         □                                        b∈[a]
+
+   Proof of Theorem 2. We show by induction on h that                                  Note that if the output of ℓ is not y, then all bits vℓ,(b,F (y))
+there is an invertible program of length (2k)2h poly(k) using                       are zero, and since E(y) is nonzero the term will be zeroed
+3 log k binary registers which transparently computes the                           out (and similarly for the output of r and z).
+binary encoding of the value of the root node of a TreeEvalh,k                         This is a product of fan-in 2a, and so Lemma 7 will step in
+instance into one set of log k registers, leaving the remaining                     to do the work. However one other important component is
+2 log k registers at their original values. As in the proof of                      that in any term since (y, z) is fixed all [vℓ,(b,F (y)) = E(y)b ]
+Theorem 1, we can use Lemma 4 to transform this into a                              factors only read from block F (y) and all [vr,(b,F (z)) = E(z)b ]
+layered branching program with (2k)2h poly(k) layers each                           only read from block F (z). Thus instead of running over
+containing k3 states.                                                               all subsets of [a] for each block in [ 2ak−1 ] separately, we can
+   For the base case h = 1, the program need only read                              simply run over subsets of [a] and apply them to every block
+the value of the single node and flip up to log k registers                         in [ 2ak−1 ] simultaneously, for a total of 22a recursive calls for
+corresponding to the binary encoding of its value, so the                           Pℓ programs and 22a for Pr programs.
+program has length log k ≤ 40 poly(k). For the inductive step                          While Theorem 3 gives one setting of parameters chosen to
+we are given a TreeEvalh+1,k instance of height h + 1, and                          make the total size of the branching program small, in reality
+we inductively assume that there exist programs Pℓ (S) and                          this approach gives a whole family of branching programs
+Pr (S) corresponding to the children ℓ and r of the root p,                         for TreeEval, in particular subsuming the constructions in
+each of which computes any subset of bits for a subinstance                         Theorem 1 and Theorem 2.
+of height h.                                                                                                              #– # –        #–
+                                                                                    Lemma 9 (Hybrid lemma). Let Rℓ , Rr and Rp be distinct
+   By Lemma 7 from this we can build a program Pp :=                                (a × 2a −1 )-dimensional vectors of registers. For all T ⊆ [a]
+                                                                                             k
+Pp ([log k]) solving the function at p using 3 log k registers
+                                                                                    let Pℓ (T ) be a program which updates
+and which makes k2 recursive calls to Pℓ functions plus
+k2 recursive calls to Pr functions, plus O(k3 log k) basic                                                                                    k
+                                                                                        Rℓ,(A,B) = τℓ,(A,B) + vℓ,(A,B) ∀(A, B) ∈ T × [ a           ]
+instructions. The total length of the program is at most                                                                                   2 −1
+2k2 · (2k)2h poly(k) + O(k3 log k) ≤ (2k)2(h+1) poly(k) as                                       Ri,(A,B) = τi,(A,B) when i ̸= ℓ or A ̸∈ T
+promised. For the space usage we again reuse all registers for                      where vℓ,(A,B) = 1 iff the hybrid encoding of the value at node
+each recursive call.                                          □                     ℓ has a 1 in the (A, B)th position. Define Pr (T ) similarly.
+STOC ’20, June 22–26, 2020, Chicago, IL, USA                                                                                                            James Cook and Ian Mertz
+
+                                                                                               X                      Y                         Y
+Then for every T ⊆ [a] there exists a program Pp (T ) which                                               dSℓ ,Sr (          τℓ,(b,F (y)) )(         (vℓ,(b,F (y)) + E(y)b ))·
+updates                                                                                     Sℓ ,Sr ⊆[a]               i∈Sℓ                   i̸∈Sℓ
+                                                                                                     Y                        Y
+   Rp,(A,B) = τp,(A,B) + vp,(A,B)                   ∀(A, B) ∈ T × [ a
+                                                                      k
+                                                                        ]                        (          τr,(b,F (z)) )(          (vr,(b,F (z)) + E(z)b ))
+                                                                   2 −1                              i∈Sr                    i̸∈Sr
+
+              Ri,(A,B) = τi,(A,B) when i ̸= p or A ̸∈ T                                 where dSℓ ,Sr =                        cSℓ ,Sr . Note that this is es-
+                                                                                                                  P
+                                                                                                              S ′ ⊆Sℓ ,Sr
+                                                                                                                        ′ ⊆S
+                                                                                                                             R
+                                         # – #– # –                                                            ℓ
+                                                                                        sentially the same structure as Lemma 8, with the only
+Pp (T ) uses only the 3· 2a −1 registers Rp , Rℓ , Rr (not counting
+                          ak
+
+any space used by the programs Pℓ and Pr ) and makes O(22a )                            differences being the binary flag [[E(x)A = 1 ∧ F (x) =
+calls to Pℓ programs and O(22a ) calls to Pr programs, plus                             B ∧ fp (y, z) = x] and the exact registers being multiplied
+O(k3 log k) basic instructions.                                                         together.
+                                                                                           As usual, if we can ensure d∅,∅ = 1 and all other coefficients
+   Proof. We can rewrite our main equation for the hybrid                               are 0, then the part after τp,(A,B) exactly matches our formula
+algorithm as                                                                            for vp,(A,B) , and so we have Rp,(A,B) = τp,(A,B) + vp,(A,B) as
+                    X                                                                   required. We start by setting c∅,∅ = 1, and then for all Sℓ , Sr
+ vp,(A,B) =                    [E(x)A = 1 ∧ F (x) = B][fp (y, z) = x]·                  such that Sℓ ̸= ∅ ∨ Sr ̸= ∅,
+                (x,y,z)∈[k]3
+                                                                                                                                       X
+                                                                                                                cSℓ ,Sr =                              −cS ′ ,Sr′
+                       Y                                                                                                                                    ℓ
+                              (vℓ,(b,F (y)) + E(y)b )(vr,(b,F (z)) + E(z)b )                                                          Sℓ′ ⊆Sℓ
+                                                                                                                                        ′
+                      b∈[a]                                                                                                           Sr  ⊆Sr
+                                                                                                                               (Sℓ′ ,Sr
+                                                                                                                                      ′
+                                                                                                                                        )̸=(Sℓ ,Sr )
+    This is the same as the equation stated before this lemma,
+except that as in Lemma 8, we have expressed the indicators                             again treating Sℓ and Sr as being one set over disjoint parts.
+[vℓ,(b,F (y)) = E(y)b ] and [vr,(b,F (z)) = E(z)b ] using negations                        Since there are 2a possible sets Sℓ and Sr , there are 22a
+of XORs. Now program Pp (T ) performs as follows (with                                  possible pairs of sets, so the number of recursive calls is as
+cSℓ ,Sr left undefined):                                                                claimed.                                                    □
+  1: for Sℓ , Sr ⊆ [a] do                                                                  Proof of Theorem 3. By the same induction as in The-
+  2:      PSℓ ,Sr                                                                       orem 1 and Theorem 2, we can use Lemma 9 to build a
+  3:      for A ∈ T ; B; (x, y, z) such that E(x)A = 1 ∧ F (x) =                        program Pp := Pp ([a] × [ 2ak−1 ]) which finds the value at
+     B ∧ fp (y, z) = x do                                                               node p using 3 · 2aak   registers and 22a recursive calls plus
+                                                                                                             −1
+              Rp,(A,B) ← Rp,(A,B) + cSℓ ,Sr b∈[a] (Rℓ,(b,F (y)) +
+                                              Q
+  4:
+                                                                                        O(k log k) basic steps. The total length of the program
+                                                                                            3
+
+     E(y)b [b ̸∈ Sℓ ])(Rr,(b,F (z)) + E(z)b [b ̸∈ Sr ])                                 is at most 22ah poly(k) and by reusing space the width is
+                                                                                               a
+ 5:      end for                                                                        23ak/(2 −1) . For any C choosing a = log(C hk + 1) we get that
+  6: end for
+                                                                                                                                                                k
+    Notice that we never multiply bits Rℓ(b,B) and Rℓ(b′ ,B ′ )                         22ah poly(k) = 22h log(Ck/h+1) poly(k) = (C                               + 1)2h poly(k)
+                                                                                                                                                                h
+for B ≠ B ′ , and so our program is able to run the protocol
+from Lemma 8 “in parallel” for every block B ∈ [ 2ak−1 ] in                                                 a                    k
+                                                                                               23ak/(2 −1) ≤ 2(3/C)h log(Ck/h+1) = (C
+                                                                                                                                    + 1)(3/C)h
+the inner loop, so we only need 22a recursive calls each to Pℓ                                                                   h
+and Pr (one per iteration of the outer loop).                                           and so choosing C = 3ϵ completes the proof.                                              □
+    To determine the values of cSℓ ,Sr , let us compute the final
+value of Rp,(A,B) , for an arbitrary A ∈ T and B ∈ [k/(2a −1)].                         6      CONCLUSION
+To do this, we expand the polynomial added on line 4 of the                             A reasonable question to ask is if a better version of Lemma 7
+program, and take the sum over all iterations of the loop:                              might be too much to ask for. Certainly in terms of TreeEval it
+that is, all Sℓ , Sr ⊆ [a] and all x, y, z satisfying E(x)A =                           represents one possible path directly to proving TreeEval ∈ L.
+1 ∧ F (x) = B ∧ fp (y, z) = x. This produces:                                           Namely if Lemma 7 can be improved in the following ways:
+  Rp,(A,B)                                                                                    • make only O(1) calls to each Pi
+                  X                                                                           • all rounds of calls to Pi ’s can be parallelized as in
+=τp,(A,B) +           [E(x)A = 1 ∧ F (x) = B ∧ fp (y, z) = x]·                                  Lemma 8 such that only O(1) rounds of calls are needed
+               Sℓ ,Sr ⊆[a]                                                                    • these rounds can be parallellized such that 2O(d) in-
+              (x,y,z)∈[k]3
+                                                                                                stances sharing some set of O(d) target registers can
+                                                                                                be run in the same round, with only O(d) registers
+              Y                       Y
+  cSℓ ,Sr (       τℓ,(b,F (y)) )(            (τℓ,(b,F (y)) + vℓ,(b,F (y)) + E(y)b ))·
+           i∈Sℓ                      i̸∈Sℓ                                                      being used in total
+      Y                     Y                                                           then it should be possible to run Lemma 8 with length
+  (       τr,(b,F (z)) )(           (τr,(b,F (z)) + vr,(b,F (z)) + E(z)b ))
+                                                                                        2O(h) poly(k) and width poly(k), yielding a logspace algo-
+   i∈Sr                     i̸∈Sr
+                     X                                                                  rithm. However it may be that such a lemma would have
+=τp,(A,B) +                         [E(x)A = 1 ∧ F (x) = B ∧ fp (y, z) = x]·            implications on L itself. As the most immediate avenue to
+                  (x,y,z)∈[k]3                                                          improving our main theorems, studying the feasibility of such
+Catalytic Approaches to the Tree Evaluation Problem                                                  STOC ’20, June 22–26, 2020, Chicago, IL, USA
+
+
+an algorithm is our most important open problem. We discuss              [13] David Liu. 2013. Pebbling Arguments for Tree Evaluation. CoRR
+one potential avenue in Appendix A.                                           (2013).
+                                                                         [14] Michael S. Paterson and Carl E. Hewitt. 1970. Comparative
+   S. Cook et al. [6] offer a prize for any algorithm which,                  Schematology. In Record of the Project MAC Conference on
+for a fixed h, proves TreeEvalh,k ∈ O(kh−ϵ ) for any constant                 Concurrent Systems and Parallel Computation, Jack B. Dennis
+                                                                              (Ed.). ACM, New York, NY, USA, 119–127. https://doi.org/10.
+ϵ > 0. Note that if h ≥ k1/2+ϵ/4 then                                         1145/1344551.1344563
+                                                                         [15] Aaron Potechin. 2016. A Note on Amortized Branching Program
+     (C hk + 1)(2+ϵ)h      ≤    ((C + 1)k1/2−ϵ/4 )(2+ϵ)h                      Complexity. arXiv:cs.CC/1611.06632
+                           =    (C ′ k)(2+ϵ)(1/2−ϵ/4)h                   [16] John H. Reif and Stephen R. Tate. 1992. ON THRESHOLD
+                                       2        ′                             CIRCUITS AND POLYNOMIAL COMPUTATION.
+                           ≤    k(1−ϵ /4+log C / log k)h ≪ kh−ϵ
+and so we far surpass what is required for the prize. However            A     IMPROVED d-ARY CATALYTIC
+to get an o(kh ) upper bound for all h, the catalytic technique
+seems to inevitably require 3d registers for a representation of
+                                                                               PRODUCTS
+length d, and so getting more efficient algorithms for succinct          As touched upon before, Lemma 7 gives a d-ary form of
+representations where d ≪ O(k) seems to be a necessary next              Lemma 5, with the main slowdown being the O(2d ) recursive
+step for our approach.                                                   calls to each Pi program. As a greedy next step, we could
+   As discussed in section 1, our techniques come from and               try to reduce the number of recursive calls, possibly even to
+generalize the catalytic computing framework despite being               match the constant number needed in Lemma 5.
+in a small space regime. Understanding the power of cat-                    It is worth noting that we actually have such a construction
+alytic techniques to run many parallel d-ary products in the             which makes only poly(d) calls to each Pi , a major improve-
+same space could help us understand the power of using                   ment on Lemma 7. We state and prove this improvement,
+catalytic techniques for small space classes, which could help           and then discuss the problems with using the construction
+us understand the power of small space.                                  presented for improving our main results.
+                                                                         Lemma 10 (Lemma 7, polynomially efficient version). Let
+REFERENCES                                                               R0 , . . . , Rd be distinct registers. Let P1 . . . Pd be a invertible
+ [1] David A Barrington. 1989. Bounded-width polynomial-size branch-
+     ing programs recognize exactly those languages in NC1 . J. Com-
+                                                                         programs where Pi updates
+     put. System Sci. 38, 1 (1989), 150–164.                                                          Ri = τi + vi
+ [2] Michael Ben-or and Richard Cleve. 1992. Computing Algebraic
+     Formulas Using a Constant Number of Registers. SIAM J. Com-                               Rj = τj ∀j ̸= i.
+     put. 21, 1 (Feb. 1992), 54–58.
+ [3] Harry Buhrman, Richard Cleve, Michal Kouckỳ, Bruno Loff, and       Then there exists an invertible program P which updates
+     Florian Speelman. 2014. Computing with a full memory: catalytic                                             Y
+     space. In Proceedings of the forty-sixth annual ACM symposium                                   R0 = τ0 +        vi
+     on Theory of computing. ACM, 857–866.
+ [4] Harry Buhrman, Michal Koucký, Bruno Loff, and Florian Speel-                                                i
+     man. 2018. Catalytic Space: Non-determinism and Hierarchy.                                Rj = τj ∀j ̸= 0.
+     Theory Comput. Syst. 62, 1 (2018), 116–135.
+ [5] Diptarka Chakraborty, Debarati Das, Michal Koucký, and Nitin       P uses the d+1 registers R0 , . . . , Rd plus d additional registers
+     Saurabh. 2018. Space-Optimal Quasi-Gray Codes with Logarith-        (not counting any space used by the programs Pi ) and makes
+     mic Read Complexity. In 26th Annual European Symposium on
+     Algorithms, ESA 2018, August 20-22, 2018, Helsinki, Finland                      Q Pi plus poly(d) basic instructions of the form
+                                                                         d2 calls to each
+     (LIPIcs), Vol. 112. 12:1–12:15.                                     Rp ← Rp ± i Ri .
+ [6] Stephen Cook, Mark Braverman, Pierre McKenzie, Rahul San-
+     thanam, and Dustin Wehr. 2009. Branching Programs: Avoiding
+                                                                             Proof. We inductively compute i vi using Lemma 5 as
+                                                                                                                      Q
+     Barriers. (August 2009). https://www.cs.toronto.edu/∼sacook/
+     barriers.ps Talk at Barriers Workshop at Princeton.                 a subroutine. We will compute the product like a binary tree,
+ [7] Stephen Cook, Pierre McKenzie, Dustin Wehr, Mark Braverman,         at each level j computing products of pairs from level j − 1.
+     and Rahul Santhanam. 2012. Pebbles and Branching Programs
+     for Tree Evaluation. ACM Trans. Comput. Theory 3, 2, Article 4      Inductively each register at level j will be the product of 2j
+                                                                                                              #–
+     (Jan. 2012), 43 pages. https://doi.org/10.1145/2077336.2077337      fi ’s. For all j = 0 . . . log d let Rj = {Rij } be a vector of 2dj
+     arXiv version freely available at http://arxiv.org/abs/1005.2642.
+ [8] Samir Datta, Chetan Gupta, Rahul Jain, Vimal Raj Sharma,            registers,
+                                                                                 P where      Ri0 := Ri for all i ∈ [d] and R1log d := R0 .
+     and Raghunath Tewari. 2020. Randomized and Symmetric Cat-           Since        d
+                                                                                   j 2j
+                                                                                         = 2d this gives us 2d registers as claimed. Let
+     alytic Computation. Electronic Colloquium on Computational
+     Complexity (ECCC) 27 (2020), 24. https://eccc.weizmann.ac.il/       Pℓ0 := P1 , P3 . . . and Pr0 := P2 , P4 . . ., and for j ∈ [log d] we
+     report/2020/024                                                     inductively define programs Pℓj as follows:
+ [9] Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi. 2018.
+                                                                               j−1
+     Hardness of Function Composition for Semantic Read once Branch-      1: Pℓ
+     ing Programs. In 33rd Computational Complexity Conference,           2: for i = 1, 3 . . . do
+     CCC 2018, June 22-24, 2018, San Diego, CA, USA (LIPIcs),
+     Vol. 102. 15:1–15:22.                                                3:     Rij ← Rij − R2i−1
+                                                                                                 j−1  j−1
+                                                                                                     R2i
+[10] Frank Gray. 1953. Pulse code communication. https://patents.         4: end for
+     google.com/patent/US2632058A/en. US Patent 2632058A.                      j−1
+                                                                          5: Pr
+[11] Chetan Gupta, Rahul Jain, Vimal Raj Sharma, and Raghunath
+     Tewari. 2019. Unambiguous Catalytic Computation. Electronic          6: for i = 1, 3 . . . do
+     Colloquium on Computational Complexity (ECCC) 26 (2019),             7:     Rij ← Rij + R2i−1
+                                                                                                 j−1  j−1
+                                                                                                     R2i
+     95.
+[12] Michal Koucký. 2016. Catalytic computation. Bulletin of the         8: end for
+                                                                          9: (Pℓ    )
+                                                                                j−1 −1
+     EATCS 118 (2016).
+STOC ’20, June 22–26, 2020, Chicago, IL, USA                                                                         James Cook and Ian Mertz
+
+
+10: for i = 1, 3 . . . do                                            This would seem like major leap for all our results: plugging
+11:      Rij ← Rij − R2i−1
+                         j−1   j−1
+                             R2i                                  these numbers into our construction for Theorem 2 would
+12: end for                                                       give a branching program with length (log k)3h poly(log k),
+13: (Pr     )
+        j−1 −1
+                                                                  which would go far and beyond the task of beating kh for
+14: for i = 1, 3 . . . do                                         every super-constant k and h. Unfortunately, the recursive
+15:      Rij ← Rij + R2i−1
+                         j−1   j−1
+                             R2i                                  steps of Algorithms 2 and 3 (specifically, Lemmas 8 and 9)
+                                                                                                      Qd
+16: end for                                                       don’t just compute one product i=1 vi — they actually
+We define the program Prj similarly but for even i in each        compute a sum involving k2 different products. Recall that
+loop instead.                                                     in Lemma 8 our key equation was
+                                                Q 2j i
+   We claim that Pℓj (Prj ) sets Rij = τij + i′ =2j (i−1)+1 vi′
+                                                                                          X
+                                                                          vp,b =                          [xb = 1][fp (y, z) = x]·
+for all odd (even) i and leaves all other registers untouched,                     (x,y,z)∈[k]×[k]×[k]
+and that it uses at most 4j calls to each Pi plus 23 (4j −                                 Y
+1)d basic instructions. This is clear for j = 0 as Pℓ0 and                                            [vℓ,b′ = yb′ ][vr,b′ = zb′ ]
+Pr0 simply add vi to all the corresponding odd and even                                 b′ ∈[log k]
+
+registers respectively using one call to each relevant Pi and        Each distinct (y, z) gives rise to a different product, because
+no basic instructions. Inductively correctness follows by the     the yb′ or zb′ values will be distinct. This is no issue for
+correctness of the program for Lemma 5, as for each i our         Lemmas 8 and 9, because each different product in the sum
+program performs the same steps. Since Pℓj−1 and Prj−1 each       is computed directly into the same Rv registers, whereas the
+make at most 4j−1 calls to each Pi and two calls are made         tree-like construction in Lemma 10 uses log k extra registers,
+to each of these programs, we get at most 4 · 4j−1 = 4j calls     denoted Rij in the proof. Naı̈vely, then, computing all k2
+to each Pi program. The for loops add 2d basic instructions       products simultaneously would require k2 log k extra registers,
+for a total of 4 · 32 (4j−1 − 1)d + 2d = 32 (4j − 1)d.            at which point Algorithm 1 is a better option. It would be
+                                                                  interesting to try to improve on this approach.
+                                                       Qd
+   Running P1log d we thus get R0 = R1log d = τ0 + i′ =1 vi′
+as required, with a total of 4log d = d2 calls to each Pi and
+O(4log d d) = poly(d) basic instructions.                    □
+

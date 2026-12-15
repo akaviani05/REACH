@@ -1,0 +1,420 @@
+\section{Technical Overview}
+
+\subsection{Tree Evaluation and the Cook--Mertz Algorithm}
+
+We begin with an overview of the Cook--Mertz algorithm for tree evaluation, following the presentation of Goldreich~\cite{Gol25}. 
+We first formally define the tree evaluation problem:
+
+\begin{definition}[\tep]\label{def:tep}
+    For positive integers $h, \ell$, the problem \tephl is the following task~\cite{CMWBS12}: given a complete binary tree of height $h$, where
+    \begin{itemize}[nosep]
+        \item each leaf node is indexed by $u\in \zo^h$ and labeled by a value $v_u \in \zo^\ell$ and
+        \item each internal node is indexed by $u\in \zo^{<h}$ and labeled by a function $f_u : \zo^\ell\times \zo^\ell \to \zo^\ell$,
+    \end{itemize}
+    evaluate the tree in a bottom-up manner by setting each internal node's value to be the evaluation of its function on its children's values, and output the value of the root node. In other words, output the value $v_\emptyset$ such that $v_u = f_u(v_{u 0}, v_{u1})$ for all $u \in \zo^{<h}$.
+    The input length to the \tephl problem is thus $n = \Theta(2^h \cdot \ell \cdot 2^{2\ell})$, so we have $h, \ell \leq O(\log n)$. 
+\end{definition}
+
+\begin{definition}[Higher-arity \tep]\label{def:tephlr}
+For an integer $r \geq 2$, we define \tephlr to be the analogous problem with a complete $r$-ary tree. Thus, \tephl is equivalent to $\mathsf{TreeEval}_{h, \ell, 2}$. 
+\end{definition}
+
+For clarity, we focus in this work on the arity $r=2$ case; \cref{lem:fanintwo} gives a simple reduction from \tep for any constant $r$ to \tep for $r=2$ that suffices for the application of~\cite{Wil25}.
+
+\paragraph{A baseline algorithm.} A simple algorithm for \tep proceeds using a depth-first recursion to evaluate the value of each node, from leaves all the way up to the root. On input length $n \in \N$, tree height $h \in \N$, and value bitlength $\ell \in \N$, this solution runs in $\poly(n)$ time and uses space $O(h\ell) = O(\log^2 n)$. The bottleneck leading to this space cost is that, as the depth-first recursion proceeds all the way down the height-$h$ tree,  the algorithm must hold up to $O(h)$ internal nodes' values along a path from the root, each of which comprises $\ell$ bits. Indeed, \tep was posed in part as a candidate for separating the class \classL{} of all logarithmic space computations  from the class $\mathsf{P}$ of all polynomial-time computations  on exactly this intuition; it was considered plausible that roughly $h\ell= O(\log^2 n)$ bits of space are necessary, until the algorithms of Cook and Mertz~\cite{CM20,CM23} shattered this barrier.
+
+\paragraph{The Cook--Mertz algorithm as a one-level gadget.}
+The algorithm of Cook and Mertz~\cite{CM23} builds on this baseline $O(h\ell)$-space recursive algorithm yet shrinks its memory footprint by reusing the same  $o(h \ell)$ bits of space to hold a path of values from the root node. This seemingly-impossible task is accomplished using techniques from catalytic computation: instead of computing a new internal node value by writing it into fresh space, the algorithm computes the value by adding a multiple of it into an existing register. To be more precise, the improved algorithmic task at the core of Cook-Mertz~\cite{CM23}  can be distilled as the following subroutine, which we informally refer to as the ``one-level gadget'':
+
+\begin{definition}[Informal definition of the one-level gadget]\label{def:olginformal}
+    Let $m$ be a positive integer and $\calR$ a commutative ring containing $\ZZ_m$.
+    For an element $x \in \calR$, we define the oracle $\calO_x(\tilde{\tau} \in \calR, \alpha \in \ZZ_m)$ to be that which updates a register $\tilde{\tau} \gets \tilde{\tau} + \alpha x$ in place.
+
+    For a positive integer $\ell$ and a canonical encoding $\Enc: \zo^\ell \to \calR$---which, like every object in this paper, the algorithm must be able to generate entry by entry in small space (as made precise in \cref{rmk:uniformaccess})---the problem 
+    $\olg_{\ell, \calR, \Enc}$ is the following task: given as input
+    \begin{itemize}[nosep]
+        \item three registers $\tau_0, \tau_1, \tau \in \calR$,
+        \item oracle access to $\calO_{\Enc(x_0)}$ and $\calO_{\Enc(x_1)}$ for some unknown strings $x_0, x_1 \in \zo^\ell$,
+        \item the truth table of a function $f: \zo^\ell \times \zo^\ell \to \zo^\ell$, and
+        \item a scalar $\alpha^* \in \ZZ_m$,
+    \end{itemize}
+    perform the update $\tau \gets \tau + \alpha^* \cdot \Enc(f(x_0, x_1))$ while leaving the registers $\tau_0$ and $\tau_1$ unchanged at the end of the computation (though they may be temporarily modified throughout).
+\end{definition}
+Intuitively, the one-level gadget builds the oracle $\calO_{\Enc(f(x_0, x_1))}$ from both oracles~$\calO_{\Enc(x_0)}$ and $\calO_{\Enc(x_1)}$. Cook--Mertz then show that the gadget can be composed with itself recursively at low overhead in space. Specifically: if the $\olg$ algorithm makes $Q$ oracle queries, uses $O(\ell)$ bits of workspace between queries, of which only $\ell'$ bits are retained across queries, and runs in time $\poly(2^\ell)$, then the recursion keeps one $\ell'$-bit slot for each call on its call stack (at most one per level of the tree) plus a single shared $O(\ell)$-bit block  of scratch space. The resulting \tephl algorithm uses 
+\begin{enumerate}[nosep]
+    \item $O(\ell + h \cdot \ell')$ bits of {\em free} space, as well as
+    \item the three aforementioned registers, which consist of $O(\log |\calR|)$ bits, persist through the whole computation, and are what the algorithm treats as its \emph{catalytic} space.
+\end{enumerate}
+The runtime is $\poly(Q^h, 2^\ell)$. (One should expect $\ell' \geq \log Q$, since the gadget must at least know which query it is up to.) \Cref{thm:algo,thm:TEPonelevel} give precise versions of these statements.
+
+Looking ahead, our algorithm also follows this template: in~\Cref{sec:tep:step} we construct a new algorithm for the one-level gadget and in~\Cref{sec:gadgettofull} we lift this to an algorithm for \tep. Our innovation is in the one-level-gadget component, which we focus on for the remainder of the technical overview.
+
+\paragraph{Constructing Cook--Mertz's one-level gadget.} 
+Next, we outline Cook-Mertz's one-level gadget, using the presentation of Goldreich (and omitting some bookkeeping details to follow in the body of the paper)~\cite{Gol25}. 
+
+First, some setup: let $\F$ be a finite field of prime order $p \in (2\ell + 2, 4\ell + 4)$. (One exists, by Bertrand's postulate.) Set $k := |\F| - 1 > 2\ell$, and let $\omega$ be a generator of $\F^*$, i.e., a primitive \ord{k} root of unity. Define the ring~$\calR = \F^\ell$ and the encoding function $\Enc:\zo^\ell \to \calR$ as $\Enc(x) = x$, viewing each entry of the string $x \in \zo^\ell$ as an element of the field~$\F$ in the natural way.
+
+Given as inputs the three registers $\tau_0, \tau_1,$ and $\tau \in \calR$, the function $f: \zo^\ell \times \zo^\ell \to \zo^\ell$, and the scalar $\alpha^* \in \ZZ_m$, the Cook-Mertz gadget then proceeds as follows:
+\begin{enumerate}[leftmargin=*]
+    \item Let $\hat{f}: \F^\ell \times \F^\ell \to \F^\ell$ be the multilinear extension of the function~$f$. 
+    Define the function~$g: \F \to \F^\ell$ by $g(x) := \hat{f}(x \tau_0 + x_0, x \tau_1 + x_1)$. 
+    Note that $g$ has degree at most $2\ell < k$ and that the gadget's goal is to add the value~$\alpha^* \cdot g(0)$ into the register~$\tau$. 
+    By Lagrange interpolation, it holds that:
+    \begin{equation}\label{eq:lagrangeunivariate}
+        g(0) = \frac{1}{k} \sum_{i = 0}^{k-1} g(\omega^i).
+    \end{equation}
+    \item Repeat for each $i = 0, 1, \ldots, k-1$:
+    \begin{enumerate}
+        \item Using queries to the oracles~$\calO_{\Enc(x_0)}$ and $\calO_{\Enc(x_1)}$, update $\tau_0 \gets \tau_0 + \omega^{-i} x_0$ and $\tau_1 \gets \tau_1 + \omega^{-i} x_1$.
+        \item Update $\tau \gets \tau +\alpha^*/k \cdot \hat{f}(\omega^i \tau_0, \omega^i \tau_1)$.\footnote{The algorithm never writes down $\hat{f}$: the update is computed in one streaming pass over the truth table of $f$, evaluating the multilinear extension term-by-term and coordinate-by-coordinate and accumulating.}
+        
+        \item Using queries to the oracles~$\calO_{\Enc(x_0)}$ and $\calO_{\Enc(x_1)}$ again, restore $\tau_0 \gets \tau_0 - \omega^{-i} x_0$ and $\tau_1 \gets \tau_1 - \omega^{-i} x_1$.
+    \end{enumerate}
+\end{enumerate}
+Correctness of this algorithm follows from equation~\eqref{eq:lagrangeunivariate}: the algorithm indeed performs the desired update $\tau \gets \tau + \alpha^* \cdot \Enc(f(x_0, x_1))$, while leaving the registers $\tau_0$ and $\tau_1$ unchanged at the end of the computation. 
+
+In terms of efficiency, this gadget makes $4k = O(\ell)$ oracle queries; the only state it retains across queries is the counter $i$, the scalar $\alpha^*$, and its position in the loop: in sum, $\ell' = O(\log \ell)$ bits.
+As a result, the corresponding \tephl algorithm uses free space $O(\ell + h \ell') = O(\ell + h\log \ell)$, catalytic space $O(\log|\calR|) = O(\ell \log \ell)$, and runtime $\poly(k^h, 2^\ell) = \poly(\ell^h, 2^\ell)$.
+In this parameter regime, the ``catalytic'' registers occupy only $O(\ell \log \ell)$ bits so nothing is lost by folding them into the free space, as stated in~\Cref{cor:ordinary,cor:packedCM}. (We describe these registers as catalytic here to ease the reader into the presentation; in our main results, the catalytic space will become more important and super-polylogarithmic in size.)
+
+\subsection{This Work: A Connection between \ts{\tep}{TreeEval} and Private Information Retrieval}\label{sec:connection}
+
+Our improved algorithm for $\olg$ takes inspiration from cryptography. Its starting point is the observation that the univariate polynomial-interpolation trick in Cook--Mertz's one-level gadget appears almost verbatim in private information retrieval, as we describe next.  This view is key to our results, which leverage an arsenal of techniques from  private-information-retrieval to speed up $\olg$ and, as a result, \tep.
+
+\paragraph{A primer on private information retrieval.} A private-information-retrieval (PIR) protocol~\cite{CGKS95,CGKS98,KO97} allows a user to read a bit from a remote database $\DB \in \zo^{\ndb}$, of which a copy is stored on $k \geq 2$ servers, without revealing to any of the servers what bit was read. In more detail, a PIR protocol consists of three algorithms:
+\begin{enumerate}
+    \item $\Query(i \in [\ndb]) \to  \query_0, \dots, \query_{k-1}$, which the user runs on the index $i  \in [\ndb]$ that it wants to read and which outputs $k$ PIR  queries, each of which is sent to one of the $k$ PIR servers.
+
+    \item $\Answer(\DB \in \zo^{\ndb}, \query) \to \answer$, which each server runs on the database $\DB \in \zo^{\ndb}$ and on the PIR query it received and which outputs a PIR answer.
+
+    \item $\Reconstruct(i \in [\ndb], \answer_0, \dots, \answer_{k-1}) \to \zo$, which the user runs on its index $i \in [\ndb]$ and on the list of $k$ PIR answers from all servers and which then outputs the recovered database bit.
+\end{enumerate}
+
+Taken together, these three algorithms satisfy two requirements: {\em correctness} and {\em privacy}. The correctness requirement guarantees that, if it was executed honestly, the user indeed recovers the \ord{i} bit of the database~$\DB$  at the end of the protocol. The  privacy requirement guarantees that the marginal distribution of each query $\query_j$, for $j \in [k]$, is independent of the index $i$ being queried.
+In almost all information-theoretic PIR schemes~\cite{CGKS95,DBLP:conf/crypto/BeimelIM00,WY05,DBLP:journals/iacr/GhoshalLMDS24,HR26}, this is achieved by additively masking the index $i$, encoded as an element of some vector space, with uniformly-sampled randomness. 
+
+In terms of PIR efficiency, two particular metrics are relevant to this work: (1)~the number of required servers $k \geq 2$, and (2)~the scheme's \emph{communication complexity} $\commC(\ndb)$, defined as the maximal bitlength of the $k$ PIR queries $\qu_1, \ldots, \qu_k$ and the $k$  PIR answers $\ans_1, \ldots, \ans_k$ on a worst-case, $\ndb$-bit database. 
+
+\paragraph{Background: PIR from polynomial interpolation.} A classic ``Reed-Muller PIR'' scheme builds on multilinear extensions and univariate polynomial interpolation~\cite{CGKS95,DBLP:conf/crypto/BeimelIM00,WY05}, much like the Cook--Mertz gadget we just saw. In this PIR scheme, the user encodes its index~$i \in [\ndb]$ into a point in a vector space, then shoots a random line through this point, and sends each PIR server a point on this line. The $k$ PIR servers evaluate a multilinear extension $\hat f$, which encodes the database $\DB$, at the point they received and send the result back to the user. By design, these PIR answers trace out a low-degree univariate polynomial;
+reconstruction interpolates that polynomial to recover the desired value $\DB_i$. 
+
+Put in the same language we just used to describe Cook--Mertz, the steps in this PIR scheme are:
+\begin{itemize}
+    \item The  servers interpret the $\ndb$-bit database $\DB$ as a multilinear polynomial $\hat{f}: \zo^\ell \to \zo$, where $\ell = O(\log \ndb)$ and the polynomial's evaluations at a chosen set of points match the database values.
+    
+     Let $\F$ be a finite field of prime order in $(\ell + 2, 2\ell + 4)$, let $k := |\F| - 1 > \ell$, and let $\omega$ be a generator of $\F^*$, i.e., a primitive \ord{k} root of unity. 
+
+    \item $\Query(i \in [\ndb])$: Parse the index~$i$ as a vector $x = x(i) \in \zo^\ell \in \F^\ell$. Sample a random mask $\tau \rgets \F^\ell$. For server $j \in [0, k-1]$, output $\qu_j = \tau + \omega^{-j} \cdot x$.
+
+    Define the univariate polynomial~$g: \F \to \F$ to be the restriction of the database polynomial to the line spanned by the query points: i.e., $g(y) = \hat{f}(y\tau+x)$. The polynomial~$g$ has degree $\leq \ell$ and the user's goal is to learn $g(0)$, which is equal to the \ord{i} database bit.
+
+    \item $\Answer(\DB, \qu)$: Server $j$ replies with  $\ans_j = \hat{f}(\omega^j \qu)$.
+
+    \item $\Reconstruct(i, \ans_0, \ldots, \ans_{k-1})$: The user computes $\frac{1}{k} \sum_{j = 0}^{k-1} \ans_j$, which is $g(0) = \DB_i$ by equation~\eqref{eq:lagrangeunivariate}.
+\end{itemize}
+
+This view reveals a surprising connection: the Cook-Mertz $\olg$ for \tep~\cite{CM23} essentially evaluates the function $f$ by making white-box use of a $k$-server PIR protocol.
+
+\paragraph{Connecting \tep to PIR.}
+Recall the task in the $\olg$: the algorithm must evaluate
+the function~$f(x_0, x_1)$---or, equivalently, retrieve the record at index $x_0 \| x_1$
+from the truth table of $f$---without seeing either of the input strings $x_0$ or $x_1$ in
+the clear. Its only access to these inputs is through the oracles
+$\calO_{\Enc(x_0)}$ and $\calO_{\Enc(x_1)}$, which add multiples of
+their encodings into the registers $\tau_0$ and $\tau_1$. After doing so, the values $x_0$ and $x_1$  appear masked by the registers' existing contents. 
+
+This is the same challenge faced by a PIR protocol, which aims to read the bit at index $i$ from a database while exposing only additively masked copies of $i$.
+With this in mind,
+we set up an informal dictionary between the two settings in \cref{tab:pir-dictionary}. For Reed--Muller PIR, $c_j = \omega^{-j}$, $\Enc$ is the identity, and server~$j$ answers $\hat f(\omega^j \qu_j)$; the gadget column then becomes exactly the Cook--Mertz update $\tau \gets \tau + (\alpha^*/k)\, \hat f(\omega^j \tau_0, \omega^j \tau_1)$ above. This mapping from private information retrieval to catalytic computation of a function $f$ is  intended as an intuitive (rather than a formal) correspondence. Making it precise requires modifying the algorithm and imposing a number of structural requirements on the PIR scheme, which we describe informally next:
+
+\begin{table}[t]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{p{0.4\textwidth}@{\hskip 1.5em}p{0.53\textwidth}@{}}
+        \toprule
+        \multicolumn{1}{@{}l}{\textbf{$k$-server PIR}} & \multicolumn{1}{@{}l}{\textbf{One-level gadget}} \\
+        \midrule
+        \multicolumn{2}{@{}l}{\em Entities in protocol}\\[+4pt]
+        Database $\DB$ & Truth table of the function~$f$ \\[+4pt]
+        Index $i$ to read from $\db$& The input $(x_0, x_1)$ at which to evaluate $f$ \\[+4pt]
+        PIR client and $k$ PIR servers & One algorithm, playing every role in sequence\\ 
+        \midrule
+        \multicolumn{2}{@{}l}{\em Computations}\\[+4pt]
+        PIR query to server $j$: $\qu_j = \tau + c_j \cdot \Enc(i)$, for
+        \begin{itemize}[leftmargin=*,nosep]
+            \item a mask $\tau$ sampled uniformly at random,
+            \item a server-dependent scalar $c_j$, and
+            \item an encoding $\Enc(i)$ of the index~$i$.
+        \end{itemize}  &
+        Contents of register $\tau_\sigma$ ($\sigma \in \zo$) in round $j$, set by oracle calls: $\tau_\sigma + c_j \cdot \Enc(x_\sigma)$, for
+        \begin{itemize}[leftmargin=*,nosep]
+            \item the arbitrary initial register contents $\tau_\sigma$,
+            \item a scalar $c_j$ chosen by the algorithm, and
+            \item the encoding $\Enc(x_\sigma)$ of the input string $x_\sigma$. \vspace{+4pt}
+        \end{itemize} \\
+        PIR answer $\ans_j$, computed by server $j$ from $\DB$ and $\qu_j$ & One streaming pass over the truth table of $f$, computing the same function of the current contents of $\tau_0, \tau_1$ and adding it into register~$\tau$\\[+4pt]
+        PIR reconstruction: user takes a fixed linear combination of the PIR answers & The same linear combination, accumulated in $\tau$ as the passes complete \\
+        \midrule
+        \multicolumn{2}{@{}l}{\em Cost metrics}\\[+4pt]
+        Number of servers & Number of oracle calls \\[+4pt]
+        Communication complexity $\commC(\ndb)$ & Catalytic space: the size of the registers $\tau_0, \tau_1, \tau$\\
+        \bottomrule
+    \end{tabular}
+    \caption{An informal dictionary between $k$-server PIR, for schemes whose queries have the form ``mask plus a server-dependent multiple of an encoding of the index'', and the one-level gadget.}
+    \label{tab:pir-dictionary}
+\end{table}
+
+\begin{enumerate}
+    \item \emph{Composability.} PIR is a
+    one-shot primitive: the user makes a PIR query, receives PIR answers, and recovers a database record, each of which may have its own type. The one-level gadget, on the other hand, is recursively composed with itself as part of the \tep algorithm. As a result, its output oracle needs to take exactly the form that its input oracles provide---an encoding added
+    into a register---because the parent register $\tau$ plays the role of a child register one level up in the recursive \tep algorithm. Answers, in other words, must have the same type as
+    queries. Reed--Muller PIR happens to satisfy this: the encoding
+    is the identity, and queries and answers are both vectors in
+    $\F^\ell$. For other PIR schemes it fails outright, and
+    resolving it while also addressing the below bullet is one of our main challenges.
+    
+
+    \item \emph{Reconstruction is blind.} In PIR, the $\Reconstruct$ algorithm
+    receives the index $i$ and all $k$ servers' answers at once. The $\olg$ is far more constrained: its input is stored in catalytic space (i.e., masked by the arbitrary register contents), and there is
+    no free space available to store even a single  answer. Reconstruction must
+    therefore  ``stream'' through the servers' answers one at a time, adding them into the same registers and  outputting the reconstructed database entry at the end (again in catalytic space, i.e., masked by arbitrary values). 
+    
+    One natural way of ensuring this is to require that the PIR scheme's reconstruction procedure applies a predetermined linear combination to each
+    answer as it is produced.
+
+    \item \em{The index arrives in two halves.} In PIR, the $\Query$ algorithm receives as input the index $i$. In the $\olg$, the inputs $x_0$ and $x_1$ are instead encoded by separate oracles into separate registers, so a PIR query
+    for the pair $(x_0, x_1)$ must be assembled from independent PIR queries for each half (fetched by previous recursive calls, as per point (1)). 
+
+    One way of overcoming this issue is by requiring  the PIR scheme's queries to be ``concatenation-friendly'': that is a PIR query for the pair $x_0 \| x_1$ is the concatenation of the PIR query for $x_0$ and $x_1$. As we will see in \cref{sec:tep}, while it is natural for the Reed-Muller PIR described above, massaging other PIR schemes to satisfy this property is more troublesome.
+
+    \item \em{The catalytic tape is arbitrary.} PIR usually masks queries uniformly at random, while in $\olg$ we must work with a possibly adversarially chosen catalytic tape as the mask. These can be unified by simply restricting attention to PIR schemes that have perfect correctness. We will also make the structural requirement that the PIR queries be of the form ``mask plus a fixed encoding of the index.''
+\end{enumerate}
+
+\subsection{Adapting Matching-Vector PIR to \ts{\tep}{TreeEval}}
+\label{sec:overview:mv}
+
+Despite the aforementioned technical differences, the dictionary in~\Cref{tab:pir-dictionary} is a useful tool for anticipating what \tep efficiency a PIR protocol might offer. In the language of the introduction (\cref{tab:framework}), the number of servers becomes the decoder's sparsity, and the communication becomes the matching-vector dimension (times $\log m$). In particular,  the algorithm of Cook and Mertz~\cite{CM23} owes its low catalytic space to the low communication of Reed--Muller PIR, which achieves communication complexity $\tilde{O}(\log \ndb)$ when instantiated with $\tilde{O}(\log \ndb)$ servers. However, that same $O(\log \ndb)$-server parameter regime results in the Cook-Mertz algorithm requiring (1)~superpolynomial runtime and (2)~slightly superlogarithmic free space, since this super-constant number of servers corresponds to a super-constant number of recursive oracle calls at each internal node. The dictionary also explains the earlier one-hot algorithm of Cook and Mertz~\cite[Theorem 1]{CM20}: it corresponds to the four-server XOR (``cube'') scheme of~\cite{CGKS95}, whose constant number of servers yields $O(1)$ recursive calls per level, and hence $O(h+\ell)$ free space and polynomial time, but whose $\sqrt{\ndb}$ communication yields polynomial catalytic space $O(2^\ell)$.
+
+\paragraph{Which PIR scheme to use?} With this in mind, the PIR literature points us to a different PIR protocol that offers hope for a new \tep algorithm, achieving a new tradeoff between runtime, free space, and catalytic space: {\em matching-vector
+PIR}~\cite{Efr09,DG16,GKS25}. This family of PIR schemes, which gives rise to the most communication-efficient PIR known to date,  needs only a \emph{constant} number of servers to achieve already-{\em subpolynomial} communication: namely, 
+communication $\exp(\tilde{O}((\log \ndb)^{1/t}))$ bits using $2^t$ servers, for any constant
+$t \in \N$. 
+
+Using matching-vector PIR, the dictionary in~\Cref{tab:pir-dictionary} thus predicts a \tep algorithm with free space
+$O(h + \ell)$, polynomial runtime, and subpolynomial catalytic space $\exp(\tilde{O}(\ell^{1/t}))$. Making this scheme work is the goal of the remainder of this paper and what ultimately proves \cref{thm:intro}.
+
+\paragraph{Efremenko's matching-vector PIR.} We begin with a review of matching-vector PIR.
+Given a modulus $m$ (to be specific later on), let $\F$ be a finite field containing a primitive \ord{m} root of unity $\gamma$. Then, the scheme of~\cite{Efr09} is built from two related objects:
+
+\begin{definition}[$S$-matching vectors]\label{def:smvfoverview}
+    Let $S\subseteq \Z_m$ be a set containing $0$. The vectors $\uv_1, \ldots, \uv_N$ and $\vecv_1, \ldots, \vecv_N \in
+    \Z_m^d$ form an \emph{$S$-matching-vector family} if their inner products are constrained in the following way:
+    \begin{itemize}[nosep]
+        \item $\langle \uv_i, \vecv_i \rangle = 0$ for every $i \in [N]$, and
+        \item $\langle \uv_i, \vecv_j \rangle \in S \backslash \{0\}$ for every $i \neq j \in [N]$.
+    \end{itemize}
+\end{definition}
+
+\begin{definition}[$A$-decoding polynomial]\label{def:decpolyoverview}
+    Let $A \subseteq \Z_m$ be a set containing $0$. A polynomial
+    $P \in \F[X]$ is an \emph{$A$-decoding polynomial} if its evaluations are constrained in the following way:
+    \begin{itemize}[nosep]
+        \item $P(1) = 1$, and 
+        \item $P(\gamma^j) = 0$ for every $j \in A \backslash \{0\}$.
+    \end{itemize}
+    The \emph{sparsity} of $P$ is its number of monomials, i.e., the
+    integer $k$ when we write $P(X) = \sum_{j=0}^{k-1} c_j X^{b_j}$ with
+    distinct exponents and nonzero coefficients.
+\end{definition}
+
+For now, take $A = S$. Suppose a user wants to learn the $i$th entry of a database $\DB \in \F^{\ndb}$; then we can obtain Efremenko's scheme by working backwards from the goal:
+\begin{align*}
+    \DB_i &= \sum_{y \in [\ndb]} \DB_y \cdot \one[i = y] && \\
+    &= \sum_{y \in [\ndb]} \DB_y \cdot \one\left[\langle \uv_i, \vecv_y \rangle = 0\right] && \text{(matching vector property)} \\
+    &= \sum_{y \in [\ndb]} \DB_y \cdot P\left(\gamma^{\langle \uv_i, \vecv_y \rangle}\right) && \text{($P$ is $S$-decoding)} \\
+    &= \sum_{y \in [\ndb]} \DB_y \sum_{j=0}^{k-1} c_j \, \gamma^{b_j \langle \uv_i, \vecv_y \rangle} && \text{(expand $P$)} \\
+    &= \sum_{j=0}^{k-1} c_j \left(\sum_{y \in [\ndb]} \DB_y \cdot \gamma^{\langle b_j \uv_i, \vecv_y \rangle}\right). && \text{(swap the sums)}
+\end{align*}
+The PIR scheme works by indexing the servers by $j \in [k]$ and letting server $j$ be responsible for the corresponding inner sum over all $y \in [\ndb]$ in the above. While the user could recover $\DB_i$ by sending server $j$ the single vector $\qu_j = b_j \uv_i$, this would reveal the user's own index~$i$ and thus not be private. 
+
+To ensure privacy, Efremenko simply adds a mask: the user samples
+$\zv \rgets \Z_m^d$ uniformly at random and instead sends to server $j$ the query
+$\qu_j = \zv + b_j \uv_i$, which is marginally uniform. Each summand above then picks up the factor
+$\gamma^{\langle \zv, \vecv_y \rangle}$, and the same calculation
+shows that the answers
+$\ans_j = \sum_y \DB_y \cdot \gamma^{\langle \qu_j, \vecv_y \rangle}$
+reconstruct the \emph{masked} record:
+\begin{equation}\label{eq:mvmasked}
+    \gamma^{\langle \zv, \vecv_i \rangle} \cdot \DB_i
+    = \sum_{j=1}^{k} c_j \cdot \ans_j.
+\end{equation}
+As he knows $\zv$, the user computes $\langle \zv, \vecv_i \rangle$
+and divides by the mask, thus recovering the desired entry $\DB_i$. 
+In short, given an $S$-matching vector family of size $\ndb$ over $\Z_m^d$ and an $S$-decoding polynomial of sparsity $k$, the  $k$-server PIR protocol by~\cite{Efr09} achieves communication $O(d\log m)$ per server. 
+
+Finally, to obtain the required mathematical objects, state-of-the-art constructions take $m$ to be a product of $t$ distinct, odd primes and set~$S := S^*_m$ to be the \emph{canonical set}, which comprises the $2^t$ residues that are congruent to $0$ or $1$ modulo each prime factor of
+$m$. Then, Lagrange interpolation gives a decoding polynomial of degree $\leq |S|-1$ and therefore sparsity $k \leq |S| = 2^t$, and Grolmusz's
+construction~\cite{DBLP:journals/combinatorica/Grolmusz00,Barrington1994}
+gives an $S^*_m$-matching vector family of size $N$ with dimension
+$d = \exp(\tilde{O}((\log N)^{1/t}))$. When $t$ and $m$ are constant, this yields PIR with a constant number of servers and
+subpolynomial communication.
+
+\paragraph{A one-level gadget from matching-vector PIR.}
+We now translate this scheme to a $\olg$ for tree evaluation, proceeding with the informal dictionary of~\Cref{tab:pir-dictionary}. First, we index the
+matching-vector family by $\zo^\ell$, so that each value
+$x \in \zo^\ell$ has vectors $\uv_x, \vecv_x \in \Z_m^d$, and we take
+$\calR = \Z_m^d$ with $\Enc(x) = \uv_x$; the oracle
+$\calO_{\Enc(x_b)}$ then adds multiples of $\uv_{x_b}$ into the
+register $\tau_b \in \Z_m^d$. For now, we regard the outputs of the function $f: \zo^\ell \times \zo^\ell \to \zo^\ell$
+as elements of $\F$, with the parent register $\tau \in \F$.
+
+Additionally, we assume that $S \cap (-S) = \{0\}$, so that a sum of
+two permitted inner products vanishes only if both do; this holds for $S^*_m$ whenever $m$ is odd. Correspondingly, we take the polynomial~$P$ to be
+$A$-decoding for the sumset $A = S + S := \{s + s' : s, s' \in S\}$. This then allows for the following computation:
+\begin{align*}
+    f(x_0, x_1) &= \sum_{y_0, y_1 \in \zo^\ell} f(y_0, y_1) \cdot \one[(y_0, y_1) = (x_0, x_1)] && \\
+    &= \sum_{y_0, y_1} f(y_0, y_1) \cdot \one\left[\langle \uv_{x_0}, \vecv_{y_0} \rangle + \langle \uv_{x_1}, \vecv_{y_1} \rangle = 0\right] && \text{(matching vectors, $S \cap (-S) = \{0\}$)} \\
+    &= \sum_{y_0, y_1} f(y_0, y_1) \cdot P\left(\gamma^{\langle \uv_{x_0}, \vecv_{y_0} \rangle + \langle \uv_{x_1}, \vecv_{y_1} \rangle}\right) && \text{($P$ is $(S{+}S)$-decoding)} \\
+    &= \sum_{y_0, y_1} f(y_0, y_1) \sum_{j=1}^{k} c_j \, \gamma^{b_j \langle \uv_{x_0}, \vecv_{y_0} \rangle + b_j \langle \uv_{x_1}, \vecv_{y_1} \rangle} && \text{(expand $P$)} \\
+    &= \sum_{j=1}^{k} c_j \left(\sum_{y_0, y_1} f(y_0, y_1) \, \gamma^{\langle b_j \uv_{x_0}, \vecv_{y_0} \rangle + \langle b_j \uv_{x_1}, \vecv_{y_1} \rangle}\right). && \text{(swap the sums)}
+\end{align*}
+Each inner sum can be computed in one streaming pass over the truth
+table of the function~$f$, given the pair of queries $(b_j \uv_{x_0}, b_j \uv_{x_1})$. 
+
+Finally, masking works much in the same way as in Efremenko's PIR: we do not have space to write down the queries $b_j \uv_{x_0}$ and $b_j \uv_{x_1}$, so instead we store them in catalytic registers, masking them with the pre-existing contents $(\tau_0, \tau_1)$ of the catalytic tape. Now, two oracle calls update
+$\tau_0 \gets \tau_0 + b_j \uv_{x_0}$ and
+$\tau_1 \gets \tau_1 + b_j \uv_{x_1}$.
+Each summand picks up the factor
+$\gamma^{\langle \tau_0, \vecv_{y_0} \rangle + \langle \tau_1, \vecv_{y_1} \rangle}$,
+and the analogue of equation~\eqref{eq:mvmasked} reads
+\begin{equation}\label{eq:gadgetmasked}
+\begin{aligned}
+    \gamma^{\langle \tau_0, \vecv_{x_0} \rangle + \langle \tau_1, \vecv_{x_1} \rangle} \cdot f(x_0, x_1)
+    &= \sum_{j=1}^{k} c_j \cdot \ans_j, \\
+    \text{where} \quad \ans_j
+    &= \sum_{y_0, y_1} f(y_0, y_1) \, \gamma^{\langle \tau_0 + b_j \uv_{x_0}, \vecv_{y_0} \rangle + \langle \tau_1 + b_j \uv_{x_1}, \vecv_{y_1} \rangle},
+\end{aligned}
+\end{equation}
+with the same coefficients $c_j$ as in equation~\eqref{eq:mvmasked}. Here, the coefficients $c_j$ are fixed in advance, so the reconstruction is indeed blind as we wanted in~\Cref{sec:connection}. To handle the correction factor of $\gamma^{\langle \tau_0, \vecv_{x_0} \rangle + \langle \tau_1, \vecv_{x_1} \rangle}$, the gadget separately computes this quantity using additional oracle calls and a standard catalytic algorithm for computing inner products (for
+which the oracles must also provide the partner vectors
+$\vecv_{x_b}$; see \cref{sec:tep:step}). In total, the gadget makes
+$O(k)$ oracle calls and keeps $O(\log k)$ bits for bookkeeping, with
+catalytic registers of $O(d \log m)$ bits. For Grolmusz's families over a constant number of primes, $k$ and $m$ are constants and $d = \exp(\tilde O(\ell^{1/t}))$, so once the gadget is made recursively composable (below), these costs yield exactly the algorithm the dictionary predicted: free space $O(h + \ell)$, polynomial time, and catalytic space $\exp(\tilde O(\ell^{1/t}))$, the last row of~\cref{tab:framework}.
+
+\begin{remark}\label{rem:alternative}
+    A natural alternative would avoid the assumption
+$S \cap (-S) = \{0\}$ by decoding each child separately: apply an
+$S$-decoding polynomial to each of the two indicators and multiply,
+at the cost of $k^2$ streaming passes indexed by pairs of
+monomials. This alternative also works for our main result; the benefit is that it only needs an $S$-decoding polynomial rather than an $(S+S)$-decoding polynomial, while the cost is that it requires more recursive calls---$O(k^2)$ to loop independently for each child, rather than the $O(k)$ we achieve with the sumset setup by looping ``in tandem''. These distinctions do not matter for our main result; however, the sumset route is better suited for recovering the $O(\log n \log \log n/\log \log \log n)$ space algorithm of Stoeckl~\cite{Stoeckl} and Goldreich~\cite{Gol24TE}, as we explain at the end of this section;~\cref{rmk:sumproduct} makes the comparison precise.
+\end{remark}
+
+\paragraph{Ensuring recursive composability.}
+One issue remains: to compose the gadget recursively, the registers
+$\tau_0$, $\tau_1$, and $\tau$ must all have the same type, since the
+parent's register serves as a child's register one level up. This is
+currently not the case, as $\tau_0, \tau_1 \in \Z_m^d$ while
+$\tau \in \F$.
+
+At first glance, this may seem like an innocent technicality, but this is actually a serious obstacle. To fix it, we would need a
+commutative ring $\calR$ that simultaneously contains $\Z_m$ (i.e.,
+$\calR$ has characteristic exactly $m$) and also has an $m$th root of
+unity $\gamma$. This prevents $\calR$ from being a finite field;
+however, one could hope to take $\calR$ to be a ring such as
+$\Z_m[X]/(X^m - 1)$, the ring in which matching-vector codes are
+usually presented~\cite{DGY11,Efr09}. However, it turns out that any
+such ring \emph{cannot} have an $A$-decoding polynomial for our set
+$A = S + S$, as the below lemma states. (Here, we are reinterpreting the definition of $A$-decoding polynomials to have outputs in $\calR$ in the natural way.)
+
+\begin{lemma}\label{lem:nodecoder}
+    Let $\calR$ be a commutative ring (with a multiplicative identity element) of characteristic
+    exactly $m \geq 2$, and let $A \subseteq \Z_m$ be a set containing
+    an element whose additive order in $\Z_m$ is a prime power $p^a$ with $a \geq 1$. Then,
+    there do not exist $\gamma \in \calR$ and $P \in \calR[X]$
+    satisfying
+    \[
+        \gamma^m = 1, \qquad P(1) = 1, \qquad
+        P(\gamma^j) = 0 \quad \text{for every } j \in A \backslash \{0\}.
+    \]
+\end{lemma}
+
+We defer the proof to \cref{app:nodecoder}. For $S = S^*_m$, the
+hypothesis of the lemma is met: the residue that is $1$ modulo $p_1$
+and $0$ modulo every other prime factor of $m$ lies in
+$S^*_m \subseteq S + S$ and has additive order $p_1$, a prime. To bypass this issue, we work with an alternate
+definition that gives us the same functionality as an $A$-decoding
+polynomial but additionally has type-consistency baked into it:
+
+\begin{definition}[$A$-decoder]\label{def:adecoderintro}
+    Let $A \subseteq \Z_m$ be a set containing $0$. An
+    \emph{$A$-decoder over $\Z_m$} of sparsity $k$ is a tuple of
+    functions $\varphi_1, \ldots, \varphi_k: \Z_m \to \Z_m$ and elements
+    $b_1, \ldots, b_k \in \Z_m$ such that:
+    \begin{itemize}
+        \item $\sum_{j=1}^{k} \varphi_j(z + a b_j) = 0$ for every $a \in A \backslash \{0\}$ and every $z \in \Z_m$, and
+        \item $\sum_{j=1}^{k} \varphi_j(0) = 1$.
+    \end{itemize}
+\end{definition}
+
+The two conditions above mirror the two defining properties of an
+$A$-decoding polynomial, and setting $\varphi_j(y) = c_j \gamma^y$ recovers
+essentially the guarantees of one---except that these $\varphi_j$ take values
+in $\F$ rather than $\Z_m$. (\cref{lem:decoderequiv} records the exact correspondence with a weakened, ring-valued variant of the definition.) We construct $(S{+}S)$-decoders satisfying the full definition
+over $\Z_m$, with sparsity $3^t$ for $S = S^*_m$, in
+\cref{lem:compositedecoder}. With an $(S{+}S)$-decoder in place of $P$, the gadget
+of the previous paragraph goes through essentially unchanged, now
+with all three registers of type $\Z_m^d$. Instantiated with
+Grolmusz's matching vectors, this yields a \tep algorithm with free
+space $O(h + \ell) = O(\log n)$, catalytic space
+$2^{O(\log^\epsilon n)}$, and $\poly(n)$ runtime (\cref{cor:eps}),
+proving \cref{thm:intro}.
+
+\paragraph{Alternative instantiations matching Cook--Mertz~\cite{CM23} and improvements~\cite{Stoeckl,Gol24TE}.}
+Our framework has a second interesting regime: instead of Grolmusz's
+matching vectors over a product of $t$ primes, we can use a single
+odd prime $p$ together with a denser family of matching vectors whose inner products fall in a larger set $S$.
+This recovers the guarantees of Cook--Mertz~\cite{CM23} and the $\log \log \log n$ factor improvement of Stoeckl~\cite{Stoeckl} and
+Goldreich~\cite{Gol24TE}. We outline this construction below.
+
+To define the matching vectors, recast strings $x \in \zo^\ell$ as
+elements of $[M]^w$, for a coordinate bound $M$ and width $w$ to be
+chosen shortly (the only constraint is that $M^w \geq 2^\ell$). Then define
+\begin{equation}\label{eq:squarevectors}
+    \uv_x = \left(1, x_1, \ldots, x_w, \sum_{j=1}^w x_j^2\right),
+    \qquad
+    \vecv_y = \left(\sum_{j=1}^w y_j^2, -2y_1, \ldots, -2y_w, 1\right),
+\end{equation}
+vectors of dimension $d = w + 2$, so that
+\[
+    \langle \uv_x, \vecv_y \rangle = \sum_{j=1}^{w} (x_j - y_j)^2.
+\]
+As an integer, this score is nonnegative, at most $D := wM^2$, and
+zero exactly when $x = y$. 
+Now choose the modulus $m$ to be a prime in $(2D, 4D)$ and
+view the vectors in $\Z_m$. The inner products lie in the set
+$S = \{0, 1, \ldots, D\} \subseteq \Z_m$, and since $m > 2D$, it follows that $S \cap (-S) = \{0\}$. 
+Here, the decoding is done by the \emph{full-residue} decoder, whose up to $m$ terms annihilate every nonzero residue;~\cref{cor:packedCM} specifies how the interval structure of $S$ motivates this choice, as well as the resulting parameter regime.
+
+Setting parameters, take $M = \ell$ and $w = \Theta(\ell / \log \ell)$.
+Then $D = \poly(\ell)$, so $\log m = O(\log \ell)$, yielding catalytic space $O(d \log m) = O(\ell)$ bits.
+The gadget makes $O(m) = \poly(\ell)$ oracle calls and keeps $O(\log \ell)$ bits for bookkeeping, yielding an algorithm for \tephl with space $O(\ell + h\log \ell) = O(\log n \log \log n)$ and running in time $\poly(\ell^h, 2^\ell) = n^{O(\log \log n)}$, recovering the result of~\cite{CM23} (made precise in~\cref{cor:packedCM}). Note that here, the catalytic space is so small that we are simply regarding it as ordinary free space, so this algorithm does not need to rely on the catalytic space model. In the terms of~\cref{tab:framework}, the low dimension $d = O(\ell/\log\ell)$ is why no catalytic tape is needed, while the decoder's $\poly(\ell)$ sparsity over a $\poly(\ell)$-size prime modulus costs $O(\log\ell)$ bits at each of the $h$ levels and $\poly(\ell)$ recursive calls per node, which is where the super-logarithmic space and super-polynomial time come from.
+
+Finally, we can also adapt our instantiation to recover the improvements of Stoeckl~\cite{Stoeckl} and
+Goldreich~\cite{Gol24TE} that achieved $O(\log n \log \log n/\log \log \log n)$ space. In the space bound above, the two costs are
+unbalanced: the registers cost $O(\ell)$ bits once, while the
+bookkeeping costs $O(\log \ell)$ bits at each of the $h$ levels. The idea of~\cite{Stoeckl,Gol24TE} is to rebalance the two by
+increasing the branching factor of the \tephl instance: group $b$ consecutive levels of the
+tree into a single node of fan-in $2^b$, so that the recursion depth
+drops to $h/b$. Our framework is very compatible with this tweak: instead of requiring $S+S$ to not wrap around, we require $\underbrace{S+\ldots+S}_{2^b\text{ terms}}$ to not wrap around. So we take the prime $m$ to now be $O(2^bD)$ instead of just $O(D)$. As long as
+$2^b \leq \ell$, say, we still have $\log m = O(\log \ell)$, so we still only have $O(\log \ell)$ bits of bookkeeping
+space for each internal node, while we now need $O(2^b)$ catalytic registers of $O(\ell)$ bits each. The total space is thus
+$O(2^b \ell + (h/b) \log \ell)$, up to lower-order terms, and
+optimizing over $b$ recovers the
+$O(\log n \log\log n / \log\log\log n)$ space bound
+of~\cite{Stoeckl,Gol24TE}. We make this precise in
+\cref{sec:blocking}.
+
+Thinking back to~\Cref{rem:alternative}, we emphasize that this last optimization is where the sumset decoding
+route becomes essential. Under the alternative route of multiplying two decoders, every child of an internal node would have its own independent monomial index, so an internal node would need $2^b \cdot O(\log \ell)$ bits of bookkeeping, as opposed to the $O(\log \ell)$ achieved with the sumset route. (\Cref{rmk:sumproduct} makes this precise.)
+
+As summarized in~\cref{tab:framework}, better ingredients translate directly into better algorithms; \cref{cor:betterMV} quantifies what shorter matching-vector families would give.

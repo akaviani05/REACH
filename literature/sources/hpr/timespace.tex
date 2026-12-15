@@ -1,0 +1,71 @@
+\section{Application: New Time-Space-Catalytic Space Tradeoffs}
+\label{sec:timespace}
+
+We present two applications of our tree-evaluation algorithms: time-space tradeoffs in the catalytic model via the reduction of Williams~\cite{Wil25}, and analogous tradeoffs for circuit evaluation via the reduction of Shalunov~\cite{Sha25}.
+
+\subsection{Composing with Space-Bounded Reductions}
+\label{sec:timespace:compose}
+
+The reductions in this section produce tree-evaluation instances of size exponential in the resources of interest, so no algorithm can afford to write one down. Instead, an instance $I$ is \emph{implicitly presented in space $s_P$}: a procedure $P$, given the index of a bit of $I$, outputs that bit using $O(s_P)$ bits of workspace and $2^{O(s_P)}$ time. Our algorithms run on such instances by the standard method of emulative composition~\cite[Lemma 5.2]{Gol08} (see also~\cite[Proposition 3.3]{PT25}): whenever the algorithm reads a bit of its input, run $P$ to compute that bit. This adds $O(s_P)$ bits of workspace and multiplies the running time by $2^{O(s_P)}$; the index of the bit read is held by the algorithm itself, whose space bounds already account for input addressing (\cref{sec:gadgettofull}). Since $P$ runs in ordinary workspace and never touches the catalytic tape, the catalytic guarantees of our algorithms are unaffected, and the root value they compute may be kept in an $O(\ell)$-bit buffer instead of being written to the output tape.
+
+\subsection{The Reduction of Williams}
+\label{sec:timespace:williams}
+
+We now state the reduction of Williams~\cite{Wil25} from time-bounded computation to tree evaluation. Note that the simulation of~\cite{Wil25} does \emph{not} reduce a computation to a single tree-evaluation instance, since we cannot compute the pattern of tape head movements in advance. Instead it produces a sequence of TEP instances, where each candidate pattern $\sigma$ yields an (implicitly represented) instance that either computes the answer or declares failure at the root. Since $t$ need not be time-constructible, he also enumerates candidate time bounds $T$. His construction gives the following.
+
+\begin{theorem}[{\cite[Section 3.2]{Wil25}}]\label{thm:Wil}
+    Let $M$ be a multitape Turing machine deciding a language $L$ in time $t(n) \geq n$, and let $b(T)$ be computable from $T$ in space $O(\log T)$. There are constants $r = r(M) \geq 2$ and $c = c(M)$ such that the following holds on every input $x \in \zo^n$. For every $T \geq n$ with $\log T \leq b(T) \leq T$ and every $\sigma \in \zo^{\leq cT/b(T)}$, there is a $\mathsf{TreeEval}_{h,\ell,r}$ instance $I_{x,T,\sigma}$, with $h := \lceil cT/b(T)\rceil$ and $\ell := \lceil c\, b(T)\rceil$, implicitly presented in space $O(T/b(T) + b(T))$ given $(x, T, \sigma)$, whose root value is either a designated string $\bot$, signaling failure (in particular whenever the simulated computation has not halted within $T$ steps), or else contains a designated \emph{verdict bit}, such that:
+    \begin{enumerate}
+        \item if $T \geq t(n)$, then for at least one $\sigma$ the root value of $I_{x,T,\sigma}$ is not $\bot$; and
+        \item whenever the root value of $I_{x,T,\sigma}$ is not $\bot$, its verdict bit equals $L(x)$.
+    \end{enumerate}
+\end{theorem}
+
+Combining the reduction with our catalytic algorithms yields the tradeoffs. The first recovers the parameters announced in the introduction.
+
+\begin{corollary}\label{cor:TS}
+    Let $L$ be decided by a multitape Turing machine in time $t(n) \geq n$. For every $\epsilon > 0$,
+    \[
+    L \in \CT{2^{O(t^{\epsilon})}}{O(\sqrt{t}\,)}{2^{O(\sqrt{t}\,)}},
+    \]
+    which is \cref{cor:TSintro}.
+\end{corollary}
+\begin{proof}
+    Apply~\cref{thm:Wil} with $b(T) := \lceil \sqrt{T}\,\rceil$, which satisfies $\log T \leq b(T) \leq T$ for $T \geq 16$; the finitely many inputs with $n < 16$ are decided trivially. The algorithm enumerates $T = n, n+1, \ldots$ and, for each $T$, the strings $\sigma \in \zo^{\leq cT/b(T)}$ in lexicographic order, holding $T$ and $\sigma$ in $O(\log T + T/b(T)) = O(\sqrt T)$ bits of free space. For each pair, the instance $I_{x,T,\sigma}$ has $h, \ell = O(\sqrt T)$ and constant fan-in $r$, and is implicitly presented in space $O(\sqrt T)$; composing its presentation with~\cref{lem:fanintwo} implicitly presents, still in space $O(\sqrt T)$, a binary $\mathsf{TreeEval}_{h', \ell'}$ instance with $h', \ell' = O(\sqrt T)$ whose root value is that of $I_{x,T,\sigma}$ padded with zeros. Run the algorithm of~\cref{cor:eps}, with its parameter set to $\min(1, 2\epsilon)$, on this instance by emulative composition, capturing the root value in a workspace buffer; its first $\ell$ bits are the root value of $I_{x,T,\sigma}$ and the rest are zeros, by~\cref{lem:fanintwo}. If those $\ell$ bits are $\bot$, move on to the next pair; otherwise output the verdict bit and halt. By property 1 of~\cref{thm:Wil}, the algorithm halts by the time $T$ reaches $t(n)$, and by property 2 its output is $L(x)$.
+
+    Resources: every $T$ considered is at most $t = t(n)$. The free space is $O(\sqrt{t})$ for $T$, $\sigma$, the presentations, and the parameter computations, plus $O(\ell' + h') = O(\sqrt t)$ from~\cref{cor:eps}. The catalytic space is $\exp(O(\ell'^{\min(1, 2\epsilon)})) = 2^{O(t^{\epsilon})}$; the tape is restored at the end of each run, so a single tape serves every iteration and ends in its initial state. The time is at most $t \cdot 2^{O(\sqrt t)} = 2^{O(\sqrt t)}$ iterations, each costing $\poly(2^{\ell' + h'}) \cdot 2^{O(\sqrt t)} = 2^{O(\sqrt t)}$ by emulative composition.
+\end{proof}
+
+Optimizing the block length against the free space of~\cref{cor:sqrt} instead gives a sharper catalytic-space bound, at the cost of requiring more free space (albeit still less than that of~\cite{Wil25}).
+
+\begin{corollary}\label{cor:TSsqrt}
+    Let $L$ be decided by a multitape Turing machine in time $t(n) \geq n$. Then
+    \[
+    L \in \CT{\exp(\exp(O(\sqrt{\log t})))}{O\big(\sqrt{t}\,(\log t)^{1/4}\sqrt{\log\log t}\,\big)}{2^{O(\sqrt{t}\,(\log t)^{1/4}\sqrt{\log\log t}\,)}}.
+    \]
+\end{corollary}
+\begin{proof}
+    Repeat the proof of~\cref{cor:TS} with $b(T) := \lceil \sqrt{T}\,(\log T)^{1/4}(\log\log T)^{1/2}\rceil$ and~\cref{cor:sqrt} in place of~\cref{cor:eps}; the guard of~\cref{cor:sqrt} holds because $\ell' = \Theta(b(T))$ exceeds any absolute constant once $n$ is large enough, and smaller inputs are decided trivially. Fix a guess $T \leq t$ and write $b := b(T)$. Since $\log \ell' = \Theta(\log T)$ and $\log\log \ell' = \Theta(\log\log T)$, the free space is
+    \begin{align*}
+    &O\big(T/b + b\big) + O\big(\ell' + h'\sqrt{\log \ell'}\,\log\log \ell'\big) \\
+    &\quad = O\big(b + (T/b)\sqrt{\log T}\,\log\log T\big) && \text{($\ell' = \Theta(b)$, $h' = O(T/b)$, $T/b \leq b$)} \\
+    &\quad = O\big(\sqrt{T}\,(\log T)^{1/4}\sqrt{\log\log T}\,\big), && \text{(the two terms balance at the chosen $b$)}
+    \end{align*}
+    which is at most the displayed bound since $T \leq t$. The catalytic space is $\exp(\exp(O(\sqrt{\log \ell'}))) = \exp(\exp(O(\sqrt{\log t})))$. For each $T$ there are $2^{O(T/b)}$ iterations, each costing $\poly(2^{\ell' + h'\sqrt{\log \ell'}}) \cdot 2^{O(b)}$; since $h'\sqrt{\log \ell'} = O((T/b)\sqrt{\log T}) = O(b/\log\log T)$, each iteration is $2^{O(b)}$, and summing over the at most $t$ guesses gives the displayed time.
+\end{proof}
+
+\subsection{Circuit Evaluation}
+\label{sec:timespace:circuit}
+
+Shalunov~\cite{Sha25} subsequently gave a direct reduction from circuit evaluation to tree evaluation (and in this case, the reduction produces a single TEP instance that is guaranteed to correctly encode the circuit, so no enumeration is required).
+
+\begin{theorem}[{\cite[Theorem 4.1 and Lemma 2.3]{Sha25}}]\label{thm:Sha}
+    There is a constant $c$ such that the following holds. Let $C$ be a circuit with $S$ gates (described by $O(S\log S)$ bits), let $x \in \zo^{\leq S}$ be an input to $C$, and let $b \in [2, S]$. Then there is a binary $\mathsf{TreeEval}_{h,\ell,2}$ instance with $h \leq c\,S/b$ and $\ell = b$, implicitly presented from $(C, x)$ in space $O(b + \log^2 S)$, a designated bit of whose root value equals $C(x)$. (The reduction of~\cite[Theorem 4.1]{Sha25} presents the instance in space $O(b + \log S)$ from a topologically sorted circuit with its input substituted in; the $O(\log^2 S)$ accounts for bringing an arbitrary pair $(C,x)$ into that form, per~\cite[Lemma 2.3]{Sha25}.)
+\end{theorem}
+
+\begin{corollary}\label{cor:circuit}
+    For any $\epsilon>0$, size-$S$ circuit evaluation can be decided in $O(\sqrt{S})$ free space, $2^{O(S^\epsilon)}$ catalytic space, and $2^{O(\sqrt{S})}$ time.
+\end{corollary}
+\begin{proof}
+    Apply~\cref{thm:Sha} with $b := \lceil \sqrt S\,\rceil$ and run the algorithm of~\cref{cor:eps}, with parameter $\min(1, 2\epsilon)$, on the implicitly presented instance by emulative composition; output the designated bit of the root value. The free space is $O(b + \log^2 S) + O(\ell + h) = O(\sqrt S)$; the catalytic space is $\exp(O(\ell^{\min(1,2\epsilon)})) = 2^{O(S^{\epsilon})}$; the time is $\poly(2^{\ell+h}) \cdot 2^{O(\sqrt S)} = 2^{O(\sqrt S)}$.
+\end{proof}

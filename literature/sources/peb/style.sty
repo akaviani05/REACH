@@ -1,0 +1,182 @@
+\ProvidesPackage{style}
+
+%%%%%%%%%%%%%%%%%%%%%%%
+%%% PACKAGES
+%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,amsfonts,mathtools}
+\usepackage{newpxmath}
+\usepackage{changepage}
+\usepackage{tikz}
+\usepackage{paralist}
+\usepackage[shortlabels]{enumitem}
+  \setlist[itemize]{leftmargin=*}
+  \setlist[enumerate]{leftmargin=*}
+\usepackage[pdfusetitle]{hyperref}
+% \usepackage{xurl}
+% \hypersetup{breaklinks=true}
+\usepackage[capitalize,nameinlink]{cleveref}
+\hypersetup{colorlinks={true},linkcolor={blue},citecolor=red}
+\usepackage[linesnumbered,boxed,noend,noline]{algorithm2e}
+\usepackage{framed}
+\usepackage{algpseudocode}
+\usetikzlibrary{positioning,matrix,calc,arrows,shapes,fit,decorations,angles,quotes}
+\usepackage{thmtools}
+\usepackage{thm-restate}
+\usepackage{tcolorbox}
+\usepackage{csquotes}
+\usepackage{authblk}
+
+\makeatletter
+\newcommand{\customlabel}[2]{%
+   \protected@write \@auxout {}{\string \newlabel {#1}{{#2}{\thepage}{#2}{#1}{}}}%
+   \hypertarget{#1}{#2}%
+}
+\makeatother
+
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%
+%%% COLORS
+%%%%%%%%%%%%%%%%%%%%%%%
+
+\definecolor{shadecolor}{gray}{0.9}
+\newcommand{\red}[1]{\textcolor{BrickRed}{#1}}
+\newcommand{\orange}[1]{\textcolor{BurntOrange}{#1}}
+\newcommand{\green}[1]{\textcolor{OliveGreen}{#1}}
+\newcommand{\blue}[1]{\textcolor{MidnightBlue}{#1}}
+\newcommand{\sky}[1]{\textcolor{SkyBlue}{#1}}
+\newcommand{\gray}[1]{\textcolor{black!60}{#1}}
+
+%%%%%%%%%%%%%%%%%%%%%%%
+%%% MACROS
+%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rk}{\mathsf{rk}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\nul}{\mathsf{nul}}
+\newcommand{\seq}{\subseteq}
+\newcommand{\suq}{\superseteq}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\negl}{\mathrm{negl}}
+\newcommand{\ip}[1]{\left\langle #1 \right\rangle}
+\newcommand{\veca}{\vec{a}}
+\newcommand{\vecx}{\vec{x}}
+\newcommand{\vecy}{\vec{y}}
+\newcommand{\vecz}{\vec{z}}
+\newcommand{\vecw}{\vec{w}}
+\renewcommand{\sp}[1]{{\rm span}\{#1\}}
+\newcommand{\floor}[1]{{\lfloor#1\rfloor}}
+\newcommand{\ceil}[1]{{\lceil#1\rceil}}
+\newcommand{\norm}[1]{{\|#1\|}}
+\newcommand{\abs}[1]{{\left|#1\right|}}
+\newcommand{\Bits}{\{0,1\}}
+\newcommand{\bits}{\Bits}
+\newcommand{\fhat}{\hat{f}}
+\renewcommand{\sp}{\mathsf{span}}
+\newcommand{\ALG}{\mathsf{ALG}}
+\newcommand{\DS}{\mathsf{DS}}
+\newcommand{\codim}{{\mathrm{codim}}}
+\newcommand{\Spec}{{\mathrm{Spec}}}
+\newcommand{\Var}{\mathbf{Var}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\RM}{\sf{RM}}
+\newcommand{\ket}[1]{\left | #1 \right \rangle}
+\newcommand{\bra}[1]{\left \langle #1 \right |}
+\newcommand{\braket}[1]{\left\langle #1 \right\rangle}
+\newcommand{\ketbra}[2]{\ket{#1}\!\!\bra{#2}}
+\newcommand{\proj}[1]{\ketbra{{#1}}{{#1}}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\DeclareMathOperator*{\E}{\mathbb{E}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%
+%%% COMPLEXITY CLASSES
+%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\PClass}{\mathsf{P}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\BPP}{\mathsf{BPP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\IP}{\mathsf{IP}}
+\newcommand{\PSPACE}{\mathsf{PSPACE}}
+\newcommand{\PP}{\mathsf{PP}}
+\newcommand{\QMA}{\mathsf{QMA}}
+\newcommand{\BQP}{\mathsf{BQP}}
+\newcommand{\RE}{\mathsf{RE}}
+\newcommand{\MIP}{\mathsf{MIP}}
+\newcommand{\PCP}{\mathsf{PCP}}
+\newcommand{\CL}{\mathsf{CL}}
+\newcommand{\LClass}{\mathsf{L}}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%
+%%% COMMENTS
+%%%%%%%%%%%%%%%%%%%%%%%
+
+% \newcommand{\vahid}[1]{\textcolor{purple}{\footnotesize[[Vahid: #1]]}}
+% \newcommand{\richard}[1]{\textcolor{blue}{\footnotesize[[Richard: #1]]}}
+
+% \newcommand{\todo}[1]{\textcolor{red}{(TODO: #1)}}
+% \newcommand{\TODO}{\todo}
+% \newcommand{\FIXME}{\textcolor{red}{FIXME}}
+
+
+
+
+\theoremstyle{plain} 
+\newtheorem{mtheorem}{Theorem}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{claim}[theorem]{Claim}
+\newenvironment{solution}[1][\it{Solution}]{\textbf{#1. } }{$\square$}
+
+% biblatex
+\usepackage[backend=biber,
+            style=trad-alpha,
+            sorting=anyt,
+            doi=false,
+            isbn=false,
+            url=false,
+            backref,
+            backrefstyle=three,
+            maxbibnames=20,
+            maxcitenames=2]{biblatex}
+
+\bibliography{refs}
+\DefineBibliographyStrings{english}{%
+  backrefpage = {page},% originally "cited on page"
+  backrefpages = {pages},% originally "cited on pages"
+}
+% Use DOI links in titles
+\newbibmacro{string+doi}[1]{\iffieldundef{doi}{#1}{\href{https://dx.doi.org/\thefield{doi}}{#1}}}
+\DeclareFieldFormat{title}{\usebibmacro{string+doi}{\mkbibemph{#1}}}
+\DeclareFieldFormat[article]{title}{\usebibmacro{string+doi}{\mkbibquote{#1}}}
+\DeclareFieldFormat[incollection]{title}{\usebibmacro{string+doi}{\mkbibquote{#1}}}
+\DeclareFieldFormat[inproceedings]{title}{\usebibmacro{string+doi}{\mkbibquote{#1}}}
+\renewbibmacro{in:}{}

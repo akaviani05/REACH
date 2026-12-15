@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\newcommand{\tw}{\mathbf{tw}}
+\usepackage{dblfloatfix}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with`a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2.2cm,bottom=2.2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+%\usepackage{eucal}
+\usepackage[utf8]{inputenc}
+%\usepackage{amsmath}
+\usepackage{mathrsfs}
+\usepackage{dsfont}
+\usepackage{amsfonts}
+\usepackage{complexity}
+\usepackage{comment}
+%\usepackage[mathcal]{eucal}
+%\usepackage[mathscr]{eucal}
+%\usepackage{mathalfa}
+\usepackage{latexsym}
+\usepackage{amssymb}    
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\input{letterfonts}
+%\input{mycomplexity.sty}
+\input{macros}
+
+\usepackage{babel}
+\usepackage{amsthm}
+\usepackage{thmtools,thm-restate}
+\usepackage{fancyhdr}
+\usepackage{lineno}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{result}[theorem]{Result}
+\newtheorem{fact}[theorem]{Fact}
+
+% Make TOC entries clickable and colored (you can change colors)
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	citecolor=blue,
+	urlcolor=blue,
+	pdftitle={Report},
+	pdfauthor={}
+}
+\usepackage{cleveref}
+
+\begin{document}
+
+\title{Catalytic space-efficient algorithms for Distance and Determinant}
+\author{
+	Srijan Chakraborty \\
+	University of Waterloo \\
+	\texttt{srijan.chakraborty@uwaterloo.ca}
+	\and
+	Samir Datta \\
+	Chennai Mathematical Institute \\
+	\texttt{sdatta@cmi.ac.in}
+	\and
+	Kushagra Shandilya \\
+	Chennai Mathematical Institute \\
+	\texttt{kushagras@cmi.ac.in}
+}
+
+\date{}
+\maketitle
+
+\input{abs}
+\newpage
+
+\input{intro}
+\input{prelims}
+
+\input{BPs}
+
+\input{dist}
+
+\input{walk-poly-det}
+
+\input{millerNaor}
+
+\section{Conclusion}
+We have shown near linear catalytic log space algorithms for determinant computation, planar matchings, and sublinear catalytic logspace algorithms for distances, and bipartite planar graphs. Couple of interesting questions in these lines are:\begin{itemize}
+	\item Can one design sublinear space algorithms that simultaneously run in polynomial time, catalytic or otherwise, for determinant computation.
+	\item Can we have near linear catalytic logspace algorithms for general matchings; note that general matchings have recently been put in $\CL$, \cite{CDKMS}.
+\end{itemize}
+
+\input{ai}
+
+\bibliographystyle{alpha}
+\bibliography{biblio}
+
+\appendix
+\crefalias{section}{appendix}
+
+\input{proof}
+\input{det}
+\input{appMNProof}
+\input{appMN}
+\end{document}
+
+\typeout{get arXiv to do 4 passes: Label(s) may have changed. Rerun}

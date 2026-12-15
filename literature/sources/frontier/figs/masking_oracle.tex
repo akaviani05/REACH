@@ -1,0 +1,126 @@
+\begin{tikzpicture}[
+    >=Stealth,
+    vertex/.style={
+        circle,
+        fill=black,
+        inner sep=0pt,
+        minimum size=4pt
+    },
+    label/.style={
+        font=\ttfamily\large,
+        draw=none
+    },
+    horizontal/.style={
+        -{Stealth[length=2mm]},
+        very thick,
+        %color=blue!70,
+        shorten >=3pt,
+        shorten <=3pt
+    },
+    vertical/.style={
+        -{Stealth[length=2mm]},
+        very thick,
+        %color=red!70,
+        shorten >=3pt,
+        shorten <=3pt
+    },
+    diagonal/.style={
+        -{Stealth[length=2mm]},
+        ultra thick,
+        %color=green!60!black,
+        shorten >=3pt,
+        shorten <=3pt
+    }
+]
+
+% Create vertices
+\foreach \i in {0,1,2,4,5,6} {
+    \foreach \j in {0,...,6} {
+        \node[vertex] (n-\i-\j) at (1*\i, -1-1*\j) {};
+    }
+}
+
+
+\foreach \i in {1,4} {
+    \foreach \j in {0,...,6} {
+        \draw[horizontal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+    \foreach \j in {0,...,5} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j+1\relax);
+    }
+    \foreach \j in {1,...,6} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j-1\relax);
+    }
+}
+
+\foreach \i in {0} {
+    \foreach \j in {0,...,2,6} {
+        \draw[horizontal, thick, dashed] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+    \foreach \j in {0,...,2} {
+        \draw[diagonal, thick, dashed] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j+1\relax);
+    }
+    \foreach \j in {1,...,2,6} {
+        \draw[diagonal, thick, dashed] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j-1\relax);
+    }
+    \foreach \j in {3,4,5} {
+        \draw[horizontal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+    \foreach \j in {3,4,5} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j+1\relax);
+    }
+    \foreach \j in {3,4,5} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j-1\relax);
+    }
+}
+
+\foreach \i in {5} {
+    \foreach \j in {0,4,5,6} {
+        \draw[horizontal, thick, dashed] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+    \foreach \j in {3,4,5} {
+        \draw[diagonal, thick, dashed] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j+1\relax);
+    }
+    \foreach \j in {1,5,6} {
+        \draw[diagonal, thick, dashed] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j-1\relax);
+    }
+    \foreach \j in {1,2,3} {
+        \draw[horizontal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j\relax);
+    }
+    \foreach \j in {0,1,2} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j+1\relax);
+    }
+    \foreach \j in {2,3,4} {
+        \draw[diagonal] (n-\i-\j) -- (n-\the\numexpr\i+1\relax-\the\numexpr\j-1\relax);
+    }
+}
+
+\node at (3,-4) {\Huge $\cdots$};
+
+\draw[
+  decorate,
+  decoration={brace, amplitude=8pt, raise=2pt}
+]
+  (-0.7,-6) -- (-0.7,-4)
+  node[midway, left=10pt] {$\hclass$};
+
+\draw[
+  decorate,
+  decoration={brace, amplitude=8pt, raise=2pt}
+]
+  (6.8,-2) -- (6.8,-4)
+  node[midway, right=10pt] {$\hclass$};
+
+\draw[
+  decorate,
+  decoration={brace, amplitude=8pt, raise=2pt}
+]
+  (8.1,-1) -- (8.1,-7)
+  node[midway, right=10pt] {$h$};
+
+\node[above=1pt] at (n-0-0) {$\lin$};
+\node[above=1pt] at (n-6-0) {$\lout$};
+\node[left=3pt] at (n-0-3) {$\iin$};
+\node[right=3pt] at (n-6-1) {$\iout$};
+
+\end{tikzpicture}

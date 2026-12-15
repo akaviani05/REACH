@@ -1,0 +1,154 @@
+\NeedsTeXFormat{LaTeX2e}
+\usepackage[left=1in, right=1in, top=1in, bottom=1in]{geometry}
+
+\RequirePackage[linesnumbered,noline,ruled]{algorithm2e} \DontPrintSemicolon
+\RequirePackage{amsmath}
+\RequirePackage{amsthm}
+\RequirePackage{amssymb}
+\RequirePackage{float}
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{thm-restate}
+
+\usepackage[hidelinks]{hyperref}  % Works best if loaded near last, since it redefines many commands.
+\usepackage{bookmark}  % The scrartcl class wants us to use this package if we use hyperref.
+
+\usetikzlibrary{arrows.meta}
+
+% Complexity class.
+\newcommand{\Cl}[1]{\mathsf{#1}}
+
+\newcommand{\Zo}{\{0,1\}}
+
+\newcommand{\BPL}{\Cl{BPL}}
+\newcommand{\BPSPACE}[1]{\Cl{BPSPACE}[#1]}
+\newcommand{\CL}{\Cl{CL}}
+\newcommand{\CLP}{\Cl{CLP}}
+\DeclareMathOperator{\CSPACE}{ \Cl{CSPACE} }
+\newcommand{\CTISP}[2]{ \Cl{CTISP}[ #1, #2 ] }
+\DeclareMathOperator{\NL}{ \Cl{NL} }
+\DeclareMathOperator{\DET}{ \Cl{DET} }
+\newcommand{\Ptm}{\Cl{P}}
+\DeclareMathOperator{\TC}{ \Cl{TC} }
+\DeclareMathOperator{\polylog}{polylog}
+
+\newcommand{\DIn}{\operatorname{d_{\mathrm{in}}}}
+\newcommand{\DOut}{\operatorname{d_{\mathrm{out}}}}
+
+\newcommand{\Fwd}{\textnormal{\textbf{forward}}}
+\newcommand{\Rev}{\textnormal{\textbf{reverse}}}
+
+\newcommand{\NVisit}{ n_{ \mathrm{visit} } }
+\newcommand{\NReach}{ n_{ \mathrm{reach} } }
+\newcommand{\PAccept}{ p_{ \mathrm{accept} } }
+\newcommand{\QAccept}{ q_{ \mathrm{accept} } }
+\newcommand{\QReject}{ q_{ \mathrm{reject} } }
+
+\newcommand{\NumVisits}{ c }
+
+\DeclareMathOperator{\Index}{index}
+\DeclareMathOperator{\Poly}{poly}
+\DeclareMathOperator{\Polylog}{polylog}
+
+% Destruct TM configuration
+\DeclareMathOperator{\State}{state}
+\DeclareMathOperator{\InputHead}{input\_head}
+\DeclareMathOperator{\WorkHead}{work\_head}
+\DeclareMathOperator{\WorkTape}{work\_tape}
+
+\newcommand{\Alg}[1]{ \textnormal{\textsc{#1}} }
+\DeclareMathOperator{\AlgStationary}{ \Alg{walk\_stationary} }
+\DeclareMathOperator{\AlgWalk}{ \Alg{walk} }
+\DeclareMathOperator{\AlgWalkOnce}{ \Alg{walk\_once} }
+\DeclareMathOperator{\Step}{\Alg{step}}
+
+\newcommand{\Todo}[1]{\textcolor{red}{TODO\if\relax\detokenize{#1}\relax\else: #1\fi}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}[theorem]{Fact}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\tikzset{
+	inactive configuration/.style={circle,draw,minimum size=22pt},
+	active configuration/.style={inactive configuration,blue,very thick},
+	inactive edge/.style={->},
+	active edge/.style={-Stealth,blue,ultra thick},
+	frontier edge/.style={->,green!50!black,very thick},
+	stvert/.style={draw},
+	stedge/.style={->}
+}
+
+\newif\ifcomments
+\commentsfalse
+
+\ifcomments
+\newcommand{\james}[1]{{\color{blue} #1 --James}}
+\newcommand{\ted}[1]{{\color{red} #1 --Ted}}
+\newcommand{\unfinished}[1]{\color{orange}{Unfinished: #1}}
+\else
+\newcommand{\james}[1]{}
+\newcommand{\ted}[1]{}
+\newcommand{\unfinished}[1]{}
+\fi
+
+\newcommand{\N}{\mathbf{N}}
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\Z}{\mathbf{Z}}
+% \newcommand{\vs}{v_s}
+% \newcommand{\vt}{v_t}
+\newcommand{\zo}{\{0,1\}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\la}{\leftarrow}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tO}{\widetilde{O}}
+
+
+\newcommand{\emphdef}{\emph}
+%CLEVERREF
+\RequirePackage[capitalize,nameinlink]{cleveref}
+\crefname{figure}{Figure}{Figures}
+\crefname{fact}{Fact}{Facts}
+\crefname{claim}{Claim}{Claims}
+\crefname{line}{line}{lines}
+
+% s-t connectivity diagram
+\newcommand{\STColourA}[1]{#1}  % black
+\newcommand{\STColourB}[1]{\textcolor{orange!70!black}{#1}}
+\newcommand{\STColourC}[1]{\textcolor{green!30!black}{#1}}
+\newcommand{\STColourD}[1]{\textcolor{blue}{#1}}
+\newcommand{\STColourE}[1]{\textcolor{purple}{#1}}
+\newcommand{\STFormatOne}[1]{\textcolor{red}{\mathbf{#1}}}
+\newcommand{\STConnFigure}[2]{%
+\begin{tikzpicture}[baseline=(2)]
+\path
+  +(0.5,1.5) node (00) [stvert] {\( \STColourA{ \tau_0 } \if #1T \STFormatOne{ +1 } \fi \)}
+  +(0.5,-1.5) node (01) [stvert] {\( \STColourB{ \tau_1 } \)}
+  +(\if #2T 3 \else 2.5 \fi,1.5) node (10) [stvert] {\( \STColourC{ \tau_2 } \if #2T + \STColourA{ \tau_0 } \if #1T \STFormatOne{ +1 } \fi \fi \)}
+  +(\if #2T 3 \else 2.5 \fi,-1.5) node (11) [stvert] {\( \STColourD{ \tau_3 } \if #2T + \STColourA{ \tau_0 } + \STColourB{ \tau_1 } \if #1T \STFormatOne{ +1 } \fi \fi \)}
+  +(\if #2T 6 \else 4 \fi,0) node (2) [stvert] {\( \STColourE{ \tau_4 } \if #2T + \STColourA{ 2 \tau_0 } + \STColourB{ \tau_1 } + \STColourC{ \tau_2 } \if #1T \STFormatOne{ +2 } \fi \fi \)}
+  +(0.5,2) node {\( s \)}
+  +(\if #2T 6 \else 4 \fi,0.5) node {\( t \)}
+  (00) edge [stedge] node [above,font=\scriptsize] {\( \if #2T \STColourA{ \tau_0 } \if #1T \STFormatOne{ +1 } \fi \fi \)} (10)
+  (00) edge [stedge] node [above,sloped,font=\scriptsize] {\( \if #2T \STColourA{ \tau_0 } \if #1T \STFormatOne{ +1 } \fi \fi \)} (11)
+  (01) edge [stedge] node [above,font=\scriptsize] {\( \if #2T \STColourB{ \tau_1 } \fi \)} (11)
+  (10) edge [stedge] node [above,sloped,font=\scriptsize] {\( \if #2T \STColourA{ \tau_0 } + \STColourC{ \tau_2 } \if #1T \STFormatOne{ +1 } \fi \fi \)} (2)
+  (11) edge [stedge] node [above,pos=0.35,sloped,font=\scriptsize] {\( \if #2T \STColourD{ \tau_3 } + \STColourA{ \tau_0 } + \STColourB{ \tau_1 } \if #1T \STFormatOne{ +1 } \fi \fi \)} (2);
+\end{tikzpicture}%
+}
+\newcommand{\GiantDownArrow}{%
+\begin{tikzpicture}
+\path (0,0) edge [arrows={-Stealth[width=15pt]},double distance=5pt] (0,-1);
+\end{tikzpicture}%
+}
+
+\newcommand{\lp}{\textsc{layerPush}}
+\newcommand{\rp}{\textsc{revLayerPush}}
+\newcommand{\is}{\textsc{incStart}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cR}{\mathcal{R}}

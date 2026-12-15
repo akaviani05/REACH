@@ -1,0 +1,83 @@
+\section{The determinant and Pfaffian as the coefficient of a polynomial}
+\subsection{Determinant}\label{app:det}
+Newton's identities give us a way to compute elementary symmetric polynomials from power sums and vice-versa.
+Let $x_1, \dots, x_n$ be variables, denote for $k \geq 1$ by $p_k(x_1, \dots, x_n)$ the $k$-th power sum:
+\[
+	p_k(x_1, \dots, x_n) = \sum_{i=1}^n x_i^k = x_1^k + \dots + x_n^k,
+\]
+and for $k \geq 0$ denote by $e_k(x_1, \dots, x_n)$ the elementary symmetric polynomial, that is, the sum of all distinct products of $k$ distinct variables, so
+\begin{align*}
+	e_0(x_1, \dots, x_n) & = 1,                                  \\
+	e_1(x_1, \dots, x_n) & = x_1 + x_2 + \dots + x_n,            \\
+	e_2(x_1, \dots, x_n) & = \sum_{1 \leq i < j \leq n} x_i x_j, \\
+	                     & \vdots                                \\
+	e_n(x_1, \dots, x_n) & = x_1 x_2 \cdots x_n,                 \\
+	e_k(x_1, \dots, x_n) & = 0, \quad \text{for } k > n.
+\end{align*}
+
+
+Let $\lambda_1, \dots, \lambda_n$ be the eigenvalues of the matrix $A$. We know that sum of eigenvalues of a matrix is equal to its trace and eigenvalues of $A^\ell$ are the eigenvalues of $A$ raised to the power $\ell$, for more details refer to any standard linear algebra textbook.
+
+Then from the above two facts, we get $\operatorname{tr}(A^\ell) \equiv \sum_{i=1}^{n}\lambda_i^\ell \pmod{q}$, which we can compute using the matrix powering algorithm from \ref{thm:apow}. Thus $\sum_{i=1}^{n}\lambda_i^\ell$, for $1 \leq \ell \leq n$, are our power sums and from these we will compute the $n^{th}$ elementary symmetric polynomial $\prod_{i=1}^{n} \lambda_i$, which is equal to the determinant of the matrix $A$.
+
+
+The ordinary generating function of the elementary symmetric polynomials is
+\[
+	E(t):=\sum_{j=0}^n e_j(\lambda_1,\ldots,\lambda_n)t^j
+	=\prod_{i=1}^n(1+\lambda_i t)
+	=\det(I+tA).
+\]
+
+Taking logarithms as formal power series gives
+(see Stanley~\cite[Chapter 7, Equation~(7.23)]{Stanley99ec2})
+$$\log E(t)
+	= \sum_{i=1}^n \log(1+\lambda_i t)
+	= \sum_{i=1}^n \sum_{k\geq 1}(-1)^{k+1}\frac{\lambda_i^k t^k}{k}
+	= \sum_{k\geq 1}(-1)^{k+1}\frac{p_k}{k}t^k .$$
+Hence we have,
+$$
+	\det(I+tA)=
+	\exp\left(\sum_{k\geq 1}(-1)^{k+1}\frac{\operatorname{tr}(A^k)}{k}t^k\right).
+$$
+Since $\det(I+tA)$ has degree at most $n$, the coefficient of $t^n$ is obtained from the truncation modulo $t^{n+1}$, thus yielding \cref{eq:det}.
+
+\subsection{Pfaffian}\label{app:pfaff}
+Fix the $2\times 2$ matrix:
+$$
+	J_2=\begin{pmatrix}0&1\\-1&0\end{pmatrix}
+$$
+and $J$ be a block diagonal matrix of size $n \times n$ as
+$
+	J=\operatorname{diag}(J_2,\ldots,J_2).
+$
+We have
+$
+	\pf(J)=1, \det(J)=1$ and $J^{-1}=-J.
+$
+
+Consider
+$
+	Q(t)=\pf(J+tA),
+$
+which is valid since the matrix $J+tA$ is skew symmetric too. Every term in a Pfaffian is a product of \(m\) matrix entries. Therefore \(Q(t)\) has degree at most \(m\), and choosing the \(tA\) contribution from every factor gives $[t^m]Q(t)=\pf(A)$.
+
+By Cayley's theorem
+$
+	Q(t)^2=\det(J+tA).
+$
+Set $B=J^{-1}A=-JA$. Then we have
+$$
+	Q(t)^2=\det J\cdot\det(I+tB)=\det(I+tB).
+$$
+
+Since $Q(0) = \pf(J) = 1$, it is the unique formal square root with constant term $1$, thus we have
+$$
+	Q(t)=\sqrt{\det(I+tB)}.
+$$
+
+From the determinant identity we derived in the previous section, we get
+$$
+	\sqrt{\det(I+tB)}=
+	\exp\left(\frac{1}{2} \cdot \sum_{k\geq 1}(-1)^{k+1}\frac{\operatorname{tr}(B^k)}{k}t^k\right)
+$$
+and consequently we get \cref{eq:pfaff}.

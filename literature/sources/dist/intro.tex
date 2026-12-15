@@ -1,0 +1,112 @@
+\section{Introduction}
+Achieving a logspace bound for various problems is the gold standard in
+space bounded computation -- achieved in particular for (undirected) connectivity
+by Reingold's breakthrough result \cite{Reingold08}. From a reduction to connectivity, this carried
+over to a plethora of problems like planarity testing \cite{AM04,DP},
+bounded treewidth decomposition and MSO evaluation therein \cite{EJT},
+planar, bounded genus and bounded treewidth isomorphism \cite{DLNTW,EK,ES}.
+However for problems that were not provably or even believably
+in Logspace such as reachability, the problem of giving a good deterministic
+space bounded characterization persisted.
+
+Of course, Savitch's theorem could squeeze
+reachability into polylogarithmic space but at the expense of quasipolynomial
+running time. Rather than compromise on polynomial time, there were attempts
+to limit the non-determinism by considering
+unambiguous computation and Reinhardt-Allender \cite{RA} were able to prove
+that Reachability is in fact in unambiguous logspace if only at the expense of
+non-uniformity. Bourke et al \cite{BTV}
+were even able to get rid of
+the non-uniformity for planar reachability. However non-deterministc computation
+even if unambiguous is not quite deterministic.
+
+This clarified what was
+required: a polynomial time, deterministic algorithm that worked in low space.
+Barnes et al \cite{BBRS} achieved a deterministic
+sublinear space algorithm for reachability, that was simultaneously polynomial time bounded.
+Here the matters rested for a long time.
+
+
+Then in a master stroke, building upon an old idea of Ben-Or \& Cleve \cite{BC}, Buhrman et al \cite{BCKLS} introduced the class $\CL$. The idea was to catalyse Logspace with
+the use of a large \emph{filled} space that had to be restored to its original
+contents before the algorithm terminated. Suddenly we were back in the domain
+of deterministic space computation, more so when Kouck\'y et al. \cite{KMPS}
+proved that adding non-determinism or randomization to this model does not
+make it more powerful. In the original paper itself it was shown that not only
+reachability but a significant part of linear algebra and in fact, all of $\TC^1$ are in
+$\CL$.
+
+The one flip side of the great power of the class $\CL$ is that it isn't
+even known to be polynomially bounded on all inputs i.e. inside $\P$. However
+Buhrman et al \cite{BCKLS} were able to prove a $\ZPP$ bound by viewing $\CL$ as a
+probabilistic class which is polynomial time bounded in the expectation.
+
+Soon catalytic logspace was populated with problems that had long defied being
+classified
+as deterministically parallelisable -- the prominent examples being
+bipartite matching , linear matroid intersection\footnote{The recent breakthrough of Chatterjee et al \cite{CGGRT26} puts Bipartite Matching and Linear matroid intersection in $\NC$.} and even
+general matching \cite{AM,AAV26,CDKMS}. Surprisingly these bound were simultaneously
+polynomially bounded i.e. in $\CLP$.
+
+Having achieved $\CLP$, a sceptic would tend to believe that this was where the
+story ended.
+However, soon enough, contrary to this scepticism the efforts to save
+catalytic space
+for $\CLP$ problems emerged.
+A prominent example is the
+$O(\log^2{n})$ bound on catalytic space simultaneous with logarithmic workspace
+and polynomial time, for $\BPL$ given by Pyne in \cite{Pyne}. Notice that this
+catalytically achieved the upper bound of $\SC^2$ proved by Nisan on $\BPL$
+\cite{Nis94}.
+
+A similar bound on reachability would be the natural next step. Preliminary
+efforts mimicking Pyne \cite{Pyne} were made in Arvind et al \cite{ACD} using unambiguity to
+give a tradeoff between space and catalytic space, which was catalytically
+retracing the footsteps of Reinhardt-Allender \cite{RA}.
+In the deterministic setting, this effort
+is stymied at the outset by the difficulty in improving the space bound of
+reachability beyond the Barnes et al \cite{BBRS} bound of slightly
+sublinear, $\frac{n}{2^{\Theta(\sqrt{\log{n}})}}$, along with simultaneous
+polynomial time even in the non-catalytic setting. Yet, after initial
+catalytic space versus time tradeoff results by Cook \& Pyne \cite{CP} and
+space versus catalytic space tradeoff results by Edenhofer \cite{Edenhofer} the
+effort culminates in the frontier paper of Chmel et al \cite{CDKMR} that achieves the
+Barnes et al \cite{BBRS} space versus time tradeoff catalytically i.e. works in sublinear
+catalytic space while simultaneously using logarithmic workspace and
+polynomial time.
+
+This is where our results enter the fray. We show that not only reachability
+but also iterated matrix product of $n$ matrices each of dimension $n$
+(this was implicit in \cite{BCKLS}), directed distance in $n$ vertex graphs
+and even the determinant of an $n \times n$ matrix can be computed in
+near linear $\CLP$ i.e. catalytic logspace using $O(n\log^{O(1)}{n})$ space and
+simultaneous polynomial time -- in fact we show a trade off result between workspace and catalytic space, similar to \cite{Edenhofer}.
+
+We then go on to show that distance in $n$ vertex, polynomially bounded edge weighted graphs can be computed in
+sublinear $\CLP$ i.e.  $n/2^{\sqrt{\log{n}}}$ catalytic space with simultaneous
+logarithmic workspace and polynomial time. Even without catalytic
+space, as far as we are aware this is the first sublinear space bound for
+weighted distance while staying in polynomial time. Any improvements to this
+bound on distance would naturally yield corresponding improvements for
+reachability.
+
+For the determinant result our techniques build on Cook-Pyne \cite{CP} along with
+an identity that relates the generating function of elementary symmetric
+polynomials to the power polynomials
+along with polynomial interpolation from Hesse et al \cite{HAB}. For the distance result
+we build on the frontiers paper Chmel et al \cite{CDKMR} and combine it with an IMM$_n$
+tradeoff \emph{a la} Edenhofer \cite{Edenhofer}.
+
+We also exhibit two matching applications of our results.
+The first is search and decision for planar perfect matchings in near linear $\CLP$,
+as a consequence of being able to compute the
+Pfaffian (analogous to determinant computation) in near linear $\CLP$.
+The applications combine our
+main results with techniques from various sources \cite{Kastelyn,MSV,ACD}.
+The second is for the restriction to planar bipartite graphs, we can further improve the decision and search for perfect matching to sub linear $\CLP$ which uses a technique from Miller-Naor\cite{MN}.
+
+\input{proofIdea}
+
+\subsection{Organization}
+We start with preliminaries in \Cref{sec:prelims}. We establish space-space tradeoff results for matrix powering and branching program in \Cref{sec:mpbp}. Using these results we prove weighted distance in sublinear $\CLP$ in \Cref{sec:subd}. In \Cref{sec:app}, we give applications concerning determinant and matchings in graphs. Some of the proofs in \Cref{sec:mpbp,sec:subd,sec:app} have been moved to the Appendix.
+

@@ -1,0 +1,2129 @@
+                                                        Catalytic Tree Evaluation from Matching Vectors
+                                                           Alexandra Henzinger∗                  Edward Pyne†               Seyoon Ragavan‡
+                                                              MIT, Stanford                         MIT                          MIT
+
+                                                                                          November 10, 2026
+arXiv:2602.14320v3 [cs.DS] 8 Nov 2026
+
+
+
+
+                                                                                                  Abstract
+                                                   We give new algorithms for tree evaluation (S. Cook et al. TOCT 2012) in the catalytic-computing
+                                               model (Buhrman et al. STOC 2014). Two existing approaches aim to solve tree evaluation (TreeEval) in
+                                               low space: on the one hand, J. Cook and Mertz (STOC 2024) give an algorithm for TreeEval running in
+                                               super-logarithmic space 𝑂(log 𝑛 log log 𝑛) and super-polynomial time 𝑛𝑂(log log 𝑛) . On the other hand,
+                                               an earlier algorithm of J. Cook and Mertz (STOC 2020), run on a catalytic tape, solves TreeEval in
+                                                                                                                               √
+                                               logarithmic 𝑂(log 𝑛) free space and polynomial time, but with polynomial 𝑂( 𝑛) catalytic space.
+                                                   We show that the latter result can be improved. We give a catalytic algorithm for TreeEval with
+                                                                                                                                 𝜀
+                                               logarithmic 𝑂(log 𝑛) free space, polynomial runtime, and subpolynomial 2𝑂(log 𝑛) catalytic space (for
+                                               any 𝜀 > 0). Our result also implies an improved simulation of time by catalytic space, via the reduction
+                                               of Williams (STOC 2025).
+                                                   Our TreeEval algorithm comes from a framework, inspired by private information retrieval, that
+                                               generically reduces tree evaluation to two combinatorial objects: matching-vector families and decoders
+                                               (a new object we define that closely resembles decoding polynomials). These ingredients’ parameters
+                                               directly govern an algorithm’s resources: the vectors’ dimension determines its catalytic space, and the
+                                               decoder’s sparsity determines its free space and runtime. In addition to enabling our new algorithm,
+                                               this framework explains existing tradeoffs, for example why the Cook–Mertz algorithm needs super-
+                                               logarithmic space but no catalytic tape. It also lets better matching-vector families or decoders plug in
+                                               directly to give better algorithms.
+
+
+
+
+                                            ∗
+                                              Email: amh@cs.stanford.edu. Supported by the NSF Graduate Research Fellowship under Grant No. 2141064, a MIT
+                                        EECS Great Educators fellowship, gifts from Apple, Google, and Meta, and NSF CNS-2054869.
+                                           †
+                                              Email: epyne@mit.edu. Supported by the NSF Graduate Research Fellowship.
+                                           ‡
+                                              Email: sragavan@mit.edu. Supported by Amazon Research Awards and NSF CNS-2534400, and in part by Jane Street.
+                                        SR’s access to ChatGPT Pro was supported by the UK AISI alignment project and the Simons Institute for the Theory of Computing,
+                                        and his access to Claude Max was supported by Jane Street.
+Contents
+1 Introduction                                                                                                1
+  1.1 Related Work . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    3
+  1.2 Open Questions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+
+2 Technical Overview                                                                                          4
+  2.1 Tree Evaluation and the Cook–Mertz Algorithm . . . . . . . . . . . . . . . . . . . . . . . .            4
+  2.2 This Work: A Connection between TreeEval and Private Information Retrieval . . . . . . .                7
+  2.3 Adapting Matching-Vector PIR to TreeEval . . . . . . . . . . . . . . . . . . . . . . . . . . .          9
+
+3 Preliminaries                                                                                              14
+  3.1 The Catalytic-Space Model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      14
+  3.2 Existing Algorithms for Tree Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . .        15
+  3.3 Matching Vector Families . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     16
+  3.4 𝐴-Decoders . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   18
+
+4 Main Result: Catalytic Tree Evaluation from Matching Vectors                                               21
+  4.1 Recursive Step: One Level of Tree Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . .       22
+  4.2 Proof of Theorem 4.4 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     23
+  4.3 Proof of Theorem 4.1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     25
+  4.4 Instantiations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   26
+  4.5 Higher Arity and Blocking . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      28
+
+5 Application: New Time-Space-Catalytic Space Tradeoffs                                                      30
+  5.1 Composing with Space-Bounded Reductions . . . . . . . . . . . . . . . . . . . . . . . . . .            30
+  5.2 The Reduction of Williams . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      30
+  5.3 Circuit Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   31
+
+6 Statement on AI Use                                                                                        32
+
+7 Acknowledgements                                                                                           32
+
+A Impossibility of Decoding Polynomials in Characteristic 𝑚                                                  36
+
+B Verifying the Uniformity of the Matching-Vector Family                                                     36
+
+C Proof of Corollary 3.11                                                                                    39
+1        Introduction
+Space, unlike time, is a reusable resource. Catalytic computing studies the task of computing given a large
+amount of full memory, which may be modified but must appear unchanged at the end of the computation.
+A series of breakthrough results, initiated by Buhrman, Cleve, Koucký, Loff, and Speelman [BCK+ 14], show
+that access to such full, catalytic space enables using less free space (ordinary space that can be overwritten
+and erased) to solve problems than otherwise known. For example, Buhrman et al. [BCK+ 14] evaluate any
+uniform TC1 circuit with 𝑂(log 𝑛) free space and poly(𝑛) catalytic space, while this task—which contains
+a complete problem for non-deterministic logspace (NL)—is not known to be solvable with 𝑜(log2 𝑛) free
+space alone.
+    The power of catalytic space remains wide open. For instance, letting catalytic logspace (CL) be the set
+of problems solvable in 𝑂(log 𝑛) free space and poly(𝑛) catalytic space, it would be consistent with current
+knowledge both that all polynomial-time computations can be solved in CL (i.e., P ⊆ CL) or that CL is
+no stronger than the class of computations done in 𝑂(log2 𝑛) parallel time (i.e., CL ⊆ NC2 ). One critical
+question towards understanding this power is: how small can catalytic space be for it to be useful?
+    In this paper, we draw a new connection between catalytic computing and cryptography. Building
+on this connection, we obtain a new catalytic algorithm for the tree evaluation problem, abbreviated
+TreeEval [CMW+ 12]. TreeEval has become a central protagonist in complexity theory for its roles in
+
+• aiming to separate polynomial time P = Time(poly(𝑛)) and logarithmic space L = Space(𝑂(log 𝑛)) [CM24]
+  and
+                                                                                √
+• giving new tradeoffs between space and time, namely that Time(𝑇 (𝑛)) ⊆ Space( 𝑇 (𝑛) log 𝑇 (𝑛)) [Wil25].
+This work shows that logarithmic free space and subpolynomial catalytic space suffice to solve TreeEval:
+                                                                                                    𝜖
+Theorem 1.1. For every 𝜖 > 0, TreeEval can be solved in 𝑂(log 𝑛) free space, 2𝑂(log 𝑛) catalytic space, and
+poly(𝑛) runtime. (See Corollary 4.7 for a parameterized statement.)
+
+    By contrast, the one-hot algorithm of Cook and Mertz [CM20, Theorem 1], run on a catalytic tape,
+                                                                                              √
+solves TreeEval with superpolynomially more catalytic space: it uses 𝑂(log 𝑛) free space, 𝑂( 𝑛) catalytic
+space, and polynomial runtime.1 At the same time, a later algorithm of Cook and Mertz [CM24] solves
+TreeEval with no catalytic space, but with more free space and superpolynomially larger runtime than
+Theorem 1.1: it requires 𝑂(log 𝑛 ⋅ log log 𝑛) space and 𝑛𝑂(log log 𝑛) time.
+    Our algorithm also admits smooth tradeoffs that shrink the catalytic space at the expense of increasing
+the free space and the runtime. For example, it implies the following new result:
+                                                   √                                          √
+Theorem 1.2. TreeEval can be solved in 𝑂(log 𝑛 log log 𝑛 log log log 𝑛) free space, exp(exp(𝑂( log log 𝑛)))
+                        √
+catalytic space, and 𝑛𝑂( log log 𝑛) time. (See Corollary 4.8 for a parameterized statement.)
+
+        Two direct implications follow from our new catalytic algorithm for tree evaluation:
+1. New time-space tradeoffs in the catalytic-space model. Following the seminal reduction of
+Williams [Wil25], our result implies the following corollary:
+Corollary 1.3. Let 𝑇 = 𝑇 (𝑛) ≥ 𝑛. Every language decided √by a multitape Turing machine in time 𝑇 can be
+             √                    𝜖
+decided in 𝑂( 𝑇 ) free space, 2𝑂(𝑇 ) catalytic space, and 2𝑂( 𝑇 ) time, for every 𝜖 > 0. (See Corollary 5.2.)
+    1
+     Evaluating a circuit for TreeEval with the catalytic algorithm of Buhrman et al. [BCK+ 14] gives a similar result, but with
+poly(𝑛) catalytic space.
+
+
+                                                               1
+                                                                               √
+    Relative to Williams’ result, this shrinks the free space by a factor of 𝑂( log 𝑇 ) and shrinks the runtime
+                                                                  √                        √
+by superpolynomial factors—his simulation runs in time 2𝑂( 𝑇 log 𝑇 ) , against our 2𝑂( 𝑇 ) —at the expense
+of introducing a large catalytic tape. Separately, combining the reduction of Williams√with the one-hot
+                                                                     √
+algorithm of [CM20] gives that Time(𝑇 ) can be decided with 𝑂( 𝑇 ) free space and 2𝑂( 𝑇 ) catalytic space.
+Compared to this result, we shrink the catalytic tape by a superpolynomial factor. We state analogous
+tradeoffs for catalytic circuit evaluation.
+2. A modular framework for tree evaluation. Our algorithm is an instance of a general framework that
+reduces tree evaluation to two combinatorial objects: matching-vector families and decoders, a new object
+closely resembling the decoding polynomials used for matching-vector codes. The framework generalizes
+the breakthrough algorithm of Cook and Mertz [CM24], and it lets us apply tools from coding theory and
+cryptography to questions in catalytic computing.
+     In particular, the core machinery driving our new catalytic TreeEval algorithm is a family of matching
+vectors [Gro00]; informally, this is a collection of vectors whose inner products over composite moduli
+fall in a restricted set. Matching vectors give rise to the best known locally-decodable codes in the low
+query-complexity regime [DGY11] and to the most communication-efficient information-theoretic private-
+information-retrieval (PIR) schemes in the few-server regime [DG16, GKS25]. We observe that an algorithm
+at the heart of Cook-Mertz’s TreeEval mirrors Reed-Muller PIR; by extending this connection to other PIR
+schemes—including Efremenko’s matching-vector protocols—we obtain new tradeoffs among time, space,
+and catalytic space for tree evaluation.
+     In this framework, the parameters of the two ingredients directly determine the resources of the
+resulting algorithm. Each node of the tree is evaluated with a number of recursive calls proportional to the
+decoder’s sparsity, and the recursion stores only a term index and a few residues modulo 𝑚 per level, so the
+sparsity (together with the modulus 𝑚) determines the free space and the running time. The algorithm’s
+registers hold vectors from the matching-vector family, so their dimension determines the catalytic space.
+This refines the encoding-based view of Cook and Mertz [CM21], in which an algorithm’s cost is governed
+by the length of an encoding of values as vectors and by the degree of the node functions under that
+encoding; in our framework, the matching-vector dimension and the decoder sparsity play these two roles.
+Table 1 places three algorithms in this framework.
+     Viewed this way, the two earlier algorithms of Cook and Mertz sit at opposite corners of a tradeoff. The
+one-hot algorithm of [CM20] pairs a decoder of constant sparsity with vectors of polynomial dimension, so
+it needs polynomial catalytic space. The algorithm of [CM24] uses vectors of low dimension, so it needs no
+catalytic tape, but its decoder has polylogarithmic sparsity over a polylogarithmic prime modulus, which
+costs it super-logarithmic space and super-polynomial time. Our algorithm uses matching vectors over a
+constant composite modulus, which give constant sparsity and subpolynomial dimension at the same time.
+The same framework also recovers the Stoeckl–Goldreich improvement [Sto23, Gol24] of the Cook–Mertz
+algorithm, by grouping levels of the tree into nodes of higher fan-in and decoding sums of more than two
+scores (Section 4.5).
+     Our result is the first use of such techniques in catalytic computing. We view this connection, and the
+framework it yields, as the main contribution of the paper, and we are optimistic for further applications
+and links between information-theoretic cryptography, coding theory, and catalytic computing. Because
+the framework is modular, better ingredients translate directly into better algorithms. For example, there is
+a large gap between known upper and lower bounds for matching-vector families, and shorter families
+would directly improve our algorithm—even up to the point of speeding up Cook-Mertz to polynomial time,
+with no loss in space. In the terms of Table 1, such a family would keep our constant modulus and sparsity
+
+
+                                                      2
+                                      Matching-vector       Decoder
+                  Shared modulus        dimension           sparsity       Free space       Catalytic space        Time
+                                            √                                                      √
+ [CM20, Thm. 1]         𝑂(1)              𝑂( 𝑛)                 𝑂(1)        𝑂(log 𝑛)            𝑂( 𝑛)              poly(𝑛)
+ [CM24]           prime, polylog(𝑛)     𝑂( logloglog𝑛 𝑛 )   polylog(𝑛) 𝑂(log 𝑛 log log 𝑛)          none        𝑂(log log 𝑛)
+                                                                                                               𝑛
+                                         𝑂(log𝜀 𝑛)                                                 𝑂(log𝜀 𝑛)
+ This work        composite, 𝑂(1)        2                      𝑂(1)        𝑂(log 𝑛)           2                   poly(𝑛)
+
+Table 1: Three tree-evaluation algorithms viewed through our framework, on inputs of length 𝑛. The row
+for [CM20] reads its one-hot algorithm in our terms (Section 2.3).
+
+
+while bringing the dimension down to 𝑂(log 𝑛 log log 𝑛), small enough to hold the registers in free space.
+
+Theorem 1.4 (Informal). Suppose that (sufficiently uniform) matching-vector families over a constant com-
+posite modulus exist, with dimension not ruled out by known lower bounds. Then, TreeEval can be solved in
+𝑂(log 𝑛 log log 𝑛) ordinary space and polynomial time, with no catalytic tape at all. (See Corollary 4.10.)
+
+    The same accounting also exposes this framework’s limits as a route to putting TreeEval in logspace.
+For a constant modulus, the lower bound of Bhowmick, Dvir, and Lovett [BDL14], which the work of
+Gowers, Green, Manners, and Tao [GGMT24] makes unconditional, shows that the dimension assumed
+in Theorem 1.4 is optimal up to constant factors; so within this framework, 𝑂(log 𝑛 log log 𝑛) is the best
+ordinary-space bound attainable with a constant modulus.
+
+1.1   Related Work
+
+Algorithms for tree evaluation. There has been extensive work on algorithms [Bar89, BC92, CMW+ 12,
+CM20, CM21, CM22, CM24] and lower bounds [CMW+ 12, Liu13, EMP18, IN19] for tree evaluation, as well
+as on evaluating classes of circuits in the catalytic model [BCK+ 14, AM25, CP25]. Though prior algorithms
+for tree evaluation use the catalytic model as an intermediate tool to save space, we give the first catalytic
+algorithm for tree evaluation with subpolynomial catalytic space, showing that subpolynomial catalytic
+space suffices to use only logarithmic free space. Previously, the best catalytic algorithm for tree evaluation
+                                                                                           √
+was the one-hot algorithm of [CM20, Theorem 1], run on a catalytic tape, which uses 𝑂( 𝑛) catalytic space
+(the algorithm implicit in the work of [BCK+ 14] uses poly(𝑛) catalytic space).
+Time-space tradeoffs. The breakthrough result of Williams [Wil25] improved on the 50 year old result of
+Hopcroft, Paul, and Valiant [HPV77] that Time(𝑡) ⊆ Space(𝑂(𝑡/ log 𝑡)). To the best of our knowledge, the
+relationship between time (and space) and catalytic space remains wide open, and we are the first to give
+results in this area. It would even be consistent with current knowledge that P ⊆ CL, meaning that any
+size-𝑛 circuit could be evaluated in 𝑂(log 𝑛) free space and poly(𝑛) catalytic space.
+    Concurrently, a manuscript released by OpenAI [Ope26] reports a simulation of time-𝑇 deterministic
+one-tape computations in 𝑂(𝑇 2/5 ⋅ polylog(𝑇 )) free space and no catalytic space, improving on the prior
+                           √
+one-tape simulation in 𝑂( 𝑇 ) free space due to Hopcroft and Ullman [HU68]. In particular, this implies that
+RAM-time-𝑇 computation can be simulated in space 𝑂(𝑇 4/5 ⋅ polylog(𝑇 )), giving the first space-bounded
+simulation of RAM computation with space polynomially sublinear in 𝑇 . Compared with the reduction
+of [Wil25], this result does not support a general multi-tape Turing machine, does not proceed via black-box
+reduction to TreeEval, and does not directly give a smaller catalytic-space bound or a faster algorithm for
+TreeEval.
+
+                                                            3
+Matching vectors. Yekhanin [Yek08] first used matching vectors to obtain new families of locally-decodable
+codes, starting a cascade of subsequent works [KY09, Efr09, Efr12, IS10, DGY11, Yek12, CFL+ 13]. Since then,
+matching-vector codes have found applications in low-communication PIR [DG16, GKS25, GR26] and other
+cryptographic protocols like conditional disclosure of secrets and linear secret sharing [LBA25]. To date,
+the best known families of matching vectors are due to Grolmusz [Gro00], building on work by Barrington,
+Beigel, and Rudich [BBR94].
+
+1.2     Open Questions
+Our work leaves open a number of concrete questions:
+      • The space complexity of TreeEval: is TreeEval indeed in classical logspace (L)? Separately, is it in
+        simultaneous polynomial time and log𝑐 𝑛 space for some 𝑐 < 2?
+        Building on this work, one approach to showing TreeEval ∈ L would be to design a procedure for
+        materializing matching vectors “on the fly” from a much more succinct representation stored in
+        catalytic space, which could bring the space usage of our algorithm down, perhaps all the way to
+        𝑂(log 𝑛). A second approach would be to design shorter matching-vector families; for constant
+        moduli, however, this route stops at 𝑂(log 𝑛 log log 𝑛) space, as discussed after Theorem 1.4.
+
+      • Can our techniques be combined with the result of OpenAI [Ope26] to obtain a simulation of one-tape
+        time 𝑇 in 𝑂(𝑇 2/5 ) free space and small catalytic space? This question is particularly interesting
+        because it would imply a simulation of RAM-time 𝑇 in free space 𝑇 4/5 and small catalytic space,
+        since RAM machines can be simulated in the one-tape model with a quadratic slowdown. While
+        the OpenAI result is not a direct reduction to TreeEval, it is possible that similar techniques could be
+        applicable there.
+A more open-ended direction is whether known lower bounds on families of PIR schemes or on locally-
+decodable codes translate to lower bounds on TreeEval. For example, prior works [BIM00] show that, in PIR,
+the servers must inherently run in Ω(𝑛) time to answer PIR queries. It remains open to prove an analogous
+bound on the runtime of TreeEval—or, alternatively, to use preprocessing techniques from the PIR literature
+for circumventing this bound to speed up TreeEval [HR26].
+    Finally, we leave open whether it is possible to port other techniques from information-theoretic
+cryptography, and multi-party computation in particular, to obtain improvements in catalytic computing.
+Taking a step back, our methods leverage the following qualitative view: both catalytic computing and
+cryptographic protocols work by operating on masked values. In particular, catalytic computation requires
+intermediate results to be written onto a catalytic tape, meaning these results are stored and accessed while
+masked by the arbitrary contents of the catalytic tape 𝜏. Similarly, cryptography shows how to privately
+outsource a computation to untrusted parties by masking the computation’s inputs with randomness. We
+are optimistic that decades of research in multi-party computation may broaden what is possible in the
+realm of catalytic algorithms.
+
+
+2     Technical Overview
+2.1     Tree Evaluation and the Cook–Mertz Algorithm
+We begin with an overview of the Cook–Mertz algorithm for tree evaluation, following the presentation of
+Goldreich [Gol25]. We first formally define the tree evaluation problem:
+
+                                                        4
+Definition 2.1 (TreeEval). For positive integers ℎ, 𝓁, the problem TreeEvalℎ,𝓁 is the following task [CMW+ 12]:
+given a complete binary tree of height ℎ, where
+    • each leaf node is indexed by 𝑢 ∈ {0, 1}ℎ and labeled by a value 𝑣𝑢 ∈ {0, 1}𝓁 and
+    • each internal node is indexed by 𝑢 ∈ {0, 1}<ℎ and labeled by a function 𝑓𝑢 ∶ {0, 1}𝓁 × {0, 1}𝓁 → {0, 1}𝓁 ,
+evaluate the tree in a bottom-up manner by setting each internal node’s value to be the evaluation of its function
+on its children’s values, and output the value of the root node. In other words, output the value 𝑣∅ such that
+𝑣𝑢 = 𝑓𝑢 (𝑣𝑢0 , 𝑣𝑢1 ) for all 𝑢 ∈ {0, 1}<ℎ . The input length to the TreeEvalℎ,𝓁 problem is thus 𝑛 = Θ(2ℎ ⋅ 𝓁 ⋅ 22𝓁 ), so
+we have ℎ, 𝓁 ≤ 𝑂(log 𝑛).
+
+Definition 2.2 (Higher-arity TreeEval). For an integer 𝑟 ≥ 2, we define TreeEvalℎ,𝓁,𝑟 to be the analogous
+problem with a complete 𝑟-ary tree. Thus, TreeEvalℎ,𝓁 is equivalent to TreeEvalℎ,𝓁,2 .
+
+    For clarity, we focus in this work on the arity 𝑟 = 2 case; Lemma 3.6 gives a simple reduction from
+TreeEval for any constant 𝑟 to TreeEval for 𝑟 = 2 that suffices for the application of [Wil25].
+A baseline algorithm. A simple algorithm for TreeEval proceeds using a depth-first recursion to evaluate
+the value of each node, from leaves all the way up to the root. On input length 𝑛 ∈ ℕ, tree height ℎ ∈ ℕ,
+and value bitlength 𝓁 ∈ ℕ, this solution runs in poly(𝑛) time and uses space 𝑂(ℎ𝓁) = 𝑂(log2 𝑛). The
+bottleneck leading to this space cost is that, as the depth-first recursion proceeds all the way down the
+height-ℎ tree, the algorithm must hold up to 𝑂(ℎ) internal nodes’ values along a path from the root, each
+of which comprises 𝓁 bits. Indeed, TreeEval was posed in part as a candidate for separating the class L of
+all logarithmic space computations from the class P of all polynomial-time computations on exactly this
+intuition; it was considered plausible that roughly ℎ𝓁 = 𝑂(log2 𝑛) bits of space are necessary, until the
+algorithms of Cook and Mertz [CM20, CM24] shattered this barrier.
+The Cook–Mertz algorithm as a one-level gadget. The algorithm of Cook and Mertz [CM24] builds on
+this baseline 𝑂(ℎ𝓁)-space recursive algorithm yet shrinks its memory footprint by reusing the same 𝑜(ℎ𝓁)
+bits of space to hold a path of values from the root node. This seemingly-impossible task is accomplished
+using techniques from catalytic computation: instead of computing a new internal node value by writing it
+into fresh space, the algorithm computes the value by adding a multiple of it into an existing register. To
+be more precise, the improved algorithmic task at the core of Cook-Mertz [CM24] can be distilled as the
+following subroutine, which we informally refer to as the “one-level gadget”:
+
+Definition 2.3 (Informal definition of the one-level gadget). Let 𝑚 be a positive integer and  a commutative
+ring containing ℤ𝑚 . For an element 𝑥 ∈ , we define the oracle 𝑥 (𝜏̃ ∈ , 𝛼 ∈ ℤ𝑚 ) to be that which updates a
+register 𝜏̃ ← 𝜏̃ + 𝛼𝑥 in place.
+    For a positive integer 𝓁 and a canonical encoding Enc ∶ {0, 1}𝓁 → —which, like every object in this paper,
+the algorithm must be able to generate entry by entry in small space (as made precise in Remark 3.8)—the
+problem OneLevelGadget𝓁,,Enc is the following task: given as input
+    • three registers 𝜏0 , 𝜏1 , 𝜏 ∈ ,
+    • oracle access to Enc(𝑥0 ) and Enc(𝑥1 ) for some unknown strings 𝑥0 , 𝑥1 ∈ {0, 1}𝓁 ,
+    • the truth table of a function 𝑓 ∶ {0, 1}𝓁 × {0, 1}𝓁 → {0, 1}𝓁 , and
+    • a scalar 𝛼 ∗ ∈ ℤ𝑚 ,
+perform the update 𝜏 ← 𝜏 + 𝛼 ∗ ⋅ Enc(𝑓 (𝑥0 , 𝑥1 )) while leaving the registers 𝜏0 and 𝜏1 unchanged at the end of
+the computation (though they may be temporarily modified throughout).
+
+   Intuitively, the one-level gadget builds the oracle Enc(𝑓 (𝑥0 ,𝑥1 )) from both oracles Enc(𝑥0 ) and Enc(𝑥1 ) .
+Cook–Mertz then show that the gadget can be composed with itself recursively at low overhead in space.
+
+                                                           5
+Specifically: if the OneLevelGadget algorithm makes 𝑄 oracle queries, uses 𝑂(𝓁) bits of workspace between
+queries, of which only 𝓁′ bits are retained across queries, and runs in time poly(2𝓁 ), then the recursion keeps
+one 𝓁′ -bit slot for each call on its call stack (at most one per level of the tree) plus a single shared 𝑂(𝓁)-bit
+block of scratch space. The resulting TreeEvalℎ,𝓁 algorithm uses
+    1. 𝑂(𝓁 + ℎ ⋅ 𝓁′ ) bits of free space, as well as
+    2. the three aforementioned registers, which consist of 𝑂(log ||) bits, persist through the whole
+       computation, and are what the algorithm treats as its catalytic space.
+The runtime is poly(𝑄 ℎ , 2𝓁 ). (One should expect 𝓁′ ≥ log 𝑄, since the gadget must at least know which
+query it is up to.) Theorems 4.1 and 4.4 give precise versions of these statements.
+     Looking ahead, our algorithm also follows this template: in Section 4.1 we construct a new algorithm
+for the one-level gadget and in Section 4.3 we lift this to an algorithm for TreeEval. Our innovation is in the
+one-level-gadget component, which we focus on for the remainder of the technical overview.
+Constructing Cook–Mertz’s one-level gadget. Next, we outline Cook-Mertz’s one-level gadget, using the
+presentation of Goldreich (and omitting some bookkeeping details to follow in the body of the paper) [Gol25].
+    First, some setup: let 𝔽 be a finite field of prime order 𝑝 ∈ (2𝓁 + 2, 4𝓁 + 4). (One exists, by Bertrand’s
+postulate.) Set 𝑘 ∶= |𝔽| − 1 > 2𝓁, and let 𝜔 be a generator of 𝔽∗ , i.e., a primitive 𝑘 th root of unity. Define the
+ring  = 𝔽𝓁 and the encoding function Enc ∶ {0, 1}𝓁 →  as Enc(𝑥) = 𝑥, viewing each entry of the string
+𝑥 ∈ {0, 1}𝓁 as an element of the field 𝔽 in the natural way.
+    Given as inputs the three registers 𝜏0 , 𝜏1 , and 𝜏 ∈ , the function 𝑓 ∶ {0, 1}𝓁 × {0, 1}𝓁 → {0, 1}𝓁 , and the
+scalar 𝛼 ∗ ∈ ℤ𝑚 , the Cook-Mertz gadget then proceeds as follows:
+
+1. Let 𝑓̂ ∶ 𝔽𝓁 × 𝔽𝓁 → 𝔽𝓁 be the multilinear extension of the function 𝑓 . Define the function 𝑔 ∶ 𝔽 → 𝔽𝓁 by
+   𝑔(𝑥) ∶= 𝑓̂(𝑥𝜏0 + 𝑥0 , 𝑥𝜏1 + 𝑥1 ). Note that 𝑔 has degree at most 2𝓁 < 𝑘 and that the gadget’s goal is to add
+   the value 𝛼 ∗ ⋅ 𝑔(0) into the register 𝜏. By Lagrange interpolation, it holds that:
+                                                                  𝑘−1
+                                                              1
+                                                     𝑔(0) =     ∑ 𝑔(𝜔𝑖 ).                                                   (1)
+                                                              𝑘 𝑖=0
+
+2. Repeat for each 𝑖 = 0, 1, … , 𝑘 − 1:
+
+       (a) Using queries to the oracles Enc(𝑥0 ) and Enc(𝑥1 ) , update 𝜏0 ← 𝜏0 + 𝜔−𝑖 𝑥0 and 𝜏1 ← 𝜏1 + 𝜔−𝑖 𝑥1 .
+       (b) Update 𝜏 ← 𝜏 + 𝛼 ∗ /𝑘 ⋅ 𝑓̂(𝜔𝑖 𝜏0 , 𝜔𝑖 𝜏1 ).2
+       (c) Using queries to the oracles Enc(𝑥0 ) and Enc(𝑥1 ) again, restore 𝜏0 ← 𝜏0 −𝜔−𝑖 𝑥0 and 𝜏1 ← 𝜏1 −𝜔−𝑖 𝑥1 .
+
+Correctness of this algorithm follows from equation (1): the algorithm indeed performs the desired update
+𝜏 ← 𝜏 + 𝛼 ∗ ⋅ Enc(𝑓 (𝑥0 , 𝑥1 )), while leaving the registers 𝜏0 and 𝜏1 unchanged at the end of the computation.
+    In terms of efficiency, this gadget makes 4𝑘 = 𝑂(𝓁) oracle queries; the only state it retains across queries
+is the counter 𝑖, the scalar 𝛼 ∗ , and its position in the loop: in sum, 𝓁′ = 𝑂(log 𝓁) bits. As a result, the
+corresponding TreeEvalℎ,𝓁 algorithm uses free space 𝑂(𝓁 + ℎ𝓁′ ) = 𝑂(𝓁 + ℎ log 𝓁), catalytic space 𝑂(log ||) =
+𝑂(𝓁 log 𝓁), and runtime poly(𝑘 ℎ , 2𝓁 ) = poly(𝓁ℎ , 2𝓁 ). In this parameter regime, the “catalytic” registers occupy
+only 𝑂(𝓁 log 𝓁) bits so nothing is lost by folding them into the free space, as stated in Corollaries 4.3 and 4.9.
+(We describe these registers as catalytic here to ease the reader into the presentation; in our main results,
+the catalytic space will become more important and super-polylogarithmic in size.)
+   2
+    The algorithm never writes down 𝑓̂: the update is computed in one streaming pass over the truth table of 𝑓 , evaluating the
+multilinear extension term-by-term and coordinate-by-coordinate and accumulating.
+
+
+                                                              6
+2.2     This Work: A Connection between TreeEval and Private Information Retrieval
+Our improved algorithm for OneLevelGadget takes inspiration from cryptography. Its starting point is the
+observation that the univariate polynomial-interpolation trick in Cook–Mertz’s one-level gadget appears
+almost verbatim in private information retrieval, as we describe next. This view is key to our results, which
+leverage an arsenal of techniques from private-information-retrieval to speed up OneLevelGadget and, as a
+result, TreeEval.
+A primer on private information retrieval. A private-information-retrieval (PIR) protocol [CGKS95,
+CGKS98, KO97] allows a user to read a bit from a remote database DB ∈ {0, 1}𝑛DB , of which a copy is stored
+on 𝑘 ≥ 2 servers, without revealing to any of the servers what bit was read. In more detail, a PIR protocol
+consists of three algorithms:
+
+   1. Query(𝑖 ∈ [𝑛DB ]) → qu0 , … , qu𝑘−1 , which the user runs on the index 𝑖 ∈ [𝑛DB ] that it wants to read
+      and which outputs 𝑘 PIR queries, each of which is sent to one of the 𝑘 PIR servers.
+
+   2. Answer(DB ∈ {0, 1}𝑛DB , qu) → ans, which each server runs on the database DB ∈ {0, 1}𝑛DB and on the
+      PIR query it received and which outputs a PIR answer.
+
+   3. Reconstruct(𝑖 ∈ [𝑛DB ], ans0 , … , ans𝑘−1 ) → {0, 1}, which the user runs on its index 𝑖 ∈ [𝑛DB ] and on the
+      list of 𝑘 PIR answers from all servers and which then outputs the recovered database bit.
+
+    Taken together, these three algorithms satisfy two requirements: correctness and privacy. The correct-
+ness requirement guarantees that, if it was executed honestly, the user indeed recovers the 𝑖th bit of the
+database DB at the end of the protocol. The privacy requirement guarantees that the marginal distribution
+of each query qu𝑗 , for 𝑗 ∈ [𝑘], is independent of the index 𝑖 being queried. In almost all information-theoretic
+PIR schemes [CGKS95, BIM00, WY05, GLM+ 25, HR26], this is achieved by additively masking the index 𝑖,
+encoded as an element of some vector space, with uniformly-sampled randomness.
+    In terms of PIR efficiency, two particular metrics are relevant to this work: (1) the number of required
+servers 𝑘 ≥ 2, and (2) the scheme’s communication complexity CC(𝑛DB ), defined as the maximal bitlength
+of the 𝑘 PIR queries qu1 , … , qu𝑘 and the 𝑘 PIR answers ans1 , … , ans𝑘 on a worst-case, 𝑛DB -bit database.
+Background: PIR from polynomial interpolation. A classic “Reed-Muller PIR” scheme builds on
+multilinear extensions and univariate polynomial interpolation [CGKS95, BIM00, WY05], much like the
+Cook–Mertz gadget we just saw. In this PIR scheme, the user encodes its index 𝑖 ∈ [𝑛DB ] into a point in
+a vector space, then shoots a random line through this point, and sends each PIR server a point on this
+line. The 𝑘 PIR servers evaluate a multilinear extension 𝑓̂, which encodes the database DB, at the point
+they received and send the result back to the user. By design, these PIR answers trace out a low-degree
+univariate polynomial; reconstruction interpolates that polynomial to recover the desired value DB𝑖 .
+    Put in the same language we just used to describe Cook–Mertz, the steps in this PIR scheme are:
+
+      • The servers interpret the 𝑛DB -bit database DB as a multilinear polynomial 𝑓̂ ∶ {0, 1}𝓁 → {0, 1}, where
+        𝓁 = 𝑂(log 𝑛DB ) and the polynomial’s evaluations at a chosen set of points match the database values.
+        Let 𝔽 be a finite field of prime order in (𝓁 + 2, 2𝓁 + 4), let 𝑘 ∶= |𝔽| − 1 > 𝓁, and let 𝜔 be a generator of
+        𝔽∗ , i.e., a primitive 𝑘 th root of unity.
+
+      • Query(𝑖 ∈ [𝑛DB ]): Parse the index 𝑖 as a vector 𝑥 = 𝑥(𝑖) ∈ {0, 1}𝓁 ∈ 𝔽𝓁 . Sample a random mask 𝜏 ←
+                                                                                                          R
+                                                                                                            𝔽𝓁 .
+        For server 𝑗 ∈ [0, 𝑘 − 1], output qu𝑗 = 𝜏 + 𝜔−𝑗 ⋅ 𝑥.
+
+
+                                                          7
+      Define the univariate polynomial 𝑔 ∶ 𝔽 → 𝔽 to be the restriction of the database polynomial to the
+      line spanned by the query points: i.e., 𝑔(𝑦) = 𝑓̂(𝑦𝜏 + 𝑥). The polynomial 𝑔 has degree ≤ 𝓁 and the
+      user’s goal is to learn 𝑔(0), which is equal to the 𝑖th database bit.
+
+    • Answer(DB, qu): Server 𝑗 replies with ans𝑗 = 𝑓̂(𝜔𝑗 qu).
+
+    • Reconstruct(𝑖, ans0 , … , ans𝑘−1 ): The user computes 𝑘1 ∑𝑘−1
+                                                                𝑗=0 ans𝑗 , which is 𝑔(0) = DB𝑖 by equation (1).
+
+     This view reveals a surprising connection: the Cook-Mertz OneLevelGadget for TreeEval [CM24] essen-
+tially evaluates the function 𝑓 by making white-box use of a 𝑘-server PIR protocol.
+Connecting TreeEval to PIR. Recall the task in the OneLevelGadget: the algorithm must evaluate the
+function 𝑓 (𝑥0 , 𝑥1 )—or, equivalently, retrieve the record at index 𝑥0 ‖𝑥1 from the truth table of 𝑓 —without
+seeing either of the input strings 𝑥0 or 𝑥1 in the clear. Its only access to these inputs is through the oracles
+Enc(𝑥0 ) and Enc(𝑥1 ) , which add multiples of their encodings into the registers 𝜏0 and 𝜏1 . After doing so,
+the values 𝑥0 and 𝑥1 appear masked by the registers’ existing contents.
+    This is the same challenge faced by a PIR protocol, which aims to read the bit at index 𝑖 from a database
+while exposing only additively masked copies of 𝑖. With this in mind, we set up an informal dictionary
+between the two settings in Table 2. For Reed–Muller PIR, 𝑐𝑗 = 𝜔−𝑗 , Enc is the identity, and server 𝑗 answers
+𝑓̂(𝜔𝑗 qu𝑗 ); the gadget column then becomes exactly the Cook–Mertz update 𝜏 ← 𝜏 + (𝛼 ∗ /𝑘) 𝑓̂(𝜔𝑗 𝜏0 , 𝜔𝑗 𝜏1 )
+above. This mapping from private information retrieval to catalytic computation of a function 𝑓 is intended
+as an intuitive (rather than a formal) correspondence. Making it precise requires modifying the algorithm
+and imposing a number of structural requirements on the PIR scheme, which we describe informally next:
+
+   1. Composability. PIR is a one-shot primitive: the user makes a PIR query, receives PIR answers, and
+      recovers a database record, each of which may have its own type. The one-level gadget, on the
+      other hand, is recursively composed with itself as part of the TreeEval algorithm. As a result, its
+      output oracle needs to take exactly the form that its input oracles provide—an encoding added into a
+      register—because the parent register 𝜏 plays the role of a child register one level up in the recursive
+      TreeEval algorithm. Answers, in other words, must have the same type as queries. Reed–Muller PIR
+      happens to satisfy this: the encoding is the identity, and queries and answers are both vectors in 𝔽𝓁 .
+      For other PIR schemes it fails outright, and resolving it while also addressing the below bullet is one
+      of our main challenges.
+
+   2. Reconstruction is blind. In PIR, the Reconstruct algorithm receives the index 𝑖 and all 𝑘 servers’ answers
+      at once. The OneLevelGadget is far more constrained: its input is stored in catalytic space (i.e., masked
+      by the arbitrary register contents), and there is no free space available to store even a single answer.
+      Reconstruction must therefore “stream” through the servers’ answers one at a time, adding them
+      into the same registers and outputting the reconstructed database entry at the end (again in catalytic
+      space, i.e., masked by arbitrary values).
+      One natural way of ensuring this is to require that the PIR scheme’s reconstruction procedure applies
+      a predetermined linear combination to each answer as it is produced.
+
+   3. The index arrives in two halves. In PIR, the Query algorithm receives as input the index 𝑖. In the
+      OneLevelGadget, the inputs 𝑥0 and 𝑥1 are instead encoded by separate oracles into separate registers,
+      so a PIR query for the pair (𝑥0 , 𝑥1 ) must be assembled from independent PIR queries for each half
+      (fetched by previous recursive calls, as per point (1)).
+
+
+                                                       8
+ 𝑘-server PIR                                      One-level gadget
+
+ Entities in protocol
+
+  Database DB                                      Truth table of the function 𝑓
+
+  Index 𝑖 to read from DB                          The input (𝑥0 , 𝑥1 ) at which to evaluate 𝑓
+
+  PIR client and 𝑘 PIR servers                     One algorithm, playing every role in sequence
+
+ Computations
+
+  PIR query to server 𝑗: qu𝑗 = 𝜏 + 𝑐𝑗 ⋅ Enc(𝑖),    Contents of register 𝜏𝜎 (𝜎 ∈ {0, 1}) in round 𝑗, set by
+  for                                              oracle calls: 𝜏𝜎 + 𝑐𝑗 ⋅ Enc(𝑥𝜎 ), for
+  • a mask 𝜏 sampled uniformly at random,          • the arbitrary initial register contents 𝜏𝜎 ,
+  • a server-dependent scalar 𝑐𝑗 , and             • a scalar 𝑐𝑗 chosen by the algorithm, and
+  • an encoding Enc(𝑖) of the index 𝑖.             • the encoding Enc(𝑥𝜎 ) of the input string 𝑥𝜎 .
+
+  PIR answer ans𝑗 , computed by server 𝑗 from      One streaming pass over the truth table of 𝑓 , computing
+  DB and qu𝑗                                       the same function of the current contents of 𝜏0 , 𝜏1 and
+                                                   adding it into register 𝜏
+  PIR reconstruction: user takes a fixed linear    The same linear combination, accumulated in 𝜏 as the
+  combination of the PIR answers                   passes complete
+
+ Cost metrics
+
+  Number of servers                                Number of oracle calls
+
+  Communication complexity CC(𝑛DB )                Catalytic space: the size of the registers 𝜏0 , 𝜏1 , 𝜏
+
+Table 2: An informal dictionary between 𝑘-server PIR, for schemes whose queries have the form “mask
+plus a server-dependent multiple of an encoding of the index”, and the one-level gadget.
+
+
+      One way of overcoming this issue is by requiring the PIR scheme’s queries to be “concatenation-
+      friendly”: that is a PIR query for the pair 𝑥0 ‖𝑥1 is the concatenation of the PIR query for 𝑥0 and 𝑥1 . As
+      we will see in Section 4, while it is natural for the Reed-Muller PIR described above, massaging other
+      PIR schemes to satisfy this property is more troublesome.
+
+   4. The catalytic tape is arbitrary. PIR usually masks queries uniformly at random, while in OneLevelGadget
+      we must work with a possibly adversarially chosen catalytic tape as the mask. These can be unified
+      by simply restricting attention to PIR schemes that have perfect correctness. We will also make the
+      structural requirement that the PIR queries be of the form “mask plus a fixed encoding of the index.”
+
+2.3   Adapting Matching-Vector PIR to TreeEval
+Despite the aforementioned technical differences, the dictionary in Table 2 is a useful tool for anticipating
+what TreeEval efficiency a PIR protocol might offer. In the language of the introduction (Table 1), the number
+of servers becomes the decoder’s sparsity, and the communication becomes the matching-vector dimension
+(times log 𝑚). In particular, the algorithm of Cook and Mertz [CM24] owes its low catalytic space to the
+
+
+                                                       9
+low communication of Reed–Muller PIR, which achieves communication complexity 𝑂(log        ̃    𝑛DB ) when
+                   ̃
+instantiated with 𝑂(log 𝑛DB ) servers. However, that same 𝑂(log 𝑛DB )-server parameter regime results in the
+Cook-Mertz algorithm requiring (1) superpolynomial runtime and (2) slightly superlogarithmic free space,
+since this super-constant number of servers corresponds to a super-constant number of recursive oracle calls
+at each internal node. The dictionary also explains the earlier one-hot algorithm of Cook and Mertz [CM20,
+Theorem 1]: it corresponds to the four-server XOR (“cube”) scheme of [CGKS95], whose constant number
+of servers yields 𝑂(1) recursive calls per level, and hence 𝑂(ℎ + 𝓁) free space and polynomial time, but
+        √
+whose 𝑛DB communication yields polynomial catalytic space 𝑂(2𝓁 ).
+Which PIR scheme to use? With this in mind, the PIR literature points us to a different PIR protocol
+that offers hope for a new TreeEval algorithm, achieving a new tradeoff between runtime, free space, and
+catalytic space: matching-vector PIR [Efr09, DG16, GKS25]. This family of PIR schemes, which gives rise to
+the most communication-efficient PIR known to date, needs only a constant number of servers to achieve
+already-subpolynomial communication: namely, communication exp(𝑂((log   ̃     𝑛DB )1/𝑡 )) bits using 2𝑡 servers,
+for any constant 𝑡 ∈ ℕ.
+     Using matching-vector PIR, the dictionary in Table 2 thus predicts a TreeEval algorithm with free space
+𝑂(ℎ + 𝓁), polynomial runtime, and subpolynomial catalytic space exp(𝑂(𝓁   ̃ 1/𝑡 )). Making this scheme work
+is the goal of the remainder of this paper and what ultimately proves Theorem 1.1.
+Efremenko’s matching-vector PIR. We begin with a review of matching-vector PIR. Given a modulus 𝑚
+(to be specific later on), let 𝔽 be a finite field containing a primitive 𝑚th root of unity 𝛾 . Then, the scheme
+of [Efr09] is built from two related objects:
+
+Definition 2.4 (𝑆-matching vectors). Let 𝑆 ⊆ ℤ𝑚 be a set containing 0. The vectors 𝐮1 , … , 𝐮𝑁 and 𝐯1 , … , 𝐯𝑁 ∈
+ℤ𝑑𝑚 form an 𝑆-matching-vector family if their inner products are constrained in the following way:
+    • ⟨𝐮𝑖 , 𝐯𝑖 ⟩ = 0 for every 𝑖 ∈ [𝑁 ], and
+    • ⟨𝐮𝑖 , 𝐯𝑗 ⟩ ∈ 𝑆\{0} for every 𝑖 ≠ 𝑗 ∈ [𝑁 ].
+
+Definition 2.5 (𝐴-decoding polynomial). Let 𝐴 ⊆ ℤ𝑚 be a set containing 0. A polynomial 𝑃 ∈ 𝔽[𝑋 ] is an
+𝐴-decoding polynomial if its evaluations are constrained in the following way:
+    • 𝑃(1) = 1, and
+    • 𝑃(𝛾 𝑗 ) = 0 for every 𝑗 ∈ 𝐴\{0}.
+The sparsity of 𝑃 is its number of monomials, i.e., the integer 𝑘 when we write 𝑃(𝑋 ) = ∑𝑘−1     𝑏𝑗
+                                                                                         𝑗=0 𝑐𝑗 𝑋 with distinct
+exponents and nonzero coefficients.
+
+    For now, take 𝐴 = 𝑆. Suppose a user wants to learn the 𝑖th entry of a database DB ∈ 𝔽𝑛DB ; then we can
+obtain Efremenko’s scheme by working backwards from the goal:
+
+              DB𝑖 = ∑ DB𝑦 ⋅ 1[𝑖 = 𝑦]
+                     𝑦∈[𝑛DB ]
+
+                   = ∑ DB𝑦 ⋅ 1 [⟨𝐮𝑖 , 𝐯𝑦 ⟩ = 0]                     (matching vector property)
+                     𝑦∈[𝑛DB ]
+
+                   = ∑ DB𝑦 ⋅ 𝑃 (𝛾 ⟨𝐮𝑖 ,𝐯𝑦 ⟩ )                       (𝑃 is 𝑆-decoding)
+                     𝑦∈[𝑛DB ]
+                                 𝑘−1
+                   = ∑ DB𝑦 ∑ 𝑐𝑗 𝛾 𝑏𝑗 ⟨𝐮𝑖 ,𝐯𝑦 ⟩                      (expand 𝑃)
+                     𝑦∈[𝑛DB ]    𝑗=0
+
+
+
+
+                                                      10
+                             𝑘−1
+                        = ∑ 𝑐𝑗            ∑ DB𝑦 ⋅ 𝛾 ⟨𝑏𝑗 𝐮𝑖 ,𝐯𝑦 ⟩ .                       (swap the sums)
+                             𝑗=0        (𝑦∈[𝑛DB ]               )
+
+The PIR scheme works by indexing the servers by 𝑗 ∈ [𝑘] and letting server 𝑗 be responsible for the
+corresponding inner sum over all 𝑦 ∈ [𝑛DB ] in the above. While the user could recover DB𝑖 by sending
+server 𝑗 the single vector qu𝑗 = 𝑏𝑗 𝐮𝑖 , this would reveal the user’s own index 𝑖 and thus not be private.
+    To ensure privacy, Efremenko simply adds a mask: the user samples 𝐳 ←      R
+                                                                                 ℤ𝑑𝑚 uniformly at random and
+instead sends to server 𝑗 the query qu𝑗 = 𝐳 + 𝑏𝑗 𝐮𝑖 , which is marginally uniform. Each summand above
+then picks up the factor 𝛾 ⟨𝐳,𝐯𝑦 ⟩ , and the same calculation shows that the answers ans𝑗 = ∑𝑦 DB𝑦 ⋅ 𝛾 ⟨qu𝑗 ,𝐯𝑦 ⟩
+reconstruct the masked record:
+                                                                               𝑘
+                                                           𝛾 ⟨𝐳,𝐯𝑖 ⟩ ⋅ DB𝑖 = ∑ 𝑐𝑗 ⋅ ans𝑗 .                                        (2)
+                                                                               𝑗=1
+
+As he knows 𝐳, the user computes ⟨𝐳, 𝐯𝑖 ⟩ and divides by the mask, thus recovering the desired entry DB𝑖 . In
+short, given an 𝑆-matching vector family of size 𝑛DB over ℤ𝑑𝑚 and an 𝑆-decoding polynomial of sparsity 𝑘,
+the 𝑘-server PIR protocol by [Efr09] achieves communication 𝑂(𝑑 log 𝑚) per server.
+     Finally, to obtain the required mathematical objects, state-of-the-art constructions take 𝑚 to be a product
+of 𝑡 distinct, odd primes and set 𝑆 ∶= 𝑆𝑚∗ to be the canonical set, which comprises the 2𝑡 residues that are
+congruent to 0 or 1 modulo each prime factor of 𝑚. Then, Lagrange interpolation gives a decoding polynomial
+of degree ≤ |𝑆| − 1 and therefore sparsity 𝑘 ≤ |𝑆| = 2𝑡 , and Grolmusz’s construction [Gro00, BBR94] gives an
+𝑆𝑚∗ -matching vector family of size 𝑁 with dimension 𝑑 = exp(𝑂((log ̃      𝑁 )1/𝑡 )). When 𝑡 and 𝑚 are constant,
+this yields PIR with a constant number of servers and subpolynomial communication.
+A one-level gadget from matching-vector PIR. We now translate this scheme to a OneLevelGadget
+for tree evaluation, proceeding with the informal dictionary of Table 2. First, we index the matching-
+vector family by {0, 1}𝓁 , so that each value 𝑥 ∈ {0, 1}𝓁 has vectors 𝐮𝑥 , 𝐯𝑥 ∈ ℤ𝑑𝑚 , and we take  = ℤ𝑑𝑚 with
+Enc(𝑥) = 𝐮𝑥 ; the oracle Enc(𝑥𝑏 ) then adds multiples of 𝐮𝑥𝑏 into the register 𝜏𝑏 ∈ ℤ𝑑𝑚 . For now, we regard
+the outputs of the function 𝑓 ∶ {0, 1}𝓁 × {0, 1}𝓁 → {0, 1}𝓁 as elements of 𝔽, with the parent register 𝜏 ∈ 𝔽.
+    Additionally, we assume that 𝑆 ∩ (−𝑆) = {0}, so that a sum of two permitted inner products vanishes
+only if both do; this holds for 𝑆𝑚∗ whenever 𝑚 is odd. Correspondingly, we take the polynomial 𝑃 to be
+𝐴-decoding for the sumset 𝐴 = 𝑆 + 𝑆 ∶= {𝑠 + 𝑠 ′ ∶ 𝑠, 𝑠 ′ ∈ 𝑆}. This then allows for the following computation:
+
+      𝑓 (𝑥0 , 𝑥1 ) =        ∑           𝑓 (𝑦0 , 𝑦1 ) ⋅ 1[(𝑦0 , 𝑦1 ) = (𝑥0 , 𝑥1 )]
+                       𝑦0 ,𝑦1 ∈{0,1}𝓁
+
+                 = ∑ 𝑓 (𝑦0 , 𝑦1 ) ⋅ 1 [⟨𝐮𝑥0 , 𝐯𝑦0 ⟩ + ⟨𝐮𝑥1 , 𝐯𝑦1 ⟩ = 0]                      (matching vectors, 𝑆 ∩ (−𝑆) = {0})
+                       𝑦0 ,𝑦1
+
+                 = ∑ 𝑓 (𝑦0 , 𝑦1 ) ⋅ 𝑃 (𝛾 ⟨𝐮𝑥0 ,𝐯𝑦0 ⟩+⟨𝐮𝑥1 ,𝐯𝑦1 ⟩ )                           (𝑃 is (𝑆+𝑆)-decoding)
+                       𝑦0 ,𝑦1
+                                               𝑘
+                 = ∑ 𝑓 (𝑦0 , 𝑦1 ) ∑ 𝑐𝑗 𝛾 𝑏𝑗 ⟨𝐮𝑥0 ,𝐯𝑦0 ⟩+𝑏𝑗 ⟨𝐮𝑥1 ,𝐯𝑦1 ⟩                       (expand 𝑃)
+                       𝑦0 ,𝑦1                𝑗=1
+                        𝑘
+                 = ∑ 𝑐𝑗          ∑ 𝑓 (𝑦0 , 𝑦1 ) 𝛾 ⟨𝑏𝑗 𝐮𝑥0 ,𝐯𝑦0 ⟩+⟨𝑏𝑗 𝐮𝑥1 ,𝐯𝑦1 ⟩ .            (swap the sums)
+                       𝑗=1      (𝑦0 ,𝑦1                                        )
+
+Each inner sum can be computed in one streaming pass over the truth table of the function 𝑓 , given the
+pair of queries (𝑏𝑗 𝐮𝑥0 , 𝑏𝑗 𝐮𝑥1 ).
+
+
+                                                                          11
+    Finally, masking works much in the same way as in Efremenko’s PIR: we do not have space to write
+down the queries 𝑏𝑗 𝐮𝑥0 and 𝑏𝑗 𝐮𝑥1 , so instead we store them in catalytic registers, masking them with
+the pre-existing contents (𝜏0 , 𝜏1 ) of the catalytic tape. Now, two oracle calls update 𝜏0 ← 𝜏0 + 𝑏𝑗 𝐮𝑥0 and
+𝜏1 ← 𝜏1 + 𝑏𝑗 𝐮𝑥1 . Each summand picks up the factor 𝛾 ⟨𝜏0 ,𝐯𝑦0 ⟩+⟨𝜏1 ,𝐯𝑦1 ⟩ , and the analogue of equation (2) reads
+                                                             𝑘
+                      𝛾 ⟨𝜏0 ,𝐯𝑥0 ⟩+⟨𝜏1 ,𝐯𝑥1 ⟩ ⋅ 𝑓 (𝑥0 , 𝑥1 ) = ∑ 𝑐𝑗 ⋅ ans𝑗 ,
+                                                            𝑗=1                                                    (3)
+                                      where ans𝑗 = ∑ 𝑓 (𝑦0 , 𝑦1 ) 𝛾 ⟨𝜏0 +𝑏𝑗 𝐮𝑥0 ,𝐯𝑦0 ⟩+⟨𝜏1 +𝑏𝑗 𝐮𝑥1 ,𝐯𝑦1 ⟩ ,
+                                                            𝑦0 ,𝑦1
+
+with the same coefficients 𝑐𝑗 as in equation (2). Here, the coefficients 𝑐𝑗 are fixed in advance, so the recon-
+struction is indeed blind as we wanted in Section 2.2. To handle the correction factor of 𝛾 ⟨𝜏0 ,𝐯𝑥0 ⟩+⟨𝜏1 ,𝐯𝑥1 ⟩ , the
+gadget separately computes this quantity using additional oracle calls and a standard catalytic algorithm for
+computing inner products (for which the oracles must also provide the partner vectors 𝐯𝑥𝑏 ; see Section 4.1).
+In total, the gadget makes 𝑂(𝑘) oracle calls and keeps 𝑂(log 𝑘) bits for bookkeeping, with catalytic registers
+of 𝑂(𝑑 log 𝑚) bits. For Grolmusz’s families over a constant number of primes, 𝑘 and 𝑚 are constants and
+𝑑 = exp(𝑂(𝓁 ̃ 1/𝑡 )), so once the gadget is made recursively composable (below), these costs yield exactly the
+algorithm the dictionary predicted: free space 𝑂(ℎ + 𝓁), polynomial time, and catalytic space exp(𝑂(𝓁       ̃ 1/𝑡 )),
+the last row of Table 1.
+Remark 2.6. A natural alternative would avoid the assumption 𝑆 ∩(−𝑆) = {0} by decoding each child separately:
+apply an 𝑆-decoding polynomial to each of the two indicators and multiply, at the cost of 𝑘 2 streaming passes
+indexed by pairs of monomials. This alternative also works for our main result; the benefit is that it only
+needs an 𝑆-decoding polynomial rather than an (𝑆 + 𝑆)-decoding polynomial, while the cost is that it requires
+more recursive calls—𝑂(𝑘 2 ) to loop independently for each child, rather than the 𝑂(𝑘) we achieve with the
+sumset setup by looping “in tandem”. These distinctions do not matter for our main result; however, the sumset
+route is better suited for recovering the 𝑂(log 𝑛 log log 𝑛/ log log log 𝑛) space algorithm of Stoeckl [Sto23] and
+Goldreich [Gol24], as we explain at the end of this section; Remark 4.13 makes the comparison precise.
+
+Ensuring recursive composability. One issue remains: to compose the gadget recursively, the registers
+𝜏0 , 𝜏1 , and 𝜏 must all have the same type, since the parent’s register serves as a child’s register one level up.
+This is currently not the case, as 𝜏0 , 𝜏1 ∈ ℤ𝑑𝑚 while 𝜏 ∈ 𝔽.
+     At first glance, this may seem like an innocent technicality, but this is actually a serious obstacle. To
+fix it, we would need a commutative ring  that simultaneously contains ℤ𝑚 (i.e.,  has characteristic
+exactly 𝑚) and also has an 𝑚th root of unity 𝛾 . This prevents  from being a finite field; however, one
+could hope to take  to be a ring such as ℤ𝑚 [𝑋 ]/(𝑋 𝑚 − 1), the ring in which matching-vector codes are
+usually presented [DGY11, Efr09]. However, it turns out that any such ring cannot have an 𝐴-decoding
+polynomial for our set 𝐴 = 𝑆 + 𝑆, as the below lemma states. (Here, we are reinterpreting the definition of
+𝐴-decoding polynomials to have outputs in  in the natural way.)
+Lemma 2.7. Let  be a commutative ring (with a multiplicative identity element) of characteristic exactly
+𝑚 ≥ 2, and let 𝐴 ⊆ ℤ𝑚 be a set containing an element whose additive order in ℤ𝑚 is a prime power 𝑝𝑎 with
+𝑎 ≥ 1. Then, there do not exist 𝛾 ∈  and 𝑃 ∈ [𝑋 ] satisfying
+
+                           𝛾 𝑚 = 1,          𝑃(1) = 1,               𝑃(𝛾 𝑗 ) = 0   for every 𝑗 ∈ 𝐴\{0}.
+
+   We defer the proof to Section A. For 𝑆 = 𝑆𝑚∗ , the hypothesis of the lemma is met: the residue that is
+1 modulo 𝑝1 and 0 modulo every other prime factor of 𝑚 lies in 𝑆𝑚∗ ⊆ 𝑆 + 𝑆 and has additive order 𝑝1 , a
+
+                                                                     12
+prime. To bypass this issue, we work with an alternate definition that gives us the same functionality as an
+𝐴-decoding polynomial but additionally has type-consistency baked into it:
+Definition 2.8 (𝐴-decoder). Let 𝐴 ⊆ ℤ𝑚 be a set containing 0. An 𝐴-decoder over ℤ𝑚 of sparsity 𝑘 is a tuple
+of functions 𝜑1 , … , 𝜑𝑘 ∶ ℤ𝑚 → ℤ𝑚 and elements 𝑏1 , … , 𝑏𝑘 ∈ ℤ𝑚 such that:
+    • ∑𝑘𝑗=1 𝜑𝑗 (𝑧 + 𝑎𝑏𝑗 ) = 0 for every 𝑎 ∈ 𝐴\{0} and every 𝑧 ∈ ℤ𝑚 , and
+
+    • ∑𝑘𝑗=1 𝜑𝑗 (0) = 1.
+    The two conditions above mirror the two defining properties of an 𝐴-decoding polynomial, and setting
+𝜑𝑗 (𝑦) = 𝑐𝑗 𝛾 𝑦 recovers essentially the guarantees of one—except that these 𝜑𝑗 take values in 𝔽 rather
+than ℤ𝑚 . (Lemma 3.18 records the exact correspondence with a weakened, ring-valued variant of the
+definition.) We construct (𝑆+𝑆)-decoders satisfying the full definition over ℤ𝑚 , with sparsity 3𝑡 for 𝑆 = 𝑆𝑚∗ ,
+in Lemma 3.19. With an (𝑆+𝑆)-decoder in place of 𝑃, the gadget of the previous paragraph goes through
+essentially unchanged, now with all three registers of type ℤ𝑑𝑚 . Instantiated with Grolmusz’s matching
+                                                                                                      𝜖
+vectors, this yields a TreeEval algorithm with free space 𝑂(ℎ + 𝓁) = 𝑂(log 𝑛), catalytic space 2𝑂(log 𝑛) , and
+poly(𝑛) runtime (Corollary 4.7), proving Theorem 1.1.
+Alternative instantiations matching Cook–Mertz [CM24] and improvements [Sto23, Gol24]. Our
+framework has a second interesting regime: instead of Grolmusz’s matching vectors over a product of 𝑡
+primes, we can use a single odd prime 𝑝 together with a denser family of matching vectors whose inner
+products fall in a larger set 𝑆. This recovers the guarantees of Cook–Mertz [CM24] and the log log log 𝑛
+factor improvement of Stoeckl [Sto23] and Goldreich [Gol24]. We outline this construction below.
+    To define the matching vectors, recast strings 𝑥 ∈ {0, 1}𝓁 as elements of [𝑀]𝑤 , for a coordinate bound 𝑀
+and width 𝑤 to be chosen shortly (the only constraint is that 𝑀 𝑤 ≥ 2𝓁 ). Then define
+                                              𝑤                           𝑤
+                    𝐮𝑥 =       1, 𝑥1 , … , 𝑥𝑤 , ∑ 𝑥𝑗2       ,    𝐯𝑦 =    ∑ 𝑦𝑗2 , −2𝑦1 , … , −2𝑦𝑤 , 1 ,       (4)
+                           (                  𝑗=1       )               ( 𝑗=1                       )
+
+vectors of dimension 𝑑 = 𝑤 + 2, so that
+                                                                𝑤
+                                                  ⟨𝐮𝑥 , 𝐯𝑦 ⟩ = ∑(𝑥𝑗 − 𝑦𝑗 )2 .
+                                                                𝑗=1
+
+As an integer, this score is nonnegative, at most 𝐷 ∶= 𝑤𝑀 2 , and zero exactly when 𝑥 = 𝑦. Now choose
+the modulus 𝑚 to be a prime in (2𝐷, 4𝐷) and view the vectors in ℤ𝑚 . The inner products lie in the set
+𝑆 = {0, 1, … , 𝐷} ⊆ ℤ𝑚 , and since 𝑚 > 2𝐷, it follows that 𝑆 ∩ (−𝑆) = {0}. Here, the decoding is done by the
+full-residue decoder, whose up to 𝑚 terms annihilate every nonzero residue; Corollary 4.9 specifies how the
+interval structure of 𝑆 motivates this choice, as well as the resulting parameter regime.
+     Setting parameters, take 𝑀 = 𝓁 and 𝑤 = Θ(𝓁/ log 𝓁). Then 𝐷 = poly(𝓁), so log 𝑚 = 𝑂(log 𝓁), yielding
+catalytic space 𝑂(𝑑 log 𝑚) = 𝑂(𝓁) bits. The gadget makes 𝑂(𝑚) = poly(𝓁) oracle calls and keeps 𝑂(log 𝓁)
+bits for bookkeeping, yielding an algorithm for TreeEvalℎ,𝓁 with space 𝑂(𝓁 + ℎ log 𝓁) = 𝑂(log 𝑛 log log 𝑛) and
+running in time poly(𝓁ℎ , 2𝓁 ) = 𝑛𝑂(log log 𝑛) , recovering the result of [CM24] (made precise in Corollary 4.9).
+Note that here, the catalytic space is so small that we are simply regarding it as ordinary free space, so this
+algorithm does not need to rely on the catalytic space model. In the terms of Table 1, the low dimension
+𝑑 = 𝑂(𝓁/ log 𝓁) is why no catalytic tape is needed, while the decoder’s poly(𝓁) sparsity over a poly(𝓁)-size
+prime modulus costs 𝑂(log 𝓁) bits at each of the ℎ levels and poly(𝓁) recursive calls per node, which is where
+the super-logarithmic space and super-polynomial time come from.
+
+                                                                13
+    Finally, we can also adapt our instantiation to recover the improvements of Stoeckl [Sto23] and Goldre-
+ich [Gol24] that achieved 𝑂(log 𝑛 log log 𝑛/ log log log 𝑛) space. In the space bound above, the two costs
+are unbalanced: the registers cost 𝑂(𝓁) bits once, while the bookkeeping costs 𝑂(log 𝓁) bits at each of the ℎ
+levels. The idea of [Sto23, Gol24] is to rebalance the two by increasing the branching factor of the TreeEvalℎ,𝓁
+instance: group 𝑏 consecutive levels of the tree into a single node of fan-in 2𝑏 , so that the recursion depth
+drops to ℎ/𝑏. Our framework is very compatible with this tweak: instead of requiring 𝑆 + 𝑆 to not wrap
+around, we require 𝑆 + … + 𝑆 to not wrap around. So we take the prime 𝑚 to now be 𝑂(2𝑏 𝐷) instead of
+                      ⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟
+                    2𝑏 terms
+just 𝑂(𝐷). As long as 2𝑏 ≤ 𝓁, say, we still have log 𝑚 = 𝑂(log 𝓁), so we still only have 𝑂(log 𝓁) bits of
+bookkeeping space for each internal node, while we now need 𝑂(2𝑏 ) catalytic registers of 𝑂(𝓁) bits each.
+The total space is thus 𝑂(2𝑏 𝓁 + (ℎ/𝑏) log 𝓁), up to lower-order terms, and optimizing over 𝑏 recovers the
+𝑂(log 𝑛 log log 𝑛/ log log log 𝑛) space bound of [Sto23, Gol24]. We make this precise in Section 4.5.
+    Thinking back to Remark 2.6, we emphasize that this last optimization is where the sumset decoding
+route becomes essential. Under the alternative route of multiplying two decoders, every child of an internal
+node would have its own independent monomial index, so an internal node would need 2𝑏 ⋅ 𝑂(log 𝓁) bits of
+bookkeeping, as opposed to the 𝑂(log 𝓁) achieved with the sumset route. (Remark 4.13 makes this precise.)
+    As summarized in Table 1, better ingredients translate directly into better algorithms; Corollary 4.10
+quantifies what shorter matching-vector families would give.
+
+
+3     Preliminaries
+
+Notation. For an integer 𝑁 , we write [𝑁 ] to be the set {1, 2, … , 𝑁 }. We use reg ← state to indicate that the
+register reg is updated to hold the contents of state. We let exp(⋅) and log(⋅) denote the base-two exponential
+and logarithm, though the choice of base will not affect our results.
+
+3.1   The Catalytic-Space Model
+We first define catalytic machines:
+
+Definition 3.1. A catalytic machine 𝑀 is defined as a Turing machine in the usual sense—i.e., a read-only
+input tape, a write-only output tape, and a (space-bounded) read-write work tape—with an additional read-write
+tape known as the catalytic tape. Unlike the ordinary work tape, the catalytic tape is initialized to hold an
+arbitrary string 𝜏, and 𝑀 has the restriction that for any initial setting of the catalytic tape, at the end of its
+computation the catalytic tape must be returned to the original state 𝜏.
+
+We parameterize such a catalytic computation by three resources: time, space, and catalytic space.
+
+Definition 3.2. Let CatSpaceTime [𝐶(𝑛), 𝑆(𝑛), 𝑇 (𝑛)] be the class of languages recognized by catalytic machines
+that, on inputs of size 𝑛 ∈ ℕ, use 𝑂(𝑆(𝑛)) workspace and 𝑂(𝐶(𝑛)) catalytic space and run in time 𝑂(𝑇 (𝑛)) in
+the worst case.
+
+Remark 3.3 (Representations of rings on the catalytic tape). Our algorithms (and those of Cook and Mertz and
+many others) interpret the catalytic tape as holding a vector in ℤ3𝑑𝑚 —the three registers of Theorem 4.4—though
+the definition of catalytic space gives a tape that consists of bits, with arbitrary initial contents that must be
+restored exactly. This translation requires care: for example, if we naively represent ℤ3 with 2 bits, the tape
+could hold values that do not correspond to an element of the ring. A standard trick (cf. [CP25]) handles this at
+
+
+                                                        14
+the cost of 𝐵 ∶= ⌈log(3𝑑𝑚)⌉ + 1 bits per element and an additive poly(𝑑𝑚) term in the runtime. Partition the
+tape into 3𝑑 blocks of 𝐵 bits and let 𝐾 ∶= ⌊2𝐵 /𝑚⌋. Call a block holding the integer 𝑧 ∈ [0, 2𝐵 ) valid if 𝑧 < 𝐾 𝑚,
+and write a valid block as 𝑧 = 𝑞𝑚 + 𝑟 with 0 ≤ 𝑟 < 𝑚: the block represents the ring element 𝑟, and an update
+𝑟 ← 𝑟 + 𝑐 mod 𝑚 leaves 𝑞 untouched, so it keeps the block valid and is invertible. Each block has fewer than 𝑚
+invalid values, so fewer than 3𝑑𝑚 < 2𝐵 of the shifts Δ ∈ [0, 2𝐵 ) make some block (𝑧 + Δ) mod 2𝐵 invalid; the
+algorithm finds a shift Δ making every block valid by exhaustive search in time poly(𝑑𝑚), applies it to every
+block, and stores Δ in 𝐵 = 𝑂(log(𝑑𝑚)) bits of workspace. It then runs with all register operations acting on the
+𝑟-parts. Since the algorithm restores every register modulo 𝑚, each 𝑟-part returns to its initial value, and the
+frozen 𝑞-parts never change; subtracting Δ modulo 2𝐵 from every block at the end therefore restores the tape to
+its initial bit contents exactly.
+
+3.2    Existing Algorithms for Tree Evaluation
+We recall prior algorithms for tree evaluation. The lowest-space procedure for tree evaluation is a brilliant
+algorithm due to Cook and Mertz:
+
+Theorem 3.4 ([CM24]). TreeEvalℎ,𝓁 ∈ Space[𝑂(log(𝑛) ⋅ log log(𝑛))].
+
+A further result of Stoeckl [Sto23], written up by Goldreich [Gol24], reduces the space by a log log log(𝑛)
+factor.
+    Furthermore, the one-hot algorithm of Cook and Mertz [CM20, Theorem 1] is a register program over
+𝔽2 with three registers of 2𝓁 bits each that works from arbitrary initial register contents and restores them;
+run on a catalytic tape, it gives:
+
+Theorem 3.5 ([CM20, Theorem 1]). TreeEvalℎ,𝓁 ∈ CatSpaceTime [𝑂(2𝓁 ), 𝑂(ℎ + 𝓁), poly(𝑛)]; in particular,
+                           √
+TreeEval ∈ CatSpaceTime [𝑂( 𝑛), 𝑂(log 𝑛), poly(𝑛)].
+
+Alternatively, the observation that TreeEvalℎ,𝓁 can be computed by an unbounded fan-in circuit of depth
+𝑂(ℎ) and size poly(𝑛), combined with the catalytic circuit-evaluation algorithm of [BCK+ 14], gives the
+weaker bound TreeEvalℎ,𝓁 ∈ CatSpaceTime [𝑛𝑐 , 𝑂(log 𝑛), 𝑛𝑐 ].
+    Finally, we can reduce from TreeEval with constant (but greater than 2) fan-in to TreeEval with fan-in 2,
+at a mild cost to the height. The instances of interest in Section 5 are exponentially large and presented
+implicitly, so we state the reduction at the level of single bits: it converts access to individual entries of the
+𝑟-ary instance into access to individual entries of a binary instance.
+
+Lemma 3.6. Let 𝑟 ≥ 2. There is an algorithm that, given access to individual truth-table entries and leaf values
+of a TreeEvalℎ,𝓁,𝑟 instance 𝐼 (Definition 2.2), computes any requested bit of a TreeEvalℎ⌈log 𝑟⌉, 𝓁⋅⌈𝑟/2⌉, 2 instance 𝐼 ′
+whose root value is the root value of 𝐼 padded with zeros. It uses 𝑂(ℎ log 𝑟 + 𝓁𝑟) bits of workspace beyond that
+access, and makes at most one access to 𝐼 per requested bit.
+
+Proof. We set 𝓁′ = 𝓁 ⋅ ⌈𝑟/2⌉ and think of every value as an 𝓁-bit string padded to length 𝓁′ . For every internal
+node 𝑢 of 𝐼 with children 𝑢1 , … , 𝑢𝑟 , we place a complete binary gadget tree of height ⌈log 𝑟⌉ whose leaves
+are the gadgets of 𝑢1 , … , 𝑢𝑟 together with dummy slots, assigning the 𝑟 original children to the gadget’s
+leaves by splitting them as evenly as possible at every level (the first ⌈𝑎/2⌉ of 𝑎 children to the left subtree,
+                                                                                                     ′
+the rest to the right). A dummy slot below a bottom-level node of 𝐼 is a leaf of 𝐼 ′ valued 0𝓁 ; a dummy
+                                                                                                          ′
+slot elsewhere is filled with a complete subtree of gates that ignore their children and output 0𝓁 , over
+  ′
+0𝓁 -valued leaves, so that 𝐼 ′ is a complete binary tree of height ℎ⌈log 𝑟⌉. Every non-root node of the gadget
+collects the values passed from its children: a gadget node at distance 𝑗 ≥ 1 from the gadget root then
+
+                                                           15
+holds the concatenation of the (unpadded) 𝓁-bit values of the at most ⌈𝑟/2𝑗 ⌉ ≤ ⌈𝑟/2⌉ original children
+below it—iterated halving, since ⌈⌈𝑎/2⌉/2⌉ = ⌈𝑎/4⌉—padded to length 𝓁′ , which fits. (A naive left-to-right
+assignment would not fit: for 𝑟 = 5, one child of the gadget root would hold four values.) The gadget root,
+                                                                                      ′
+whose collected inputs are 𝑣𝑢1 , … , 𝑣𝑢𝑟 , has output 𝑓𝑢 (𝑣𝑢1 , … , 𝑣𝑢𝑟 ) padded by 0𝓁 −𝓁 . This preserves the value at
+the root of 𝐼 , up to the padding.
+     For the bit access: from the index of a requested bit of 𝐼 ′ , identify the original node 𝑢, the position
+within its gadget, and the position within an 𝓁′ -bit value, by integer arithmetic on the index. A collection
+gate’s entry is a fixed selection of the bits of its two arguments, computed directly from the index; a
+gadget-root entry requires reading one truth-table entry of 𝐼 , at an argument tuple extracted from the
+                      ′
+index; a constant-0𝓁 gate’s entry is computed from the index alone; and a leaf of 𝐼 ′ is a leaf of 𝐼 , padded, or
+  ′
+0𝓁 . The index has length 𝑂(ℎ log 𝑟 + 𝓁𝑟), and the arithmetic above needs no more workspace than that.
+
+3.3    Matching Vector Families
+We next define matching-vector families and verify useful facts about them. Let 𝑚 > 1 be a positive integer
+modulus.
+Definition 3.7 (Log-space uniformity). Recall the definition of 𝑆-matching-vector families in Definition 2.4.
+We say such a (sequence of) families {𝐮(𝑁   ) (𝑁 )
+                                          𝑖 , 𝐯𝑖    ∶ 𝑁 ∈ ℕ, 𝑖 ∈ [𝑁 ]} is log-space uniform if there is an
+                           𝑁
+algorithm that, on input (1 , 𝑖, 𝑗, 𝑚) where 𝑖, 𝑗 ∈ [𝑁 ], prints (𝐮𝑖 , 𝐯𝑗 ) to the output tape and runs in space
+𝑂(log 𝑁 + log 𝑑 + log 𝑚).3
+Remark 3.8 (Space-𝑠 uniformity and coordinate access). More generally, we say such a family is space-𝑠
+uniform if the printing algorithm above runs in space 𝑂(𝑠); log-space uniformity is the case 𝑠 = log 𝑁 +
+log 𝑑 + log 𝑚. When a construction depends on auxiliary parameters (such as a list of prime factors of 𝑚, or
+the digit bound and width in Lemma 3.12), the printing algorithm receives them as part of its input; each
+construction below states its parameters. Two standard observations about this interface will be used without
+further comment. First, an algorithm that needs a single coordinate (𝐮𝑖 )𝑐 or (𝐯𝑗 )𝑐 , rather than the whole vector,
+can run the printing algorithm, suppress all output before the 𝑐th coordinate, and stop after producing it; this
+costs 𝑂(log 𝑑) additional space for a counter. Second, a space-𝑂(𝑠) algorithm runs in time 2𝑂(𝑠) (assuming the
+input has length at most 2𝑂(𝑠) ), which suffices for all of our running-time claims.
+    We describe two well-known instantiations of 𝑆-matching-vector families, which will be a crucial
+ingredient in our construction and in our unified presentation with the Cook-Mertz algorithm.
+Construction 1: An 𝑆-matching-vector family with a composite modulus 𝑚 and restricted set 𝑆.
+Definition 3.9 (Canonical set). Let 𝑡 ≥ 1 and suppose 𝑝1 , … , 𝑝𝑡 are distinct primes and 𝑚 = 𝑝1 𝑝2 … 𝑝𝑡 . We
+say that the canonical set of ℤ𝑚 is the set 𝑆𝑚∗ ⊆ ℤ𝑚 of residues that are either 0 or 1 mod 𝑝𝑖 for all 𝑖 ∈ [𝑡]; in
+particular 0 ∈ 𝑆𝑚∗ . The 2𝑡 patterns of residues give distinct elements by the Chinese remainder theorem, so
+|𝑆𝑚∗ | = 2𝑡 .
+Theorem 3.10 ([BBR94, Gro00, DGY11]). Let 𝑚 = 𝑝1 𝑝2 … 𝑝𝑡 be a product of 𝑡 ≥ 1 distinct primes, given
+as input, let 𝑆 be the canonical set of ℤ𝑚 , and let 𝐻 ≥ 𝑤 ≥ 1 be integers. Then, there exists a space-
+𝑂 (log 𝑁 + (𝑚𝑤)1/𝑡 log(𝐻 + 1) + log 𝑚)-uniform 𝑆-matching-vector family over ℤ𝑑𝑚 of size 𝑁 , where:
+                                                                                          ⌊(𝑚𝑤)1/𝑡 ⌋
+                           𝐻                                                                            𝐻
+                      𝑁 =                                 and                        𝑑≤     ∑               .
+                          (𝑤 )                                                               𝑗=0
+                                                                                                       (𝑗 )
+   3
+     Note that we allow space logarithmic in the modulus (versus doubly logarithmic). This does not affect the ultimate complexity
+of any of our constructions.
+
+
+                                                                16
+In both parameter regimes of Corollary 3.11, the space bound is 𝑂(log 𝑁 + log 𝑚), so those families are log-space
+uniform; this is verified in Section C.
+
+Proof sketch. This follows from setting parameters suitably in Lemma B.1, our account of [DGY11, Lemma
+11]. For each 𝑖 ∈ [𝑡], take 𝑒𝑖 to be minimal such that 𝑝𝑖𝑒𝑖 > (𝑚𝑤)1/𝑡 /𝑝𝑖 (possibly 𝑒𝑖 = 0, when 𝑝𝑖 > (𝑚𝑤)1/𝑡 ).
+This implies that ∏𝑖 𝑝𝑖𝑒𝑖 > 𝑚𝑤/ ∏𝑖 𝑝𝑖 = 𝑤, and moreover for any 𝑖 we have 𝑝𝑖𝑒𝑖 ≤ (𝑚𝑤)1/𝑡 , so the
+dimension ∑𝑗<max𝑖 𝑝𝑖𝑒𝑖 (𝐻𝑗 ) given by Lemma B.1 is at most the bound displayed above, and the space bound
+𝑂(log 𝑁 + 𝛿 log 𝐻 + log 𝑚) of Lemma B.1 is at most the one displayed above since 𝛿 ≤ (𝑚𝑤)1/𝑡 and
+log 𝐻 ≤ log(𝐻 + 1). While [DGY11, Lemma 11] does not state any uniformity, it is immediate from their
+construction; we verify this in Section B.
+
+The following corollary is straightforward; we defer its proof to Section C.
+
+Corollary 3.11. All of the following hold:
+
+   1. ([Gro00]) Let 𝑡 ≥ 2 be a constant, 𝑝1 , … , 𝑝𝑡 be 𝑡 fixed odd primes, 𝑚 = 𝑝1 𝑝2 … 𝑝𝑡 , and 𝑆 be the canonical
+      set of ℤ𝑚 . Then, for any 𝓁 ≥ 1, there exists a log-space-uniform 𝑆-matching-vector family over ℤ𝑑𝑚 of size
+      exactly 2𝓁 with dimension 𝑑 = exp (𝑂𝑚 (𝓁1/𝑡 (log(𝓁 + 2))1−1/𝑡 )), where the implied constant depends on
+      the fixed primes.
+                                                                 √
+   2. For any 𝓁 larger than an absolute constant, let 𝑡 = ⌈ log 𝓁⌉, 𝑝1 , … , 𝑝𝑡 be the first 𝑡 odd primes, 𝑚 =
+      𝑝1 𝑝2 … 𝑝𝑡 , and 𝑆 be the canonical set of ℤ𝑚 . Then, there exists a log-space-uniform
+                                                                             √                  𝑆-matching-vector
+      family over ℤ𝑑𝑚 of size exactly 2𝓁 with dimension 𝑑 = exp(exp(𝑂( log 𝓁))).
+
+Construction 2: An 𝑆-matching-vector family with an arbitrary, odd modulus 𝑚 and a larger set 𝑆.
+
+Lemma 3.12. Let 𝑀, 𝑤 be positive integers and let 𝑆 = {0, 1, … , 𝑤𝑀 2 }. Let 𝑚 > 𝑤𝑀 2 be an odd prime, with
+𝑀, 𝑤, and 𝑚 given as input. Then there exists a space-𝑂(log 𝑁 + log 𝑚) uniform 𝑆-matching-vector family
+over ℤ𝑤+2
+      𝑚   of size 𝑁 = 𝑀 𝑤 .
+
+Proof. Index the elements of [𝑁 ] as vectors in [𝑀]𝑤 , identifying 𝑖 ∈ [𝑁 ] with the base-𝑀 digit vector of
+𝑖 − 1 (with digits shifted into [𝑀]); both directions of this identification are computable in space 𝑂(log 𝑁 )
+by standard arithmetic. For 𝑥 ∈ [𝑀]𝑤 , define:
+                                                                 𝑤
+                                      𝐮𝑥 ∶=       1, 𝑥1 , … , 𝑥𝑤 , ∑ 𝑥𝑐2       , and
+                                              (                  𝑐=1       )
+                                                   𝑤
+                                      𝐯𝑥 ∶= ∑ 𝑥𝑐2 , −2𝑥1 , … , −2𝑥𝑤 , 1 .
+                                           ( 𝑐=1                       )
+
+For any 𝑥, 𝑦 ∈ [𝑀]𝑤 , we have ⟨𝐮𝑥 , 𝐯𝑦 ⟩ = ∑𝑤                2        2
+                                               𝑐=1 (𝑥𝑐 − 𝑦𝑐 ) ∈ [0, 𝑤𝑀 ], where the containment holds over the
+integers. Since 𝑚 > 𝑤𝑀 2 , it follows that the inner product is 0 mod 𝑚 if and only if 𝑥 = 𝑦, so this is an
+𝑆-matching-vector family.
+    For uniformity: on input (1𝑁 , 𝑖, 𝑗, 𝑚), the algorithm recovers the digit vectors 𝑥 of 𝑖 and 𝑦 of 𝑗 and prints
+the 𝑤 + 2 coordinates of 𝐮𝑥 and 𝐯𝑦 in order. Each coordinate is 1, a digit 𝑥𝑐 ∈ [𝑀], a value −2𝑦𝑐 reduced
+mod 𝑚, or the sum ∑𝑐 𝑥𝑐2 , which is a nonnegative integer smaller than 𝑚 and is computed by accumulation.
+All quantities involved are at most 𝑚2 , so the space used is 𝑂(log 𝑁 + log 𝑚).
+
+
+
+                                                           17
+Remark 3.13. The score set 𝑆 above contains 0, as our convention requires, and the hypothesis 𝑚 > 𝑤𝑀 2 makes
+the diagonal inner products the only ones that vanish. The noncancellation property 𝑆 ∩ (−𝑆) = {0} required
+by our main theorem is stronger: it holds if and only if 𝑚 > 2𝑤𝑀 2 . The instantiations in Section 4 choose the
+prime 𝑚 accordingly.
+The instantiations generate the prime 𝑚 themselves, using the following standard fact.
+
+Lemma 3.14 (Prime selection). Given a positive integer 𝐷 in binary, the least prime in (2𝐷, 4𝐷) exists and
+can be found in space 𝑂(log 𝐷).
+
+Proof. Existence follows from Bertrand’s postulate (for every 𝑛 > 1 there is a prime strictly between 𝑛 and
+2𝑛), applied with 𝑛 = 2𝐷. The algorithm tests the integers in (2𝐷, 4𝐷) in increasing order by trial division;
+every quantity involved is at most 4𝐷, so the algorithm runs in space 𝑂(log 𝐷) (and time poly(𝐷)).
+
+3.4   𝐴-Decoders
+Our decoders are applied to sums of scores, so we first fix notation for sumsets.
+
+Definition 3.15 (Sumsets and noncancellation). For 𝑆 ⊆ ℤ𝑚 and an integer 𝑟 ≥ 1, the 𝑟-fold sumset of 𝑆 is
+𝑟𝑆 ∶= {𝑠1 + ⋯ + 𝑠𝑟 ∶ 𝑠1 , … , 𝑠𝑟 ∈ 𝑆}; we write 𝑆 + 𝑆 ∶= 2𝑆. We say 𝑆 is 𝑟-noncancelling if 𝑠1 + ⋯ + 𝑠𝑟 = 0
+with 𝑠1 , … , 𝑠𝑟 ∈ 𝑆 implies 𝑠1 = ⋯ = 𝑠𝑟 = 0. When 0 ∈ 𝑆, being 2-noncancelling is equivalent to 𝑆 ∩ (−𝑆) = {0}.
+
+    A second ingredient of our construction is a family of sparse 𝐴-decoders, which we defined in Defini-
+tion 2.8 and is heavily inspired by the 𝑆-decoding polynomials defined by Efremenko [Efr09]. Our algorithm
+must evaluate decoder terms on demand, so we also fix an access interface and count its cost.
+
+Definition 3.16 (Uniform 𝐴-decoder). Let (𝜑1 , … , 𝜑𝑘 ; 𝑏1 , … , 𝑏𝑘 ) be an 𝐴-decoder over ℤ𝑚 (Definition 2.8),
+presented together with a parameter string; for the constructions below, the parameters are the prime factors
+𝑝1 , … , 𝑝𝑡 of 𝑚 (Construction 1) or 𝑚 itself (Construction 2). We say the decoder is space-𝑠 uniform if there is an
+algorithm that, given the parameters, an index 𝑗 ∈ [𝑘], and 𝑧 ∈ ℤ𝑚 , outputs the shift 𝑏𝑗 and the value 𝜑𝑗 (𝑧) in
+space 𝑂(𝑠).
+
+     Our 𝐴-decoders are distilled from the following polynomial formulation, a ring-valued counterpart
+of the field-valued Definition 2.5, which is how decoding is organized in the matching-vector-codes
+literature [Efr09, DGY11]. We call it weak because its second condition asks only that the constant
+coefficient of 𝑃(1) be 1, rather than that 𝑃(1) = 1; over the ring  below, the stronger requirement cannot
+be met once 𝐴 contains an element of prime-power additive order (Lemma 2.7), as every set 𝐴 we use does.
+We record the formulation and then the exact correspondence.
+
+Definition 3.17 (Weak 𝐴-decoding polynomials). Let 𝑚 > 1 be a positive integer, let 𝐴 ⊆ ℤ𝑚 be a subset
+containing 0, and let  = ℤ𝑚 [𝑋 ]/(𝑋 𝑚 − 1). We say a polynomial 𝑃 ∈ [𝑍] is a weak 𝐴-decoding polynomial
+if:
+
+   1. for every 𝑎 ∈ 𝐴 ⧵ {0}, we have 𝑃(𝑋 𝑎 ) = 0, and
+
+   2. 𝑃(𝑋 0 ) = 𝑃(1) has constant coefficient equal to 1. (The constant coefficient of an element of  is the
+      coefficient of 𝑋 0 in its canonical representative ∑𝑚−1     𝑢
+                                                          𝑢=0 𝑐𝑢 𝑋 .)
+
+The sparsity of 𝑃 is its number of non-zero coefficients (equivalently, its number of monomials).
+
+
+                                                        18
+    The definition of 𝐴-decoders may look ad hoc next to the polynomial formulation above, but the
+two notions contain exactly the same information: an 𝐴-decoder is a weak decoding polynomial with its
+coefficients extracted. The following lemma makes this precise.
+
+Lemma 3.18 (Equivalence of decoders and weak decoding polynomials). Let 𝑚 > 1, let 𝐴 ⊆ ℤ𝑚 be a set
+containing 0, and let  = ℤ𝑚 [𝑋 ]/(𝑋 𝑚 − 1). For every 𝑘 ≥ 1, there exists an 𝐴-decoder over ℤ𝑚 of sparsity at
+most 𝑘 if and only if there exists a weak 𝐴-decoding polynomial over  of sparsity at most 𝑘. The translation
+preserves the shifts: the decoder (𝜑1 , … , 𝜑𝑘 ; 𝑏1 , … , 𝑏𝑘 ) and the polynomial 𝑃(𝑍) = ∑𝑘𝑗=1 𝐶𝑗 𝑍 𝑏𝑗 correspond via
+𝐶𝑗 = ∑𝑦∈ℤ𝑚 𝜑𝑗 (𝑦)𝑋 −𝑦 , i.e., 𝜑𝑗 (𝑦) is the coefficient of 𝑋 −𝑦 in 𝐶𝑗 .
+
+Proof. First suppose (𝜑1 , … , 𝜑𝑘 ; 𝑏1 , … , 𝑏𝑘 ) is an 𝐴-decoder, and define 𝐶𝑗 and 𝑃 as in the statement, merging
+any terms with equal shifts (which only lowers the sparsity). For any 𝑎 ∈ ℤ𝑚 , substituting 𝑦 = 𝑧 + 𝑎𝑏𝑗 in
+each term gives
+                                   𝑘                                 𝑘
+                             𝑎                      𝑎𝑏𝑗 −𝑦
+                        𝑃(𝑋 ) = ∑ ∑ 𝜑𝑗 (𝑦) 𝑋                 = ∑    ∑ 𝜑𝑗 (𝑧 + 𝑎𝑏𝑗 ) 𝑋 −𝑧 .                        (5)
+                                  𝑗=1 𝑦∈ℤ𝑚                    𝑧∈ℤ𝑚 ( 𝑗=1           )
+For 𝑎 ∈ 𝐴 ⧵ {0}, every inner sum on the right vanishes by the first decoder condition, so 𝑃(𝑋 𝑎 ) = 0. For
+𝑎 = 0, the constant coefficient of 𝑃(1) is the 𝑧 = 0 inner sum, namely ∑𝑗 𝜑𝑗 (0) = 1 by the second condition.
+Hence 𝑃 is a weak 𝐴-decoding polynomial of sparsity at most 𝑘.
+    Conversely, given a weak 𝐴-decoding polynomial 𝑃(𝑍) = ∑𝑘𝑗=1 𝐶𝑗 𝑍 𝑏𝑗 with distinct shifts 𝑏𝑗 , write
+𝐶𝑗 = ∑𝑢∈ℤ𝑚 𝑐𝑗,𝑢 𝑋 𝑢 and define 𝜑𝑗 (𝑦) ∶= 𝑐𝑗,−𝑦 , so that (5) again holds: the coefficient of 𝑋 −𝑧 in 𝑃(𝑋 𝑎 ) is
+∑𝑗 𝜑𝑗 (𝑧 + 𝑎𝑏𝑗 ). Then 𝑃(𝑋 𝑎 ) = 0 for all 𝑎 ∈ 𝐴 ⧵ {0} gives the first decoder condition for every 𝑧 ∈ ℤ𝑚 , and
+the constant coefficient of 𝑃(1) being 1 gives ∑𝑗 𝜑𝑗 (0) = 1.
+
+    We next give two constructions of 𝐴-decoders, corresponding to the parameter regimes for the 𝑆-
+matching-vector family constructions given above. Although our definition of 𝐴-decoders is new (to the
+best of our knowledge), these decoders are assembled from standard ingredients (cf. [Efr09]).
+Construction 1: An 𝐴-decoder for composite 𝑚 and the sumset of the canonical set.
+
+Lemma 3.19. Let 𝑝1 , … , 𝑝𝑡 be 𝑡 distinct odd primes, given as input, and let 𝑚 = 𝑝1 𝑝2 … 𝑝𝑡 . Let 𝐴 = 𝑆𝑚∗ + 𝑆𝑚∗
+(Definition 3.15); equivalently, 𝐴 is the set of residues in ℤ𝑚 that are in {0, 1, 2} mod 𝑝𝑖 for all 𝑖 ∈ [𝑡]. Then,
+there exists a space-𝑂(log 𝑚) uniform 𝐴-decoder over ℤ𝑚 with sparsity ≤ 3𝑡 , whose term-access algorithm
+moreover runs in time poly(log 𝑚).
+
+Proof. We first check that the two descriptions of 𝐴 agree. An element of 𝑆𝑚∗ + 𝑆𝑚∗ is, modulo each 𝑝𝑖 , a
+sum of two residues in {0, 1}, hence lies in {0, 1, 2} mod 𝑝𝑖 . Conversely, given 𝑎 in {0, 1, 2} mod every 𝑝𝑖 ,
+decompose 𝑎 mod 𝑝𝑖 as 0 + 0, 1 + 0, or 1 + 1 for each 𝑖, and combine the first and the second components
+by the Chinese remainder theorem into 𝑠, 𝑠 ′ ∈ 𝑆𝑚∗ with 𝑠 + 𝑠 ′ = 𝑎.
+    For each 𝑖 ∈ [𝑡], define 𝜑0(𝑖) , 𝜑1(𝑖) , 𝜑2(𝑖) ∶ ℤ𝑝𝑖 → ℤ by:
+
+                                         𝜑0(𝑖) (𝑧) = −1[𝑧 = −2]
+                                         𝜑1(𝑖) (𝑧) = 1[𝑧 = 0] + 1[𝑧 = −1]
+                                         𝜑2(𝑖) (𝑧) = −1[𝑧 = 1].
+
+The relevant facts about 𝜑(𝑖) are the following:
+
+
+
+                                                         19
+    • We have:
+                                                            2
+                                                           ∑ 𝜑𝑐(𝑖) (0) = 1.                                    (6)
+                                                           𝑐=0
+
+      Note that this relies on 𝑝𝑖 being odd.
+
+    • For 𝑎 ∈ {1, 2}, we have:
+                 2
+                ∑ 𝜑𝑐(𝑖) (𝑧 + 𝑎𝑐) = −1[𝑧 = −2] + 1[𝑧 + 𝑎 = 0] + 1[𝑧 + 𝑎 = −1] − 1[𝑧 + 2𝑎 = 1] = 0.              (7)
+                𝑐=0
+
+      Indeed, when 𝑎 = 1, the above holds because the RHS is −1[𝑧 = −2] + 1[𝑧 = −1] + 1[𝑧 = −2] − 1[𝑧 =
+      −1] = 0, and when 𝑎 = 2 it holds because the RHS is −1[𝑧 = −2] + 1[𝑧 = −2] + 1[𝑧 = −3] − 1[𝑧 =
+      −3] = 0.
+
+Both facts hold as identities of integer-valued functions on ℤ𝑝𝑖 . With this in mind, we define our 𝐴-decoder
+as follows: we index the terms by elements 𝛽 = (𝛽1 , … , 𝛽𝑡 ) ∈ {0, 1, 2}𝑡 , and define 𝑏𝛽 = CRT(𝛽1 , … , 𝛽𝑡 ) and
+𝜑𝛽 (𝑧) ∶= ∏𝑖∈[𝑡] 𝜑𝛽(𝑖)𝑖 (𝑧) mod 𝑚. Note that this is well-defined as each factor is periodic modulo a divisor of
+𝑚. Now, for any 𝑧 ∈ ℤ𝑚 and 𝑎 ∈ ℤ𝑚 , we have, modulo 𝑚,
+
+                 ∑ 𝜑𝛽 (𝑧 + 𝑎𝑏𝛽 ) ≡        ∑ ∏ 𝜑𝛽(𝑖)𝑖 (𝑧 + 𝑎𝑏𝛽 )
+              𝛽∈{0,1,2}𝑡                𝛽∈{0,1,2}𝑡 𝑖∈[𝑡]
+
+                                    ≡     ∑ ∏ 𝜑𝛽(𝑖)𝑖 (𝑧 + 𝑎𝛽𝑖 )                  (𝑏𝛽 ≡ 𝛽𝑖 mod 𝑝𝑖 )
+                                        𝛽∈{0,1,2}𝑡 𝑖∈[𝑡]
+
+
+                                    ≡∏          ∑ 𝜑𝑐(𝑖) (𝑧 + 𝑎𝑐) .               (distributivity)
+                                             (
+                                        𝑖∈[𝑡] 𝑐∈{0,1,2}         )
+
+Now, if 𝑎 ∈ 𝐴\{0}, there exists an 𝑖 ∈ [𝑡] such that 𝑎 ≡ 1 or 2 (mod 𝑝𝑖 ) (if 𝑎 ≡ 0 modulo every prime factor
+then 𝑎 = 0), and by (7) that factor in the above product is zero for every 𝑧, over the integers and hence
+modulo 𝑚. On the other hand, if 𝑧 = 𝑎 = 0, the above simplifies to ∏𝑖∈[𝑡] (∑𝑐∈{0,1,2} 𝜑𝑐(𝑖) (0)) = ∏𝑖∈[𝑡] 1 = 1
+by (6). This verifies both conditions of Definition 2.8, so this is an 𝐴-decoder of sparsity ≤ 3𝑡 .
+    Finally, uniformity. Identify the index set [3𝑡 ] with {0, 1, 2}𝑡 by base-3 counting, in space 𝑂(𝑡). Given 𝛽
+                                                                          −1
+and 𝑧 ∈ ℤ𝑚 , the shift is computed as 𝑏𝛽 = ∑𝑖∈[𝑡] 𝛽𝑖 ⋅ 𝑝𝑚𝑖 ⋅ ( 𝑝𝑚𝑖 ) mod 𝑝𝑖 mod 𝑚, where each inverse is
+                                                            (              )
+obtained by the extended Euclidean algorithm; the value 𝜑𝛽 (𝑧) is computed by reducing 𝑧 modulo each 𝑝𝑖 ,
+evaluating 𝜑𝛽(𝑖)𝑖 by comparing the residue against 0, ±1, and −2, and multiplying the 𝑡 factors modulo 𝑚.
+Every intermediate quantity is at most 𝑚2 , so the space used is 𝑂(log 𝑚), and since 𝑡 ≤ log3 𝑚, the total
+time is poly(log 𝑚).
+
+Construction 2: A full-residue 𝐴-decoder for an odd prime 𝑚.
+
+Lemma 3.20. Let 𝑚 be an odd prime, given as input, and let 𝐴 = ℤ𝑚 . Then, there exists a space-𝑂(log 𝑚)
+uniform 𝐴-decoder over ℤ𝑚 with sparsity ≤ 𝑚.
+
+Proof. Index the terms by 𝑗 ∈ ℤ𝑚 , and define 𝑏𝑗 = 𝑗 and 𝜑𝑗 ∶ ℤ𝑚 → ℤ𝑚 by:
+
+                                            𝜑𝑗 (𝑧) = 1[𝑧 ≠ 0] + 1[𝑗 = 0].
+
+
+
+                                                                 20
+Now for any 𝑎 ∈ ℤ𝑚 and any 𝑧 ∈ ℤ𝑚 , we have:
+
+                                  ∑ 𝜑𝑗 (𝑧 + 𝑎𝑗) = 1 + ∑ 1[𝑧 + 𝑎𝑗 ≠ 0]
+                                  𝑗∈ℤ𝑚                    𝑗∈ℤ𝑚
+
+                                                   = 1 + |{𝑗 ∈ ℤ𝑚 ∶ 𝑧 + 𝑎𝑗 ≠ 0}| .
+
+When 𝑎 ≢ 0 (mod 𝑚), the map 𝑗 ↦ 𝑧 + 𝑎𝑗 is a bijection on ℤ𝑚 because 𝑚 is prime, so the count is 𝑚 − 1
+and the sum is 𝑚 ≡ 0 (mod 𝑚). When 𝑧 = 𝑎 = 0, the sum is equal to 1. It follows that this is an 𝐴-decoder
+as desired. Uniformity is immediate: given 𝑗 and 𝑧, the shift 𝑏𝑗 = 𝑗 and the value 𝜑𝑗 (𝑧) are computed by
+two comparisons in space 𝑂(log 𝑚) (and time poly(log 𝑚)).
+
+
+4    Main Result: Catalytic Tree Evaluation from Matching Vectors
+Throughout this section we work with the following objects, each presented by its parameters and uniform
+in the sense of Remark 3.8 and Definition 3.16:
+
+    • a modulus 𝑚 > 1 and a score set 𝑆 ⊆ ℤ𝑚 with 0 ∈ 𝑆 and 𝑆 ∩ (−𝑆) = {0}, i.e., 𝑆 is 2-noncancelling
+      (Definition 3.15);
+
+    • an (𝑆 + 𝑆)-decoder (𝜑1 , … , 𝜑𝑘 ; 𝑏1 , … , 𝑏𝑘 ) over ℤ𝑚 (Definitions 2.8 and 3.15);
+
+    • an 𝑆-matching-vector family {𝐮𝑥 , 𝐯𝑥 ∈ ℤ𝑑𝑚 ∶ 𝑥 ∈ {0, 1}𝓁 } of size 2𝓁 (Definition 2.4); and
+
+    • an auxiliary output family {𝐰𝑦 ∈ ℤ𝑑𝑚 ∶ 𝑦 ∈ {0, 1}𝓁 }, needed only by Theorem 4.4; the proof of Theo-
+      rem 4.1 provides its own output families, so instantiations need not provide one.
+
+We write 𝑠 for a common bound on the space of the access algorithms above, and assume 𝑠 ≥ log(𝑑𝑚).
+The noncancellation hypothesis 𝑆 ∩ (−𝑆) = {0} ensures that a sum of two scores vanishes only when both
+do, which is why the decoder is taken for the sumset 𝑆 + 𝑆; recall from Lemma 3.19 that the composite
+construction provides exactly such a decoder for 𝑆 = 𝑆𝑚∗ . For the canonical set this hypothesis is automatic:
+if 𝑠 ′ and −𝑠 ′ both lie in 𝑆𝑚∗ and 𝑚 is odd, then 𝑠 ′ is 0 or 1 and also 0 or −1 modulo each prime factor, hence
+𝑠 ′ ≡ 0 modulo each prime factor, i.e., 𝑠 ′ = 0.
+      Our main theorem is stated at the level of ring-valued registers; two corollaries then translate it into
+the catalytic model and into ordinary space.
+
+Theorem 4.1 (Main theorem, register form). In the setting above, there is an algorithm that is given, on
+its input tape, a TreeEvalℎ,𝓁 instance (the truth table of a function 𝑓𝑢 ∶ {0, 1}𝓁 × {0, 1}𝓁 → {0, 1}𝓁 for every
+𝑢 ∈ {0, 1}<ℎ , and a value 𝑣𝑢 ∈ {0, 1}𝓁 for every 𝑢 ∈ {0, 1}ℎ ), and, as global state, three registers τ0 , τ1 , τ ∈ ℤ𝑑𝑚
+with arbitrary initial contents. The algorithm writes 𝑣∅ to its output tape and restores all three registers to their
+initial contents. It uses 𝑂(𝓁 + ℎ(log 𝑘 + log 𝑚) + 𝑠) bits of workspace and runs in time (𝑂(𝑘))ℎ ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ).
+
+Corollary 4.2 (Catalytic form). In the setting above, we can solve TreeEvalℎ,𝓁 in 𝑂(𝓁 + ℎ(log 𝑘 + log 𝑚) + 𝑠)
+free space, 𝑂(𝑑 log(𝑑𝑚)) catalytic space, and (𝑂(𝑘))ℎ ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ) time.
+
+Proof. Interpret the catalytic tape as the three registers via Remark 3.3: this costs a catalytic tape of length
+𝑂(𝑑 log(𝑑𝑚)), an additional 𝑂(log(𝑑𝑚)) = 𝑂(𝑠) bits of free space for the stored shift, and an additive
+poly(𝑑𝑚) term in the runtime. Run the algorithm of Theorem 4.1 on the represented registers; it restores
+them modulo 𝑚, which by Remark 3.3 restores the tape exactly.
+
+
+                                                          21
+Corollary 4.3 (Ordinary-space form). In the setting above, we can solve TreeEvalℎ,𝓁 by an ordinary (non-
+catalytic) algorithm using 𝑂(𝑑 log 𝑚 + 𝓁 + ℎ(log 𝑘 + log 𝑚) + 𝑠) space and (𝑂(𝑘))ℎ ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ) time.
+
+Proof. Allocate the three registers in ordinary workspace, as 3𝑑 blocks of ⌈log 𝑚⌉ bits initialized to zero; every
+intermediate state is then a genuine element of ℤ3𝑑 𝑚 , so no representation shift is needed, and Theorem 4.1
+applies verbatim. In this form the final restoration pass of the algorithm may be skipped, though running it
+does not affect correctness; the restorations during the recursion remain essential to correctness.
+
+   The instantiations of this framework—the two Grolmusz-based settings behind the introduction’s
+headline results, and a squared-distance setting recovering the Cook–Mertz–Goldreich algorithm [CM24,
+Gol25]—are collected in Section 4.4; the extension of the framework to higher-arity trees, and the blocked
+bounds it yields, are in Section 4.5.
+
+4.1     Recursive Step: One Level of Tree Evaluation
+The main technical workhorse for our results is the following theorem. It is the formal counterpart of the
+informal one-level gadget OneLevelGadget of Definition 2.3: the two families 𝑦 ↦ 𝐮𝑦 and 𝑦 ↦ 𝐯𝑦 play the
+role of Enc on the input side, selected per query by the ctrl bit; the output family {𝐰𝑦 } plays it on the output
+side; and the interface spells out what the informal definition elides—positional register addressing, and
+exactly how much state is retained across a query.
+
+Theorem 4.4 (One level). In the setting of this section, consider an algorithm given the following resources:
+
+      • global state comprising three registers τ0 , τ1 , τ ∈ ℤ𝑑𝑚 , held in this fixed order; the oracle below addresses
+        the registers by their position, regardless of how the algorithm may have modified or permuted their
+        contents;
+
+      • the truth table of a function 𝑓 ∶ {0, 1}𝓁 × {0, 1}𝓁 → {0, 1}𝓁 on the input tape; and
+
+      • access to an oracle  that is parameterized by two labels 𝑥0 , 𝑥1 ∈ {0, 1}𝓁 , which are fixed throughout
+        the algorithm’s execution and are not otherwise accessible to the algorithm. On query (𝛼, ctrl, 𝜎) ∈
+        ℤ𝑚 × {0, 1} × {0, 1}, given in local space, the oracle updates the register in position 𝜎 as
+                                                      {
+                                                        τ𝜎 + 𝛼 𝐮𝑥𝜎 if ctrl = 0,
+                                               τ𝜎 ←
+                                                        τ𝜎 + 𝛼 𝐯𝑥𝜎 if ctrl = 1,
+
+        and leaves the other two registers unchanged.
+
+Then there is an algorithm that, given 𝛼 ∗ ∈ ℤ𝑚 in local space, performs the net update
+
+                                                τ ← τ + 𝛼 ∗ ⋅ 𝐰𝑓 (𝑥0 ,𝑥1 )
+
+and leaves τ0 and τ1 unchanged, for every initial state of the three registers; moreover, every update it makes
+to τ0 or τ1 is later undone by the exactly inverse update. It makes 4𝑘 + 4 oracle queries. Between queries it uses
+𝑂(𝓁 + 𝑠 + log 𝑘) bits of local space, of which only 𝑂(log 𝑘 + log 𝑚) bits are retained across any single query;
+and it runs in time poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ).
+
+Before we prove the theorem, we begin with a preliminary lemma; the underlying compute-and-compare
+use of inner products is standard in catalytic computing [BCK+ 14, CM24].
+
+
+                                                           22
+Lemma 4.5. In the setting of Theorem 4.4, there is a procedure that computes the scalar
+
+                                         𝑔 ∶= ⟨τ0 , 𝐯𝑥0 ⟩ + ⟨τ1 , 𝐯𝑥1 ⟩ ∈ ℤ𝑚 ,
+
+where τ0 , τ1 denote the register contents at the start of the procedure, and stores it in local space. It uses four
+oracle queries and 𝑂(log 𝑑 + log 𝑚) local space, of which 𝑂(log 𝑚) bits are retained across queries; it leaves all
+three registers unchanged, undoing each of its updates exactly.
+
+Proof. The procedure is the following; recall that the oracle addresses registers by position.
+
+   1. Compute tmp1 = ⟨τ0 , τ1 ⟩ and write it into local space.
+
+   2. Swap the contents of the first two registers, coordinate by coordinate. By position, the state is now
+      (τ1 , τ0 , τ ).
+
+   3. Query (1, 1, 0): the oracle adds 𝐯𝑥0 to the register in position 0. The state is now (τ1 + 𝐯𝑥0 , τ0 , τ ).
+
+   4. Compute tmp2 = ⟨τ1 + 𝐯𝑥0 , τ0 ⟩, the inner product of the first two registers, and write it into local
+      space.
+
+   5. Query (−1, 1, 0), restoring the state (τ1 , τ0 , τ ).
+
+   6. Query (1, 1, 1): the state is now (τ1 , τ0 + 𝐯𝑥1 , τ ).
+
+   7. Compute tmp3 = ⟨τ1 , τ0 + 𝐯𝑥1 ⟩ and write it into local space.
+
+   8. Query (−1, 1, 1), and swap the contents of the first two registers back.
+
+We have tmp2 − tmp1 = ⟨𝐯𝑥0 , τ0 ⟩ and tmp3 − tmp1 = ⟨τ1 , 𝐯𝑥1 ⟩, so the procedure outputs 𝑔 = (tmp2 − tmp1 ) +
+(tmp3 − tmp1 ). Each swap and each inner product of two registers is performed with a coordinate counter
+(𝑂(log 𝑑) bits) and, for the inner products, an accumulator (𝑂(log 𝑚) bits); across the oracle queries the
+procedure retains only the tmp values and its position in the list above, 𝑂(log 𝑚) bits in all. Every update
+made—the two swaps and the four oracle queries—is undone exactly.
+
+4.2   Proof of Theorem 4.4
+We give the algorithm, then its correctness and its efficiency analysis. Except where stated, all arithmetic is
+carried out modulo 𝑚.
+Algorithm. The input is a scalar 𝛼 ∗ ∈ ℤ𝑚 in local space; the truth table of 𝑓 is on the input tape.
+
+   1. Use Lemma 4.5 to compute and store 𝑔 = ⟨τ0 , 𝐯𝑥0 ⟩ + ⟨τ1 , 𝐯𝑥1 ⟩.
+
+   2. Repeat for each term index 𝑗 = 1, 2, … , 𝑘:
+
+        (a) Obtain the shift 𝑏𝑗 from the decoder’s access algorithm, and make the two queries (𝑏𝑗 , 0, 0)
+            and (𝑏𝑗 , 0, 1), i.e., the updates
+
+                                                       τ0 ← τ0 + 𝑏𝑗 ⋅ 𝐮𝑥0 ,
+                                                       τ1 ← τ1 + 𝑏𝑗 ⋅ 𝐮𝑥1 .
+
+        (b) Repeat for all candidate labels 𝑦0 , 𝑦1 ∈ {0, 1}𝓁 :
+
+                                                          23
+                 i. Compute
+                                                            𝑐 ∶= 𝜑𝑗 (⟨τ0 , 𝐯𝑦0 ⟩ + ⟨τ1 , 𝐯𝑦1 ⟩ − 𝑔 ) ∈ ℤ𝑚 .
+                    This is a direct computation involving no oracle query: the candidates 𝑦0 , 𝑦1 are explicit,
+                    so the coordinates of 𝐯𝑦0 and 𝐯𝑦1 are generated by the family’s access algorithm, the inner
+                    products with the (readable) register contents are accumulated coordinate by coordinate,
+                    and 𝜑𝑗 is evaluated by the decoder’s access algorithm.
+                ii. Read 𝑓 (𝑦0 , 𝑦1 ) from the truth table and apply, again directly and coordinate by coordinate,
+                    the update
+                                                        τ ← τ + 𝛼 ∗ ⋅ 𝑐 ⋅ 𝐰𝑓 (𝑦0 ,𝑦1 ) .
+        (c) Make the two queries (−𝑏𝑗 , 0, 0) and (−𝑏𝑗 , 0, 1), restoring
+
+                                                                      τ0 ← τ0 − 𝑏𝑗 ⋅ 𝐮𝑥0 ,
+                                                                      τ1 ← τ1 − 𝑏𝑗 ⋅ 𝐮𝑥1 .
+
+Lemma 4.6 (One-level correctness). For every initial state of the three registers and every 𝛼 ∗ ∈ ℤ𝑚 , the
+algorithm above performs the net update τ ← τ + 𝛼 ∗ ⋅ 𝐰𝑓 (𝑥0 ,𝑥1 ) and leaves τ0 , τ1 unchanged, undoing each of
+its updates to them exactly.
+Proof. The updates to τ0 and τ1 come in exactly inverse pairs: steps (a) and (c) of iteration 𝑗 add and subtract
+𝑏𝑗 𝐮𝑥𝜎 , and the updates inside Lemma 4.5 are undone there. So these registers end unchanged.
+    It remains to compute the net change to τ . During iteration 𝑗 of step 2, the first two registers hold
+τ0 + 𝑏𝑗 𝐮𝑥0 and τ1 + 𝑏𝑗 𝐮𝑥1 , where τ0 , τ1 denote the initial contents, so the net change is
+
+          ∑          ∑           𝛼 ∗ ⋅ 𝜑𝑗 (⟨τ0 + 𝑏𝑗 𝐮𝑥0 , 𝐯𝑦0 ⟩ + ⟨τ1 + 𝑏𝑗 𝐮𝑥1 , 𝐯𝑦1 ⟩ − 𝑔 ) ⋅ 𝐰𝑓 (𝑦0 ,𝑦1 )
+          𝑗∈[𝑘] 𝑦0 ,𝑦1 ∈{0,1}𝓁
+
+
+       = 𝛼∗ ⋅       ∑            𝐰𝑓 (𝑦0 ,𝑦1 ) ⋅     ∑ 𝜑𝑗 ((⟨τ0 , 𝐯𝑦0 ⟩ + ⟨τ1 , 𝐯𝑦1 ⟩ − 𝑔 ) + 𝑏𝑗 (⟨𝐮𝑥0 , 𝐯𝑦0 ⟩ + ⟨𝐮𝑥1 , 𝐯𝑦1 ⟩)) ,
+                𝑦0 ,𝑦1 ∈{0,1}𝓁
+                                                  (𝑗∈[𝑘]                                                                      )
+
+using linearity of the inner product.
+     We evaluate the inner sums. By the matching-vector property (Definition 2.4), each score ⟨𝐮𝑥𝜎 , 𝐯𝑦𝜎 ⟩ lies
+in 𝑆 (here 0 ∈ 𝑆 covers the diagonal pairs) and vanishes exactly when 𝑦𝜎 = 𝑥𝜎 . Hence ⟨𝐮𝑥0 , 𝐯𝑦0 ⟩ + ⟨𝐮𝑥1 , 𝐯𝑦1 ⟩ ∈
+𝑆 + 𝑆, and since 𝑆 ∩ (−𝑆) = {0}, this sum is 0 exactly when (𝑦0 , 𝑦1 ) = (𝑥0 , 𝑥1 ). For (𝑦0 , 𝑦1 ) ≠ (𝑥0 , 𝑥1 ), then,
+it lies in (𝑆 + 𝑆) ⧵ {0}, and the inner sum vanishes by the first condition of Definition 2.8, which holds
+for every value of its other argument. For (𝑦0 , 𝑦1 ) = (𝑥0 , 𝑥1 ), the quantity ⟨τ0 , 𝐯𝑥0 ⟩ + ⟨τ1 , 𝐯𝑥1 ⟩ − 𝑔 is 0 by
+the definition of 𝑔, so the inner sum equals ∑𝑗 𝜑𝑗 (0) = 1 by the second condition. The net change to τ is
+therefore 𝛼 ∗ ⋅ 𝐰𝑓 (𝑥0 ,𝑥1 ) , as claimed.
+
+Efficiency analysis. The oracle queries are the four in step 1 and the four per iteration of step 2, i.e., 4𝑘 + 4
+in total. The bits retained across a query are: within step 1, the input 𝛼 ∗ and the tmp values and list position
+(𝑂(log 𝑚), by Lemma 4.5); within step 2, the term index 𝑗 (𝑂(log 𝑘)), the scalars 𝑔, 𝑏𝑗 , 𝛼 ∗ (𝑂(log 𝑚)), and the
+current position in the loop body (𝑂(1))—in all, 𝑂(log 𝑘 + log 𝑚). Between queries, step 2(b) additionally
+uses the candidates 𝑦0 , 𝑦1 (2𝓁 bits), a coordinate counter (𝑂(log 𝑑)), accumulators and the scalar 𝑐 (𝑂(log 𝑚)),
+a position on the input tape for the truth-table lookup (𝑂(𝓁)), and the workspace of the access algorithms
+(𝑂(𝑠)); since 𝑠 ≥ log(𝑑𝑚), the total is 𝑂(𝓁 + 𝑠). For the runtime, step 2(b) dominates: it runs 𝑘 ⋅ 22𝓁 times,
+and each run makes 𝑂(𝑑) coordinate steps, each involving access computations that run in time 2𝑂(𝑠)
+(Remark 3.8); the total is poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ).
+
+                                                                         24
+4.3     Proof of Theorem 4.1
+The recursion in this subsection is the one introduced by Cook and Mertz [CM24] (see also the exposition
+of Goldreich [Gol25]): evaluate the root by the one-level procedure, serving each of its oracle queries by
+recursing on the corresponding child. We prove it in full rather than citing it, because our resource bounds
+rest on details that differ from [CM24]: the oracle contract of Theorem 4.4 (positional registers, two hidden
+labels), the accounting of input access and of the state retained across queries, and the exact restoration
+that Corollary 4.2 extracts via Remark 3.3.
+     Throughout, nodes are indexed by 𝑢 ∈ {0, 1}≤ℎ with the root ∅ at depth 0 and the leaves 𝑢 ∈ {0, 1}ℎ
+at depth ℎ, and 𝑣𝑢 denotes the value of the TreeEvalℎ,𝓁 instance at node 𝑢. We assume without loss of
+generality that 𝑑 ≥ 𝐸 ∶= ⌈𝓁/⌊log 𝑚⌋⌉, padding every vector of the matching-vector family with zero
+coordinates otherwise (this preserves all hypotheses—the access algorithms append the zero coordinates
+with a counter—and increases 𝑑 by at most 𝐸). For 𝑦 ∈ {0, 1}𝓁 , let enc(𝑦) ∈ ℤ𝑑𝑚 denote the vector whose
+first 𝐸 coordinates hold the ⌊log 𝑚⌋-bit blocks of 𝑦, each read as an element of ℤ𝑚 , and whose remaining
+coordinates are 0.
+     The recursion invokes Theorem 4.4 with three output families: {𝐮𝑦 } and {𝐯𝑦 }, whose access algorithms
+are those of the matching-vector family, and {enc(𝑦)}, whose coordinates are computed directly from 𝑦 in
+space 𝑂(𝓁 + log(𝑑𝑚)) = 𝑂(𝓁 + 𝑠).
+Workspace allocation. The algorithm maintains:
+
+      • a node register holding the current node 𝑢 ∈ {0, 1}≤ℎ and its depth (𝑂(ℎ) bits);
+
+      • for each depth 0 ≤ 𝑖 < ℎ, a slot of 𝑂(log 𝑘 + log 𝑚) bits holding the retained state of the depth-𝑖 call
+        on the call stack, saved while that call waits for a recursive call to return (the calls on the stack lie
+        along a single root-to-node path, so there is at most one per depth): its term index, scalars, phase,
+        output-family selector, and pending query parameters;
+
+      • a single shared block of 𝑂(𝓁 + ℎ + 𝑠) bits for the scratch space of the currently active call (the ℎ covers
+        positions on the global input tape; see below); and
+
+      • a readout register reg of 𝐸 elements of ℤ𝑚 (𝑂(𝓁 + log 𝑚) bits).
+
+The sharing in the third item is the point of Theorem 4.4’s guarantee that only 𝑂(log 𝑘 + log 𝑚) bits are
+retained across a query: a call uses its scratch space only between its own queries, and while a query is
+being served—which is when a child call runs—that call’s scratch space is dead and the block can be reused
+by the child. The total is 𝑂(𝓁 + ℎ(log 𝑘 + log 𝑚) + 𝑠) bits.
+Input access. Theorem 4.4 speaks of an input tape holding a single truth table; the recursion gives the call
+at node 𝑢 the table 𝑓 ∶= 𝑓𝑢 by address translation. The base offset of 𝑓𝑢 ’s truth table within the TreeEvalℎ,𝓁
+input is computed from 𝑢 with an 𝑂(ℎ + 𝓁)-bit counter, counted in the shared scratch block, and each access
+moves the input head across a tape of length 2𝑂(ℎ+𝓁) ; the runtime recurrence below accounts for these seeks.
+Leaf values 𝑣𝑢𝜎 are located in the same way.
+Handling oracle queries. Suppose the one-level call at an internal node 𝑢 makes the query (𝛼, ctrl, 𝜎); the
+hidden labels of its oracle are the children’s values 𝑥0 = 𝑣𝑢0 and 𝑥1 = 𝑣𝑢1 . If |𝑢| = ℎ − 1, the child 𝑢𝜎 is a leaf:
+the algorithm reads 𝑣𝑢𝜎 directly from the input tape and applies the update τ𝜎 ← τ𝜎 + 𝛼 ⋅ 𝐮𝑣𝑢𝜎 (or with 𝐯𝑣𝑢𝜎
+if ctrl = 1) coordinate by coordinate, generating the vector with the family’s access algorithm, in scratch
+space 𝑂(𝓁 + ℎ + 𝑠). Otherwise, the algorithm: saves the call’s retained bits in the depth-|𝑢| slot; swaps
+
+
+                                                         25
+the contents of the registers in positions 𝜎 and 2 (coordinate by coordinate, with an 𝑂(log 𝑑 + log 𝑚)-bit
+counter); updates the node register to 𝑢𝜎; and starts a fresh one-level call at 𝑢𝜎 with input 𝛼 ∗ ∶= 𝛼 and
+output family {𝐮𝑦 } if ctrl = 0, {𝐯𝑦 } if ctrl = 1. When that call returns, it swaps positions 𝜎 and 2 back,
+restores the node register to 𝑢, and resumes from the saved slot.
+Correctness. We claim, by induction on the height of the subtree below 𝑢: a one-level call at an internal
+node 𝑢, run with input 𝛼 ∗ and any of the three output families {𝐰𝑦 }, changes the register in position 2 by
++𝛼 ∗ ⋅ 𝐰𝑣𝑢 and leaves the other two registers unchanged—for every state of the registers at the start of the
+call. Indeed, the oracle contract of Theorem 4.4 with hidden labels 𝑣𝑢0 , 𝑣𝑢1 is implemented faithfully: at
+|𝑢| = ℎ − 1 directly from the input tape, and at |𝑢| < ℎ − 1 by the child call, since after swapping positions 𝜎
+and 2, the child (by the inductive hypothesis, with 𝑣𝑢 replaced by 𝑣𝑢𝜎 ) adds 𝛼 ⋅ 𝐮𝑣𝑢𝜎 or 𝛼 ⋅ 𝐯𝑣𝑢𝜎 to position
+2—which at that moment holds the contents of τ𝜎 —and leaves the other positions unchanged, so that
+after swapping back, the net effect is exactly the queried update, and note that 𝑓𝑢 (𝑣𝑢0 , 𝑣𝑢1 ) = 𝑣𝑢 . Given the
+oracle, Lemma 4.6 yields the claim at 𝑢.
+Readout and restoration. At the top level, the algorithm first copies the first 𝐸 coordinates of the register
+in position 2 into reg. It then makes the one-level call at the root with 𝛼 ∗ = 1 and output family {enc(𝑦)};
+by the claim above, this adds enc(𝑣∅ ) to position 2. The algorithm reads the first 𝐸 coordinates of position 2
+and, in local space, subtracts the stored reg values modulo 𝑚, decodes 𝑣∅ from the differences, and writes it
+to the output tape; the registers are not modified by this read. Finally it makes the call at the root once
+more, with 𝛼 ∗ = −1 and the same output family, which adds −enc(𝑣∅ ) to position 2; all three registers now
+hold their initial contents, as Theorem 4.1 requires. (Note that the second run is correct regardless of the
+first: the claim above holds for every starting state of the registers.)
+Runtime. For 1 ≤ 𝜂 ≤ ℎ, let 𝑇 (𝜂) bound the time of a one-level call at a node 𝑢 with 𝜂 = ℎ − |𝑢|.
+By Theorem 4.4, the call’s own work is 2𝑂(ℎ) ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ), where the 2𝑂(ℎ) factor accounts for the
+input-tape seeks of the address translation above, and each of its 4𝑘 + 4 queries costs 2𝑂(ℎ) ⋅ poly(2𝓁 , 𝑑, 2𝑠 )
+for a leaf update (𝜂 = 1) or two register swaps plus 𝑇 (𝜂 − 1) otherwise. Hence
+
+          𝑇 (𝜂) ≤ (4𝑘 + 4) ⋅ 𝑇 (𝜂 − 1) + 2𝑂(ℎ) ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ),   𝑇 (1) = 2𝑂(ℎ) ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ),
+
+so 𝑇 (ℎ) = (𝑂(𝑘))ℎ ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ), the 2𝑂(ℎ) factors being absorbed into (𝑂(𝑘))ℎ . The two root runs and
+the readout change this by at most a constant factor plus lower-order additive terms, giving the stated
+runtime.
+
+4.4   Instantiations
+We instantiate the framework three ways. The first two use Grolmusz’s matching vectors with the composite-
+modulus decoder and give the catalytic results of the introduction; the third uses the squared-distance
+vectors with the full-residue decoder and recovers the guarantees of Cook and Mertz [CM24] within the
+same framework, with no catalytic tape. In each case we specify the matching-vector family, the decoder,
+the modulus, and the access-space bound 𝑠, and read off the resources from Corollary 4.2 or Corollary 4.3.
+
+Corollary 4.7. For any 𝜖 > 0, we can solve TreeEvalℎ,𝓁 in 𝑂(𝓁 + ℎ) free space, exp(𝑂(𝓁𝜖 )) catalytic space, and
+poly(2𝓁+ℎ ) time.
+
+Proof. Let 𝑡 = max(2, ⌈3/𝜖⌉), let 𝑝1 , … , 𝑝𝑡 be the first 𝑡 odd primes, and let 𝑚 = 𝑝1 ⋯ 𝑝𝑡 and 𝑆 = 𝑆𝑚∗ ,
+so that 𝑚 and the decoder sparsity 𝑘 ≤ 3𝑡 (Lemma 3.19) are constants. Instantiate Corollary 4.2 with
+
+
+                                                           26
+the matching-vector family of Item 1 of Corollary 3.11, which has size exactly 2𝓁 and dimension 𝑑 =
+exp (𝑂𝑚 (𝓁1/𝑡 (log(𝓁 + 2))1−1/𝑡 )) ≤ exp(𝑂(𝓁𝜖 )). All access algorithms run in space 𝑂(𝓁+log 𝑑+log 𝑚) = 𝑂(𝓁),
+so we may take 𝑠 = 𝑂(𝓁). The resources are then 𝑂(𝓁 + ℎ) free space, 𝑂(𝑑 log(𝑑𝑚)) ≤ exp(𝑂(𝓁𝜖 )) catalytic
+space, and 2𝑂(ℎ) ⋅ poly(2𝓁 ) = poly(2𝓁+ℎ ) time.
+
+Corollary 4.8. Suppose 𝓁 is larger than a sufficiently large absolute constant. Then we can
+                                                                                         √ solve TreeEvalℎ,𝓁 in
+        √                                       √                                     𝓁+ℎ log 𝓁
+𝑂(𝓁 + ℎ log 𝓁 log log 𝓁) free space, exp(exp(𝑂( log 𝓁))) catalytic space, and poly(2            ) time.
+                 √
+Proof. Let 𝑡 = ⌈ log 𝓁 ⌉ and let 𝑝1 , … , 𝑝𝑡 be the first 𝑡 odd primes. Then log 𝑚 = 𝑂(𝑡 log 𝑡), which is
+   √                                                                            √
+𝑂( log 𝓁 log log 𝓁), and the decoder of Lemma 3.19 has sparsity 𝑘 ≤ 3𝑡 = 2𝑂( log 𝓁) . Instantiate Corollary 4.2
+                                                                            √                           √
+with the family of Item 2 of Corollary 3.11, which has 𝑑 = exp(exp(𝑂( log 𝓁))); note log 𝑑 = 2𝑂( log 𝓁) =
+𝑂(𝓁) for 𝓁 large, so all access algorithms run in√space 𝑂(𝓁) and we may take 𝑠 = 𝑂(𝓁). The free space
+is then 𝑂(𝓁 + ℎ(log 𝑘 + log 𝑚) + 𝑠) = 𝑂(𝓁 + ℎ log 𝓁 log log 𝓁). The catalytic space is 𝑂(𝑑 log(𝑑𝑚)) =
+            √                             √                                √
+exp(exp(𝑂( log 𝓁))). The time is 2𝑂(ℎ log 𝓁) ⋅ poly(2𝓁 , 𝑑) = poly(2𝓁+ℎ log 𝓁 ). (For 𝓁 below the constant,
+Corollary 4.7 with 𝜖 = 1 already gives 𝑂(ℎ) free space and 𝑂(1) catalytic space.)
+
+Corollary 4.9 (Cook–Mertz–Goldreich [CM24, Gol25]). We can solve TreeEvalℎ,𝓁 by an ordinary (non-
+catalytic) algorithm using 𝑂(𝓁 + ℎ log(𝓁 + 2)) space and 2𝑂(𝓁+ℎ log(𝓁+2)) time. In particular, TreeEval is solvable
+in 𝑂(log 𝑛 log log 𝑛) space and 𝑛𝑂(log log 𝑛) time, the bounds of [CM24].
+Proof. Set the digit range 𝑀 ∶= max(2, 𝓁) and the number of digits 𝑤 ∶= ⌈𝓁/⌊log 𝑀⌋⌉, so that 𝑀 𝑤 ≥ 2𝓁 , and
+let 𝐷 ∶= 𝑤𝑀 2 , which bounds the squared-distance scores. Using Lemma 3.14, generate the least prime
+𝑚 ∈ (2𝐷, 4𝐷); since 𝑚 > 2𝐷 ≥ 8, the prime 𝑚 is odd and exceeds 𝑤𝑀 2 , as Lemmas 3.12 and 3.20 require.
+All of 𝑀, 𝑤, 𝐷, 𝑚 are computed from 𝓁 once, at the start, in space 𝑂(log 𝐷) and time poly(𝐷). We instantiate
+the setting of this section as follows.
+    • Scores: 𝑆 ∶= {0, 1, … , 𝐷}, which contains 0; since 𝑚 > 2𝐷, we have 𝑆 ∩ (−𝑆) = {0} (Remark 3.13).
+
+    • Family: the squared-distance family of Lemma 3.12 over ℤ𝑤+2              𝑤    𝓁
+                                                                 𝑚 , of size 𝑀 ≥ 2 , restricted to its first
+      2𝓁 indices; a restriction changes neither the matching property nor the uniformity. Thus 𝑑 = 𝑤 + 2.
+
+    • Decoder: the full-residue decoder of Lemma 3.20, of sparsity 𝑘 ≤ 𝑚. Its first defining condition
+      holds for every nonzero residue, so in particular for every element of (𝑆 + 𝑆) ⧵ {0}, and since the
+      second condition does not involve the set 𝐴, it is therefore an (𝑆 + 𝑆)-decoder. (The score set certified
+      by Lemma 3.12 is the whole interval {0, … , 𝐷}, so the sumset is all of {0, … , 2𝐷}; this is why we use
+      the full-residue decoder here.)
+
+    • Access space: the family’s algorithm runs in space 𝑂(log(𝑀 𝑤 ) + log 𝑚) = 𝑂(𝓁 + log(𝓁 + 2)) and the
+      decoder’s in 𝑂(log 𝑚), so we may take 𝑠 = 𝑂(𝓁 + log(𝓁 + 2)) = 𝑂(𝓁), and 𝑠 ≥ log(𝑑𝑚) holds.
+                                                        𝓁
+Now apply Corollary 4.3. We have 𝑑 log 𝑚 = 𝑂 (( log(𝓁+2)      + 1) log(𝓁 + 2)) = 𝑂(𝓁 + log(𝓁 + 2)), since
+⌊log 𝑀⌋ = Θ(log(𝓁 + 2)), and log 𝑘 + log 𝑚 = 𝑂(log(𝓁 + 2)), so the space is
+
+  𝑂(𝑑 log 𝑚 + 𝓁 + ℎ(log 𝑘 + log 𝑚) + 𝑠) = 𝑂(𝓁 + ℎ log(𝓁 + 2)). (ℎ ≥ 1 absorbs the lone log(𝓁 + 2) terms)
+
+The time is
+                       (𝑂(𝑘))ℎ ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ) = 2𝑂(ℎ log(𝓁+2)) ⋅ 2𝑂(𝓁) = 2𝑂(𝓁+ℎ log(𝓁+2)) .
+For the final sentence, recall that ℎ, 𝓁 ≤ 𝑂(log 𝑛), so log(𝓁 + 2) = 𝑂(log log 𝑛): the space is 𝑂(log 𝑛 log log 𝑛)
+and the time is 2𝑂(log 𝑛 log log 𝑛) = 𝑛𝑂(log log 𝑛) .
+
+                                                           27
+Better tree evaluation from better ingredients. Improvements to the framework’s two combinatorial
+ingredients enter the bounds only through the parameters 𝑑, 𝑚, 𝑘, and 𝑠 of Corollaries 4.2 and 4.3. The
+most consequential case is the composite regime, where the dimension 𝑑 is the bottleneck.
+Corollary 4.10 (Tree evaluation from optimal matching vectors). Fix 𝑚 = 𝑝1 ⋯ 𝑝𝑡 , a product of 𝑡 ≥ 2 distinct
+odd primes, and suppose that there is a space-𝑂(𝓁)-uniform sequence of 𝑆𝑚∗ -matching-vector families whose 𝓁th
+member has size 2𝓁 and lies in ℤ𝑑𝑚 with 𝑑 = 𝑂(𝓁 log(𝓁 + 2)). Then TreeEval is solvable in 𝑂(log 𝑛 log log 𝑛)
+ordinary space and polynomial time.
+Proof. Apply Corollary 4.3 with this family and the decoder of Lemma 3.19, whose sparsity 𝑘 ≤ 3𝑡 is
+constant, and take 𝑠 = 𝑂(𝓁). The space is 𝑂(𝑑 log 𝑚 + 𝓁 + ℎ(log 𝑘 + log 𝑚) + 𝑠) = 𝑂(𝓁 log(𝓁 + 2) + ℎ)
+and the time is (𝑂(𝑘))ℎ ⋅ poly(2𝓁 , 𝑘, 𝑑, 2𝑠 ) = 2𝑂(ℎ+𝓁) . Since ℎ, 𝓁 ≤ 𝑂(log 𝑛), these are 𝑂(log 𝑛 log log 𝑛) and
+poly(𝑛).
+
+This would match the space bound of [CM24] with a polynomial running time, and with no catalytic tape
+at all. The corollary’s dimension hypothesis matches, up to a constant factor, the following lower bound.
+Bhowmick, Dvir, and Lovett [BDL14] showed that, under the polynomial Freiman–Ruzsa conjecture [Ruz99]
+over ℤ𝑑𝑚 with 𝑚 constant, every matching-vector family in ℤ𝑑𝑚 has size 2𝑂(𝑑/ log 𝑑) , so a family of size 2𝓁
+requires 𝑑 ≥ Ω(𝓁 log 𝓁); the conjecture has since been proven by Gowers, Green, Manners, and Tao—over
+𝔽𝑑2 in [GGMT25], and in the bounded-torsion generality needed here in [GGMT24]—so this bound is
+unconditional. Conversely, to the best of our knowledge, no known lower bound [TB98, BDL14, ADL+ 25]
+rules out families meeting the hypothesis, whereas the best known constructions (Corollary 3.11) have
+𝑑 = exp (𝑂(𝓁1/𝑡 (log(𝓁 + 2))1−1/𝑡 )).
+
+4.5   Higher Arity and Blocking
+The framework extends from binary to 𝑟-ary trees with only local changes, and the extension buys an
+improvement in space: grouping levels of a binary tree into one higher-arity level rebalances the one-
+time cost of the registers against the per-level cost of the bookkeeping, an idea of Stoeckl [Sto23] and
+Goldreich [Gol24]. We state the extension, then relate it to the blocked bounds. We use the 𝑟-fold sumsets
+𝑟𝑆 and 𝑟-noncancellation of Definition 3.15.
+Theorem 4.11 (Higher arity, register form). Let 𝑟 ≥ 2, and modify the setting of this section as follows: the
+score set 𝑆 is 𝑟-noncancelling (Definition 3.15; for 𝑟 = 2 this is 𝑆 ∩ (−𝑆) = {0}); the decoder is an 𝑟𝑆-decoder
+over ℤ𝑚 ; and the global state comprises 𝑟 + 1 registers τ0 , … , τ𝑟−1 , τ ∈ ℤ𝑑𝑚 . Then there is an algorithm that is
+given, on its input tape, a TreeEvalℎ,𝓁,𝑟 instance, writes the root value to its output tape, and restores all 𝑟 + 1
+registers to their initial contents. It uses 𝑂(𝑟𝓁 + ℎ(log 𝑘 + log 𝑚 + log 𝑟) + 𝑠) bits of workspace and runs in
+time 2𝑂(ℎ log 𝑟) ⋅ (𝑂(𝑘))ℎ ⋅ poly(2𝑟𝓁 , 𝑘, 𝑑, 2𝑠 ).
+Proof sketch. The binary proof carries over with the following changes; 𝑟 = 2 recovers Theorems 4.1 and 4.4
+verbatim.
+     One level. The oracle of Theorem 4.4 is now parameterized by 𝑟 hidden labels 𝑥0 , … , 𝑥𝑟−1 , and a
+query (𝛼, ctrl, 𝜎) with 𝜎 ∈ {0, … , 𝑟 − 1} updates the register in position 𝜎. The algorithm first computes
+𝑔 ∶= ∑𝑖 ⟨τ𝑖 , 𝐯𝑥𝑖 ⟩ by the swap trick of Lemma 4.5, pairing the register in position 𝑖 with the one in position
+𝑖 + 1 mod 𝑟 (two queries per child, 2𝑟 in all). Then, for each term index 𝑗 ∈ [𝑘]—a single index, shared by
+all 𝑟 children—it adds 𝑏𝑗 𝐮𝑥𝑖 to every child register (𝑟 queries), loops over all candidate tuples (𝑦0 , … , 𝑦𝑟−1 ) ∈
+({0, 1}𝓁 )𝑟 performing the direct update
+
+                               τ ← τ + 𝛼 ∗ ⋅ 𝜑𝑗 ( ∑𝑖 ⟨τ𝑖 , 𝐯𝑦𝑖 ⟩ − 𝑔 ) ⋅ 𝐰𝑓 (𝑦0 ,…,𝑦𝑟−1 ) ,
+
+                                                           28
+and undoes the 𝑟 additions, for 2𝑟(𝑘 + 1) queries in all. In the telescoping computation of Lemma 4.6,
+the score sum ∑𝑖 ⟨𝐮𝑥𝑖 , 𝐯𝑦𝑖 ⟩ lies in 𝑟𝑆, and it is 0 exactly when every 𝑦𝑖 = 𝑥𝑖 , by the matching property
+and 𝑟-noncancellation; off the diagonal the inner sum vanishes by the first condition of the 𝑟𝑆-decoder,
+and on the diagonal 𝑔 cancels the correction and the inner sum is 1. The bits retained across a query are
+𝑂(log 𝑘 + log 𝑚 + log 𝑟) (term index, scalars, phase, and the pending query’s 𝜎); the scratch space between
+queries is 𝑂(𝑟𝓁 + 𝑠) (the candidate tuple, counters, accumulators, and the truth-table position); the call’s
+own time is poly(2𝑟𝓁 , 𝑘, 𝑑, 2𝑠 ).
+    Recursion. As in Section 4.3: the node register costs 𝑂(ℎ log 𝑟) bits, each depth gets a slot of 𝑂(log 𝑘 +
+log 𝑚+log 𝑟) bits, the shared scratch block is 𝑂(𝑟𝓁+ℎ log 𝑟 +𝑠) bits (the input tape now has length 2𝑂(ℎ log 𝑟+𝑟𝓁) ,
+with the same address translation), and a query (𝛼, ctrl, 𝜎) at an internal node is served by swapping positions
+𝜎 and 𝑟 and recursing on child 𝜎. The readout via enc and the two root runs are unchanged. The workspace
+totals as stated, and the recurrence 𝑇 (𝜂) ≤ 2𝑟(𝑘 + 1) 𝑇 (𝜂 − 1) + 2𝑂(ℎ log 𝑟) ⋅ poly(2𝑟𝓁 , 𝑘, 𝑑, 2𝑠 ) solves to the
+stated time: the coefficient contributes (2𝑟(𝑘 + 1))ℎ = 2𝑂(ℎ log 𝑟) ⋅ (𝑂(𝑘))ℎ , and the input-tape seek factors
+contribute another 2𝑂(ℎ log 𝑟) —which, unlike the binary case’s 2𝑂(ℎ) , cannot be absorbed into the base of the
+power, so it stays explicit. Finally, the translations of Corollaries 4.2 and 4.3 apply with 𝑟 + 1 registers in
+place of three (the argument of Remark 3.3 is unchanged with (𝑟 + 1)𝑑 blocks); in particular, allocating
+the registers in initialized ordinary workspace costs 𝑂(𝑟𝑑 log 𝑚) bits of additional space, the form used
+below.
+
+Theorem 4.12 (Stoeckl [Sto23]; [Gol24, Theorem 3]). For every 1 ≤ 𝑏 ≤ ℎ, TreeEvalℎ,𝓁 can be solved in space
+𝑂 (ℎ + 2𝑏 𝓁 + 𝑏ℎ log(𝓁 + 2)).
+
+The proof groups each run of 𝑏 consecutive levels into a single node of fan-in 2𝑏 , whose gate is evaluated
+on demand from the original binary gates, and applies the bound 𝑂(𝑟𝓁 + ℎ log(𝑟𝓁)) for fan-in-𝑟 trees [CM24,
+Theorem 7] (see also [Gol24, Theorem 2]) with 𝑟 = 2𝑏 . Theorem 4.11 recovers that fan-in-𝑟 bound within
+our framework whenever 𝑟 ≤ poly(𝓁): instantiate it as in Corollary 4.9, but with the prime 𝑚 chosen in
+(𝑟𝐷, 2𝑟𝐷), so that 𝑆 is 𝑟-noncancelling: a sum of 𝑟 scores cannot vanish modulo 𝑚 unless every score
+does. The registers then cost 𝑂(𝑟𝓁) bits, and each level of the recursion retains 𝑂(log(𝑟𝓁)) bits. Taking
+𝑏 = ⌊0.9 log log 𝓁⌋ in Theorem 4.12 gives the space bound 𝑂(log 𝑛 log log 𝑛/ log log log 𝑛) [Sto23, Gol24];
+since this block size has 2𝑏 ≤ 𝓁, our framework recovers this bound as well.
+Remark 4.13 (Sum versus product). Note that Theorem 4.11 decodes the sum of the 𝑟 children’s scores; this
+is what the 𝑟𝑆-decoder and 𝑟-noncancellation are for. Applying an 𝑆-decoder to each child’s masked score
+separately and multiplying the 𝑟 results, as the one-hot algorithm of [CM20] does for 𝑟 = 2, would avoid
+both, and also isolate the diagonal term. But the product of 𝑟 sums expands into 𝑘 𝑟 terms, indexed by tuples
+(𝑗1 , … , 𝑗𝑟 ) ∈ [𝑘]𝑟 of independent term indices, one per child; as written, the recursion retains 𝑟 log 𝑘 bits per
+level (the current tuple) and makes Θ(𝑟𝑘 𝑟 ) oracle queries per call, against 𝑂(log 𝑘 + log 𝑚 + log 𝑟) bits and
+2𝑟(𝑘 + 1) queries for the sumset route. For 𝑟 = 2 the difference is a constant factor in the space bound and in the
+exponent of the time bound, but for blocking it matters: with 𝑟 = 2𝑏 , grouping 𝑏 levels divides the number of
+levels by 𝑏 while multiplying the per-level bookkeeping by 2𝑏 , erasing the savings of Theorem 4.12. The shared
+term index of the sumset route avoids this, so reducing the tree to ℎ/𝑏 levels does save space. (We compare
+against this natural implementation of the product route, but it is conceivable some other implementation could
+avoid these overheads.)
+
+
+
+
+                                                        29
+5     Application: New Time-Space-Catalytic Space Tradeoffs
+We present two applications of our tree-evaluation algorithms: time-space tradeoffs in the catalytic model
+via the reduction of Williams [Wil25], and analogous tradeoffs for circuit evaluation via the reduction of
+Shalunov [Sha25].
+
+5.1    Composing with Space-Bounded Reductions
+The reductions in this section produce tree-evaluation instances of size exponential in the resources of
+interest, so no algorithm can afford to write one down. Instead, an instance 𝐼 is implicitly presented in space
+𝑠𝑃 : a procedure 𝑃, given the index of a bit of 𝐼 , outputs that bit using 𝑂(𝑠𝑃 ) bits of workspace and 2𝑂(𝑠𝑃 ) time.
+Our algorithms run on such instances by the standard method of emulative composition [Gol08, Lemma
+5.2] (see also [PT25, Proposition 3.3]): whenever the algorithm reads a bit of its input, run 𝑃 to compute
+that bit. This adds 𝑂(𝑠𝑃 ) bits of workspace and multiplies the running time by 2𝑂(𝑠𝑃 ) ; the index of the bit
+read is held by the algorithm itself, whose space bounds already account for input addressing (Section 4.3).
+Since 𝑃 runs in ordinary workspace and never touches the catalytic tape, the catalytic guarantees of our
+algorithms are unaffected, and the root value they compute may be kept in an 𝑂(𝓁)-bit buffer instead of
+being written to the output tape.
+
+5.2    The Reduction of Williams
+We now state the reduction of Williams [Wil25] from time-bounded computation to tree evaluation. Note
+that the simulation of [Wil25] does not reduce a computation to a single tree-evaluation instance, since we
+cannot compute the pattern of tape head movements in advance. Instead it produces a sequence of TEP
+instances, where each candidate pattern 𝜎 yields an (implicitly represented) instance that either computes
+the answer or declares failure at the root. Since 𝑡 need not be time-constructible, he also enumerates
+candidate time bounds 𝑇 . His construction gives the following.
+
+Theorem 5.1 ([Wil25, Section 3.2]). Let 𝑀 be a multitape Turing machine deciding a language 𝐿 in time
+𝑡(𝑛) ≥ 𝑛, and let 𝑏(𝑇 ) be computable from 𝑇 in space 𝑂(log 𝑇 ). There are constants 𝑟 = 𝑟(𝑀) ≥ 2 and
+𝑐 = 𝑐(𝑀) such that the following holds on every input 𝑥 ∈ {0, 1}𝑛 . For every 𝑇 ≥ 𝑛 with log 𝑇 ≤ 𝑏(𝑇 ) ≤ 𝑇
+and every 𝜎 ∈ {0, 1}≤𝑐𝑇 /𝑏(𝑇 ) , there is a TreeEvalℎ,𝓁,𝑟 instance 𝐼𝑥,𝑇 ,𝜎 , with ℎ ∶= ⌈𝑐𝑇 /𝑏(𝑇 )⌉ and 𝓁 ∶= ⌈𝑐 𝑏(𝑇 )⌉,
+implicitly presented in space 𝑂(𝑇 /𝑏(𝑇 ) + 𝑏(𝑇 )) given (𝑥, 𝑇 , 𝜎), whose root value is either a designated string
+⊥, signaling failure (in particular whenever the simulated computation has not halted within 𝑇 steps), or else
+contains a designated verdict bit, such that:
+
+    1. if 𝑇 ≥ 𝑡(𝑛), then for at least one 𝜎 the root value of 𝐼𝑥,𝑇 ,𝜎 is not ⊥; and
+
+    2. whenever the root value of 𝐼𝑥,𝑇 ,𝜎 is not ⊥, its verdict bit equals 𝐿(𝑥).
+
+   Combining the reduction with our catalytic algorithms yields the tradeoffs. The first recovers the
+parameters announced in the introduction.
+
+Corollary 5.2. Let 𝐿 be decided by a multitape Turing machine in time 𝑡(𝑛) ≥ 𝑛. For every 𝜖 > 0,
+                                                         𝜖      √        √
+                                   𝐿 ∈ CatSpaceTime [2𝑂(𝑡 ) , 𝑂( 𝑡 ), 2𝑂( 𝑡 ) ] ,
+
+which is Corollary 1.3.
+
+
+                                                         30
+                                                   √
+Proof. Apply Theorem 5.1 with 𝑏(𝑇 ) ∶= ⌈ 𝑇 ⌉, which satisfies log 𝑇 ≤ 𝑏(𝑇 ) ≤ 𝑇 for 𝑇 ≥ 16; the finitely
+many inputs with 𝑛 < 16 are decided trivially. The algorithm enumerates 𝑇 = 𝑛, 𝑛 + 1, … and, for each 𝑇 ,
+                                                                                                           √
+the strings 𝜎 ∈ {0, 1}≤𝑐𝑇 /𝑏(𝑇 ) in lexicographic order, holding 𝑇 and 𝜎 in 𝑂(log 𝑇 + 𝑇 /𝑏(𝑇 )) = 𝑂( 𝑇 ) bits
+                                                                    √
+of free space. For each pair, the instance 𝐼𝑥,𝑇 ,𝜎 has ℎ, 𝓁 = 𝑂( 𝑇 ) and constant fan-in 𝑟, and is implicitly
+                            √
+presented in space 𝑂( 𝑇 ); composing its presentation with Lemma 3.6 implicitly presents, still in space
+   √                                                           √
+𝑂( 𝑇 ), a binary TreeEvalℎ′ ,𝓁′ instance with ℎ′ , 𝓁′ = 𝑂( 𝑇 ) whose root value is that of 𝐼𝑥,𝑇 ,𝜎 padded with
+zeros. Run the algorithm of Corollary 4.7, with its parameter set to min(1, 2𝜖), on this instance by emulative
+composition, capturing the root value in a workspace buffer; its first 𝓁 bits are the root value of 𝐼𝑥,𝑇 ,𝜎 and
+the rest are zeros, by Lemma 3.6. If those 𝓁 bits are ⊥, move on to the next pair; otherwise output the verdict
+bit and halt. By property 1 of Theorem 5.1, the algorithm halts by the time 𝑇 reaches 𝑡(𝑛), and by property
+2 its output is 𝐿(𝑥).
+                                                                                     √
+     Resources: every 𝑇 considered is at most 𝑡 = 𝑡(𝑛). The free space is 𝑂( 𝑡) for 𝑇 , 𝜎, the presentations,
+                                                                 √
+and the parameter computations, plus 𝑂(𝓁′ + ℎ′ ) = 𝑂( 𝑡) from Corollary 4.7. The catalytic space is
+                                 𝜖
+exp(𝑂(𝓁′ min(1,2𝜖) )) = 2𝑂(𝑡 ) ; the tape is restored at the end of each     √
+                                                                                 run, so√a single tape serves every
+iteration and ends        in its√ initial state. The time is at most 𝑡 ⋅ 2 𝑂(  𝑡) = 2𝑂( 𝑡) iterations, each costing
+         ′ +ℎ′
+                      √
+poly(2 𝓁       )⋅2 𝑂(  𝑡) =2 𝑂(  𝑡) by emulative composition.
+
+   Optimizing the block length against the free space of Corollary 4.8 instead gives a sharper catalytic-space
+bound, at the cost of requiring more free space (albeit still less than that of [Wil25]).
+
+Corollary 5.3. Let 𝐿 be decided by a multitape Turing machine in time 𝑡(𝑛) ≥ 𝑛. Then
+                                   √             √            √                √             √
+                                                                                          1/4 log log 𝑡 )
+       𝐿 ∈ CatSpaceTime [exp(exp(𝑂( log 𝑡))), 𝑂 ( 𝑡 (log 𝑡)1/4 log log 𝑡 ), 2𝑂( 𝑡 (log 𝑡)                 ].
+                                                             √
+Proof. Repeat the proof of Corollary 5.2 with 𝑏(𝑇 ) ∶= ⌈ 𝑇 (log 𝑇 )1/4 (log log 𝑇 )1/2 ⌉ and Corollary 4.8 in
+place of Corollary 4.7; the guard of Corollary 4.8 holds because 𝓁′ = Θ(𝑏(𝑇 )) exceeds any absolute constant
+once 𝑛 is large enough, and smaller inputs are decided trivially. Fix a guess 𝑇 ≤ 𝑡 and write 𝑏 ∶= 𝑏(𝑇 ).
+Since log 𝓁′ = Θ(log 𝑇 ) and log log 𝓁′ = Θ(log log 𝑇 ), the free space is
+                                   √
+        𝑂 (𝑇 /𝑏 + 𝑏 ) + 𝑂 (𝓁′ + ℎ′ log 𝓁′ log log 𝓁′ )
+                             √
+            = 𝑂 (𝑏 + (𝑇 /𝑏) log 𝑇 log log 𝑇 )                  (𝓁′ = Θ(𝑏), ℎ′ = 𝑂(𝑇 /𝑏), 𝑇 /𝑏 ≤ 𝑏)
+                  √             √
+            = 𝑂 ( 𝑇 (log 𝑇 )1/4 log log 𝑇 ),                   (the two terms balance at the chosen 𝑏)
+                                                                                                   √
+which is at most the displayed bound since 𝑇 ≤ 𝑡. The catalytic space is exp(exp(𝑂( log 𝓁′ ))) =
+             √                                                                         ′  ′
+                                                                                            √   ′
+exp(exp(𝑂(
+  √            log 𝑡))).√For each 𝑇 there are 2𝑂(𝑇 /𝑏) iterations, each costing poly(2𝓁 +ℎ log 𝓁 ) ⋅ 2𝑂(𝑏) ; since
+ℎ′ log 𝓁′ = 𝑂((𝑇 /𝑏) log 𝑇 ) = 𝑂(𝑏/ log log 𝑇 ), each iteration is 2𝑂(𝑏) , and summing over the at most 𝑡
+guesses gives the displayed time.
+
+5.3   Circuit Evaluation
+Shalunov [Sha25] subsequently gave a direct reduction from circuit evaluation to tree evaluation (and in
+this case, the reduction produces a single TEP instance that is guaranteed to correctly encode the circuit, so
+no enumeration is required).
+
+Theorem 5.4 ([Sha25, Theorem 4.1 and Lemma 2.3]). There is a constant 𝑐 such that the following holds. Let
+𝐶 be a circuit with 𝑆 gates (described by 𝑂(𝑆 log 𝑆) bits), let 𝑥 ∈ {0, 1}≤𝑆 be an input to 𝐶, and let 𝑏 ∈ [2, 𝑆].
+
+
+                                                        31
+Then there is a binary TreeEvalℎ,𝓁,2 instance with ℎ ≤ 𝑐 𝑆/𝑏 and 𝓁 = 𝑏, implicitly presented from (𝐶, 𝑥) in
+space 𝑂(𝑏 + log2 𝑆), a designated bit of whose root value equals 𝐶(𝑥). (The reduction of [Sha25, Theorem 4.1]
+presents the instance in space 𝑂(𝑏 + log 𝑆) from a topologically sorted circuit with its input substituted in; the
+𝑂(log2 𝑆) accounts for bringing an arbitrary pair (𝐶, 𝑥) into that form, per [Sha25, Lemma 2.3].)
+                                                                                  √                   𝜖
+Corollary 5.5. √
+                  For  any  𝜖 > 0, size-𝑆 circuit evaluation can be decided in 𝑂(  𝑆) free space, 2𝑂(𝑆 ) catalytic
+space, and 2𝑂( 𝑆) time.
+                                          √
+Proof. Apply Theorem 5.4 with 𝑏 ∶= ⌈ 𝑆 ⌉ and run the algorithm of Corollary 4.7, with parameter min(1, 2𝜖),
+on the implicitly presented instance by emulative composition; output the designated bit of the root value.
+                                                      √                                                    𝜖
+The free space is 𝑂(𝑏 √+ log2 𝑆)√+ 𝑂(𝓁 + ℎ) = 𝑂( 𝑆); the catalytic space is exp(𝑂(𝓁min(1,2𝜖) )) = 2𝑂(𝑆 ) ; the
+time is poly(2𝓁+ℎ ) ⋅ 2𝑂( 𝑆) = 2𝑂( 𝑆) .
+
+
+6    Statement on AI Use
+Activity                             AI used
+Asking the research question            No
+Coming up with the approach             No
+Proof development                       Yes
+Writing and exposition                  Yes
+Checking for bugs                       Yes
+Other supporting tasks                  Yes
+
+Details (elaborating on the points above). The ideation and writing of the first version of this paper
+took place without the use of any AI tools. We later had the idea of using weak 𝐴-decoding polynomials
+(Definition 3.17) to make our presentation cleaner and more modular, and used Google Gemini to work out
+some of the details. Later, we asked GPT-6 Astra to simplify this even further, and it suggested the notion
+of 𝐴-decoders (Definition 2.8). Finally, to incorporate these changes and add exposition explaining our
+techniques, we used GPT-6 Astra and Claude (Opus 5, Opus 5.5, and Fable 5). This included drafting some
+proofs. We also used these models for proofreading.
+
+
+7    Acknowledgements
+AH and SR thank Vinod Vaikuntanathan for encouraging this work and for helpful discussions. We also
+thank James Cook, Ian Mertz, Gregory Meyer, and Ryan Williams for useful discussions, and anonymous
+reviewers for helpful feedback on earlier versions of this paper.
+
+
+References
+[ADL+ 25]    Divesh Aggarwal, Pranjal Dutta, Zeyong Li, Maciej Obremski, and Sidhant Saraogi. Improved
+             lower bounds for 3-query matching vector codes. In Raghu Meka, editor, 16th Innovations in
+             Theoretical Computer Science Conference, ITCS 2025, January 7-10, 2025, Columbia University,
+             New York, NY, USA, volume 325 of LIPIcs, pages 2:1–2:19. Schloss Dagstuhl - Leibniz-Zentrum
+             für Informatik, 2025. 28
+
+                                                       32
+[AM25]      Aryan Agarwala and Ian Mertz.          Bipartite matching is in catalytic logspace.      CoRR,
+            abs/2504.09991, 2025. 3
+
+[Bar89]     David A. Mix Barrington. Bounded-width polynomial-size branching programs recognize
+            exactly those languages in NC1 . J. Comput. Syst. Sci., 38(1):150–164, 1989. 3
+
+[BBR94]     David A. Mix Barrington, Richard Beigel, and Steven Rudich. Representing boolean functions as
+            polynomials modulo composite numbers. Computational Complexity, 4(4):367–382, December
+            1994. 4, 11, 16, 37
+
+[BC92]      Michael Ben-Or and Richard Cleve. Computing algebraic formulas using a constant number of
+            registers. SIAM J. Comput., 21(1):54–58, 1992. 3
+
+[BCK+ 14]   Harry Buhrman, Richard Cleve, Michal Koucký, Bruno Loff, and Florian Speelman. Computing
+            with a full memory: catalytic space. In STOC, 2014. 1, 3, 15, 22
+
+[BDL14]     Abhishek Bhowmick, Zeev Dvir, and Shachar Lovett. New bounds for matching vector families.
+            SIAM J. Comput., 43(5):1654–1683, 2014. 3, 28
+
+[BIM00]     Amos Beimel, Yuval Ishai, and Tal Malkin. Reducing the servers computation in private
+            information retrieval: PIR with preprocessing. In Mihir Bellare, editor, Advances in Cryptology
+            - CRYPTO 2000, 20th Annual International Cryptology Conference, Santa Barbara, California,
+            USA, August 20-24, 2000, Proceedings, volume 1880 of Lecture Notes in Computer Science, pages
+            55–73. Springer, 2000. 4, 7
+
+[CFL+ 13]   Yeow Meng Chee, Tao Feng, San Ling, Huaxiong Wang, and Liang Feng Zhang. Query-efficient
+            locally decodable codes of subexponential length. Computational Complexity, 22(1):159–189,
+            2013. 4
+
+[CGKS95]    Benny Chor, Oded Goldreich, Eyal Kushilevitz, and Madhu Sudan. Private information retrieval.
+            In FOCS, pages 41–50. IEEE Computer Society, 1995. 7, 10
+
+[CGKS98]    Benny Chor, Oded Goldreich, Eyal Kushilevitz, and Madhu Sudan. Private information retrieval.
+            J. ACM, 1998. 7
+
+[CM20]      James Cook and Ian Mertz. Catalytic approaches to the tree evaluation problem. In Konstantin
+            Makarychev, Yury Makarychev, Madhur Tulsiani, Gautam Kamath, and Julia Chuzhoy, editors,
+            Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing, STOC 2020,
+            Chicago, IL, USA, June 22-26, 2020, pages 752–760. ACM, 2020. 1, 2, 3, 5, 10, 15, 29
+
+[CM21]      James Cook and Ian Mertz. Encodings and the tree evaluation problem. Electron. Colloquium
+            Comput. Complex., TR21-054, 2021. 2, 3
+
+[CM22]      James Cook and Ian Mertz. Trading time and space in catalytic branching programs. In
+            Shachar Lovett, editor, 37th Computational Complexity Conference, CCC 2022, July 20-23, 2022,
+            Philadelphia, PA, USA, volume 234 of LIPIcs, pages 8:1–8:21. Schloss Dagstuhl - Leibniz-Zentrum
+            für Informatik, 2022. 3
+
+[CM24]      James Cook and Ian Mertz. Tree evaluation is in space 𝑂(log 𝑛 ⋅ log log 𝑛). In STOC, 2024. 1, 2,
+            3, 5, 8, 9, 13, 15, 22, 25, 26, 27, 28, 29
+
+                                                    33
+[CMW+ 12] Stephen Cook, Pierre McKenzie, Dustin Wehr, Mark Braverman, and Rahul Santhanam. Pebbles
+          and branching programs for tree evaluation. ACM Transactions on Computation Theory (TOCT),
+          3(2), 2012. 1, 3, 5
+
+[CP25]     James Cook and Edward Pyne. Efficient catalytic graph algorithms. CoRR, abs/2509.06209,
+           2025. 3, 14
+
+[DG16]     Zeev Dvir and Sivakanth Gopi. 2-server PIR with subpolynomial communication. J. ACM,
+           2016. 2, 4, 10
+
+[DGY11]    Zeev Dvir, Parikshit Gopalan, and Sergey Yekhanin. Matching vector codes. SIAM Journal on
+           Computing, 40(4):1154–1178, 2011. 2, 4, 12, 16, 17, 18, 36, 37, 38
+
+[Efr09]    Klim Efremenko. 3-query locally decodable codes of subexponential length. In STOC, 2009. 4,
+           10, 11, 12, 18, 19
+
+[Efr12]    Klim Efremenko. 3-query locally decodable codes of subexponential length. SIAM J. Comput.,
+           2012. 4
+
+[EMP18]    Jeff Edmonds, Venkatesh Medabalimi, and Toniann Pitassi. Hardness of function composition
+           for semantic read once branching programs. In Rocco A. Servedio, editor, 33rd Computational
+           Complexity Conference, CCC 2018, June 22-24, 2018, San Diego, CA, USA, volume 102 of LIPIcs,
+           pages 15:1–15:22. Schloss Dagstuhl - Leibniz-Zentrum für Informatik, 2018. 3
+
+[GGMT24] W. Timothy Gowers, Ben Green, Freddie Manners, and Terence Tao. Marton’s conjecture in
+         abelian groups with bounded torsion. arXiv preprint arXiv:2404.02244, 2024. 3, 28
+
+[GGMT25] William Timothy Gowers, Ben Green, Freddie Manners, and Terence Tao. On a conjecture of
+         Marton. Annals of Mathematics, 201(2):515–549, 2025. 28
+
+[GKS25]    Fatemeh Ghasemi, Swastik Kopparty, and Madhu Sudan. Improved PIR schemes using matching
+           vectors and derivatives. In STOC, 2025. 2, 4, 10
+
+[GLM+ 25] Ashrujit Ghoshal, Baitian Li, Yaohua Ma, Chenxin Dai, and Elaine Shi. Scalable multi-server
+          private information retrieval. In TCC. Springer, 2025. 7
+
+[Gol08]    Oded Goldreich. Computational Complexity: A Conceptual Perspective. Cambridge University
+           Press, 2008. 30
+
+[Gol24]    Oded Goldreich. Solving tree evaluation in 𝑜(log 𝑛 ⋅ log log 𝑛) space. Electron. Colloquium
+           Comput. Complex., TR24-124, 2024. 2, 12, 13, 14, 15, 28, 29
+
+[Gol25]    Oded Goldreich. On the Cook-Mertz tree evaluation procedure. In Oded Goldreich, editor,
+           Computational Complexity and Local Algorithms - On the Interplay Between Randomness and
+           Computation, volume 15700 of Lecture Notes in Computer Science, pages 102–112. Springer, 2025.
+           4, 6, 22, 25, 27
+
+[Gop06]    Parikshit Gopalan. Computing with Polynomials over Composites. PhD thesis, Georgia Institute
+           of Technology, Atlanta, GA, USA, 2006. 37
+
+
+
+                                                  34
+[GR26]    Aparna Gupte and Seyoon Ragavan. Exponentially fewer-server PIR from sparser 𝑆-decoding
+          polynomials, 2026. arXiv:2607.22033. 4, 36, 39
+
+[Gro00]   Vince Grolmusz. Superpolynomial size set-systems with restricted intersections mod 6 and
+          explicit Ramsey graphs. Comb., 20(1):71–86, 2000. 2, 4, 11, 16, 17
+
+[HPV77]   John Hopcroft, Wolfgang Paul, and Leslie Valiant. On time versus space. Journal of the ACM
+          (JACM), 24(2), 1977. 3
+
+[HR26]    Alexandra Henzinger and Seyoon Ragavan. Two-server private information retrieval in
+          sublinear time and quasilinear space. In EUROCRYPT, 2026. 4, 7
+
+[HU68]    John E Hopcroft and Jeffrey D Ullman. Relations between time and tape complexities. Journal
+          of the ACM (JACM), 15(3):414–427, 1968. 3
+
+[IN19]    Kazuo Iwama and Atsuki Nagao. Read-once branching programs for tree evaluation problems.
+          ACM Trans. Comput. Theory, 11(1):5:1–5:12, 2019. 3
+
+[IS10]    Toshiya Itoh and Yasuhiro Suzuki. Improved constructions for query-efficient locally decodable
+          codes of subexponential length. IEICE Transactions on Information and Systems, 93(2), 2010. 4
+
+[KO97]    Eyal Kushilevitz and Rafail Ostrovsky. Replication is not needed: Single database,
+          computationally-private information retrieval. In FOCS, pages 364–373. IEEE, 1997. 7
+
+[KY09]    Kiran S Kedlaya and Sergey Yekhanin. Locally decodable codes from nice subsets of finite fields
+          and prime factors of Mersenne numbers. SIAM Journal on Computing, 38(5):1952–1969, 2009. 4
+
+[LBA25]   Or Lasri, Amos Beimel, and Bar Alon. Simplified PIR and CDS protocols and improved linear
+          secret-sharing schemes. In TCC. Springer, 2025. 4
+
+[Liu13]   David Liu. Pebbling arguments for tree evaluation. CoRR, abs/1311.0293, 2013. 3
+
+[Ope26]   OpenAI. Simulating One-Tape Time in Two-Fifths-Power Space. OpenAI Math Release preprint,
+          September 2026. 3, 4
+
+[PT25]    Edward Pyne and Roei Tell. Composing low-space algorithms. Electron. Colloquium Comput.
+          Complex., TR25-140, 2025. 30
+
+[Ruz99]   Imre Ruzsa. An analog of Freiman’s theorem in groups. Astérisque, 258(199):323–326, 1999. 28
+
+[Sha25]   Yakov Shalunov. Improved bounds on the space complexity of circuit evaluation. Electron.
+          Colloquium Comput. Complex., TR25-078, 2025. 30, 31, 32
+
+[Sto23]   Manuel Stoeckl. Private communication, 2023. 2, 12, 13, 14, 15, 28, 29
+
+[TB98]    Gábor Tardos and David A. Mix Barrington. A lower bound on the mod 6 degree of the Or
+          function. Comput. Complex., 7(2):99–108, 1998. 28
+
+[Wil25]   R. Ryan Williams. Simulating time with square-root space. In STOC, 2025. 1, 3, 5, 30, 31
+
+[WY05]    David Woodruff and Sergey Yekhanin. A geometric approach to information-theoretic private
+          information retrieval. In CCC. IEEE, 2005. 7
+
+                                                 35
+[Yek08]        Sergey Yekhanin. Towards 3-query locally decodable codes of subexponential length. J. ACM,
+               2008. 4
+
+[Yek12]        Sergey Yekhanin. Locally decodable codes. Foundations and Trends in Theoretical Computer
+               Science, 6(3), 2012. 4
+
+
+A       Impossibility of Decoding Polynomials in Characteristic 𝑚
+In this appendix, we prove Lemma 2.7.
+
+Proof of Lemma 2.7. Let 𝑗 ∗ ∈ 𝐴 be an element whose additive order in ℤ𝑚 is 𝑝𝑎 , for a prime 𝑝 and an integer
+𝑎 ≥ 1; note that 𝑗 ∗ ≠ 0, since the order of 𝑗 ∗ exceeds 1, and that 𝑝 ∣ 𝑚, since the order of any element of ℤ𝑚
+divides 𝑚.
+    Suppose toward a contradiction that such 𝛾 and 𝑃 exist. Since 𝑗 ∗ has additive order 𝑝𝑎 , we have 𝑗 ∗ 𝑝𝑎 ≡ 0
+                         ∗ 𝑎
+(mod 𝑚) and hence 𝛾 𝑗 𝑝 = 1. Hence, working over , we have:
+
+                  𝑚       ∗     𝑎 𝑚      ∗ 𝑎                                  𝑝𝑎
+                    ⋅ (𝛾 𝑗 − 1)𝑝 = ⋅ (𝛾 𝑗 𝑝 − 1)                (since 𝑝 ∣       for 𝑖 ∈ (0, 𝑝𝑎 ); characteristic 𝑚)
+                  𝑝               𝑝                                          (𝑖)
+                                                                    ∗ 𝑎
+                                     =0                         (𝛾 𝑗 𝑝 = 1)
+            𝑚         ∗          𝑎
+        ⇒     ⋅ (𝑃(𝛾 𝑗 ) − 𝑃(1))𝑝 = 0                           (𝑋 − 1 divides 𝑃(𝑋 ) − 𝑃(1))
+            𝑝
+                     𝑚           𝑎
+                 ⇒ ⋅ (0 − 1)𝑝 = 0                               (since 𝑗 ∗ ∈ 𝐴 ⧵ {0}),
+                     𝑝
+which contradicts the requirement that  have characteristic exactly 𝑚.
+
+
+B       Verifying the Uniformity of the Matching-Vector Family
+The matching-vector family of [DGY11, Lemma 11] is explicit, but no space bound for generating it is stated
+there. In this appendix we reproduce the construction and verify that it is log-space uniform, making no
+claims to originality.
+    Our notation differs from that of [DGY11], whose symbols ℎ, 𝑑, 𝑛, and 𝑘 already have other global
+meanings in this paper. We write 𝐻 for the ground-set size (their ℎ), 𝑤 for the subset size, 𝑞𝑖 = 𝑝𝑖𝑒𝑖 for
+the prime-power moduli, 𝛿 = max𝑖 𝑞𝑖 for the degree parameter (their 𝑑), 𝑁 for the family size (their 𝑘),
+and 𝑑 for the dimension of the resulting family (their 𝑛), matching the body’s conventions for 𝑁 and 𝑑.
+Recall from Definition 3.9 that the canonical set 𝑆𝑚∗ contains 0; the canonical set of [DGY11] excludes 0, and
+accordingly the cross inner products below lie in the zero-free part 𝑆 ′ ∶= 𝑆𝑚∗ ⧵ {0}.
+
+Lemma B.1. Let 𝑚 = ∏𝑡𝑖=1 𝑝𝑖 be a product of distinct primes that are given as input. Let 𝑤 ≥ 1 and
+𝑒1 , … , 𝑒𝑡 ≥ 0 be integers such that ∏𝑡𝑖=1 𝑝𝑖𝑒𝑖 > 𝑤; write 𝑞𝑖 = 𝑝𝑖𝑒𝑖 and 𝛿 = max𝑖 𝑞𝑖 . Let 𝐻 ≥ 𝑤. Then there
+exists a space 𝑂(log 𝑁 + 𝛿 log 𝐻 + log 𝑚)-uniform4 𝑆𝑚∗ -matching-vector family of size 𝑁 = (𝐻𝑤 ) in ℤ𝑑𝑚 , where
+𝑑 = ∑𝛿−1      𝐻
+         𝑗=0 ( 𝑗 ).
+
+Remark B.2. As literally stated, [DGY11, Lemma 11] assumes 𝑞𝑖 > 𝑤1/𝑡 for every 𝑖; inspecting the proof shows
+that the hypothesis ∏𝑖 𝑞𝑖 > 𝑤 suffices and that exponents 𝑒𝑖 = 0 are allowed [GR26, Footnote 2]. Since the full
+    In both regimes in which we invoke this lemma we have log 𝑁 ≥ 𝛿 log 𝐻 , verified in Section C, so this meets the definition of
+    4
+
+log-space uniformity.
+
+
+                                                               36
+proof is reproduced below, we state the relaxed form. Our dimension count ∑𝛿−1  𝐻
+                                                                           𝑗=0 ( 𝑗 ) is also marginally smaller
+than the ∑𝛿𝑗=0 (𝐻𝑗 ) stated there, because the polynomials below have degree at most 𝛿 − 1.
+    We first define polynomial matching families. The combinatorial content of the definition is [DGY11,
+Definition 35]; the uniformity clause is ours, and it demands enumeration of both the polynomials and the
+evaluation points, because the conversion in Lemma B.4 evaluates monomials at the points.
+Definition B.3 (Polynomial matching family; see [DGY11, Definition 35]). Let 𝑆0 ⊆ ℤ𝑚 ⧵ {0}. We say that a
+set of polynomials  = {𝑓1 , … , 𝑓𝑁 } ⊆ ℤ𝑚 [𝑧1 , … , 𝑧𝐻 ] and a set of points  = {𝑥1 , … , 𝑥𝑁 } ⊆ ℤ𝐻
+                                                                                                    𝑚 form a space-𝑠
+uniform polynomial 𝑆0 -matching family of size 𝑁 if
+       • for all 𝑖 ∈ [𝑁 ], 𝑓𝑖 (𝑥𝑖 ) = 0;
+
+       • for all 𝑖, 𝑗 ∈ [𝑁 ] such that 𝑖 ≠ 𝑗, 𝑓𝑗 (𝑥𝑖 ) ∈ 𝑆0 ;
+
+       • there is a space-𝑂(𝑠) algorithm that, given 𝑖 ∈ [𝑁 ], prints the polynomial 𝑓𝑖 (as a list of monomials with
+         their coefficients) and prints the point 𝑥𝑖 .
+   Such a family can be turned into matching vectors by an observation of Sudan. For 𝑖 ∈ [𝑁 ], let supp(𝑓𝑖 )
+denote the set of monomials in the support of the polynomial 𝑓𝑖 , and define supp( ) = ⋃𝑁𝑖=1 supp(𝑓𝑖 ).
+Lemma B.4 ([DGY11, Lemma 36]). Let  ,  be a space-𝑠 uniform polynomial 𝑆0 -matching family of size 𝑁
+over ℤ𝑚 , and let  ⊇ supp( ) be a set of monomials that can be enumerated in space 𝑂(𝑠). Then there is a
+space-𝑂(𝑠 + log 𝑚) uniform (𝑆0 ∪ {0})-matching-vector family of size 𝑁 in ℤ𝑑𝑚 , where 𝑑 = ||. In particular,
+for 𝑆0 = 𝑆 ′ = 𝑆𝑚∗ ⧵ {0} this is an 𝑆𝑚∗ -matching-vector family.
+Proof. Let mon1 , … , mon𝑑 be the monomials of  in enumeration order, and write
+                                                                𝑑
+                                                         𝑓𝑖 = ∑ 𝑐𝑖𝑙 ⋅ mon𝑙
+                                                                𝑙=1
+
+with 𝑐𝑖𝑙 ∈ ℤ𝑚 (setting 𝑐𝑖𝑙 = 0 for monomials outside supp(𝑓𝑖 )). Let 𝐮𝑖 ∈ ℤ𝑑𝑚 be the coefficient vector
+(𝑐𝑖1 , … , 𝑐𝑖𝑑 ), and let 𝐯𝑗 ∈ ℤ𝑑𝑚 be the evaluation vector (mon1 (𝑥𝑗 ), … , mon𝑑 (𝑥𝑗 )). Then ⟨𝐮𝑖 , 𝐯𝑗 ⟩ = 𝑓𝑖 (𝑥𝑗 ),
+which is 0 when 𝑖 = 𝑗 and lies in 𝑆0 when 𝑖 ≠ 𝑗; so this is an (𝑆0 ∪ {0})-matching-vector family.
+      For uniformity: to print 𝐮𝑖 , enumerate  and, for each monomial, print its coefficient in 𝑓𝑖 by running
+the printing algorithm for 𝑓𝑖 and matching monomials, in space 𝑂(𝑠). To print 𝐯𝑗 , enumerate  and
+evaluate each monomial at 𝑥𝑗 : the printing algorithm provides the coordinates of 𝑥𝑗 , and a monomial is
+evaluated by multiplying the values of its variables one at a time modulo 𝑚, in space 𝑂(𝑠 + log 𝑚).
+
+    We also require low-degree polynomials that detect the Hamming weight modulo a prime power.
+The statement below is a reformulation of [DGY11, Lemma 37], stated as Theorem 2.16 in Gopalan’s
+thesis [Gop06], with its origins in the work of Barrington, Beigel, and Rudich [BBR94].
+Lemma B.5 (cf. [DGY11, Lemma 37]; [Gop06, Theorem 2.16]). Let 𝑝 be a prime, let 𝑒 ≥ 0 be an integer, and
+write 𝑞 = 𝑝𝑒 . Let 𝑤 ≥ 0 and 𝐻 ≥ 1 be integers. There is a symmetric multilinear polynomial 𝑓 (𝑧1 , … , 𝑧𝐻 ) ∈
+ℤ𝑝 [𝑧1 , … , 𝑧𝐻 ] with deg(𝑓 ) ≤ 𝑞 − 1 such that for all 𝑥 ∈ {0, 1}𝐻 :
+                                         {
+                                           0 (mod 𝑝) if ∑𝑗 𝑥𝑗 ≡ 𝑤 (mod 𝑞),
+                                 𝑓 (𝑥) ≡
+                                           1 (mod 𝑝) otherwise,
+
+where ∑𝑗 𝑥𝑗 is computed over ℤ. Moreover, 𝑓 can be printed in space 𝑂(𝑞 log(𝐻 + 1) + log 𝑝).5
+   5
+       The explicitness is not stated in the cited sources, but is immediate from the construction; we outline it in the proof.
+
+
+                                                                      37
+Proof outline. For 𝑒 = 0 we have 𝑞 = 1: every weight is congruent to 𝑤 modulo 1, and 𝑓 = 0 works. Assume
+                                                                                          𝑞−1
+𝑒 ≥ 1. A symmetric multilinear polynomial of degree ≤ 𝑞 − 1 has the form 𝑓 = ∑𝑗=0 𝑐𝑗 𝐸𝑗 (𝑧), where 𝐸𝑗
+denotes the elementary symmetric polynomial of degree 𝑗 (we reserve the letter 𝑒 for the exponents). On an
+input 𝑥 ∈ {0, 1}𝐻 of Hamming weight 𝜎 we have 𝐸𝑗 (𝑥) = (𝜎𝑗), so 𝑓 (𝑥) = ∑𝑗<𝑞 𝑐𝑗 (𝜎𝑗). By Lucas’s theorem, for
+𝑗 < 𝑞 the value (𝜎𝑗) mod 𝑝 depends only on the first 𝑒 base-𝑝 digits of 𝜎, i.e., (𝜎𝑗) ≡ (𝜎 mod
+                                                                                            𝑗
+                                                                                               𝑞
+                                                                                                 ) (mod 𝑝). The
+matrix ((𝜎𝑗) mod 𝑝)                   is lower triangular with unit diagonal, hence invertible over ℤ𝑝 , so there
+                      𝜎,𝑗∈{0,…,𝑞−1}
+is a choice of coefficients (𝑐𝑗 )𝑗<𝑞 with ∑𝑗<𝑞 𝑐𝑗 (𝜎𝑗) ≡ 𝑣(𝜎) for all 𝜎 ∈ {0, … , 𝑞 − 1}, where 𝑣(𝜎) ∶= 1[𝜎 ≢ 𝑤
+(mod 𝑞)]; by the periodicity just noted, 𝑓 (𝑥) ≡ 𝑣(𝜎 mod 𝑞) then holds for every weight 𝜎 ≤ 𝐻 . Inverting
+the binomial transform gives the coefficients explicitly as 𝑐𝑗 = ∑𝑗𝜎=0 (−1)𝑗−𝜎 (𝜎𝑗 )𝑣(𝜎) mod 𝑝, computable
+in space 𝑂(log 𝑞 + log 𝑝) using Lucas’s theorem for the binomial coefficients. To print 𝑓 , enumerate the
+multilinear monomials of degree < 𝑞 over 𝑧1 , … , 𝑧𝐻 in space 𝑂(𝑞 log 𝐻 ); the coefficient of each monomial
+depends only on its degree 𝑗 and equals 𝑐𝑗 .
+
+    Combining the per-prime polynomials yields weight detection modulo 𝑚:
+Corollary B.6 (cf. [DGY11, Corollary 38]). With 𝑝1 , … , 𝑝𝑡 , 𝑚, 𝑤, 𝑞𝑖 , and 𝛿 as in Lemma B.1, there is a
+space-𝑂(𝛿 log 𝐻 + log 𝑚) algorithm that prints a multilinear polynomial 𝑓 (𝑧1 , … , 𝑧𝐻 ) ∈ ℤ𝑚 [𝑧1 , … , 𝑧𝐻 ] with
+deg(𝑓 ) ≤ 𝛿 − 1 such that for all 𝑥 ∈ {0, 1}𝐻 with ∑𝑗 𝑥𝑗 ≤ 𝑤:
+                                                   {
+                                                     {0}       if ∑𝑗 𝑥𝑗 = 𝑤,
+                                   𝑓 (𝑥) mod 𝑚 ∈
+                                                     𝑆𝑚∗ ⧵ {0} if ∑𝑗 𝑥𝑗 < 𝑤.
+In the above, ∑𝑗 𝑥𝑗 is computed over ℤ.
+Proof. For each 𝑖 ∈ [𝑡], let 𝑓𝑖 ∈ ℤ𝑝𝑖 [𝑧1 , … , 𝑧𝐻 ] be the polynomial of Lemma B.5 for the prime power 𝑞𝑖 and
+target weight 𝑤, and let 𝑓 be the multilinear polynomial over ℤ𝑚 obtained by combining the 𝑓𝑖 coefficientwise
+via the Chinese remainder theorem, so that 𝑓 ≡ 𝑓𝑖 (mod 𝑝𝑖 ) for every 𝑖 and deg 𝑓 ≤ max𝑖 (𝑞𝑖 − 1) ≤ 𝛿 − 1. Fix
+𝑥 of Hamming weight 𝜎 ≤ 𝑤. Each 𝑓𝑖 (𝑥) is 0 or 1 mod 𝑝𝑖 , so 𝑓 (𝑥) mod 𝑚 ∈ 𝑆𝑚∗ . If 𝜎 = 𝑤 then every 𝑓𝑖 (𝑥) ≡ 0
+(mod 𝑝𝑖 ), so 𝑓 (𝑥) ≡ 0 (mod 𝑚). If 𝜎 < 𝑤, then since 0 < 𝑤 − 𝜎 ≤ 𝑤 < ∏𝑖 𝑞𝑖 and the 𝑞𝑖 are pairwise
+coprime, there is an 𝑖 with 𝜎 ≢ 𝑤 (mod 𝑞𝑖 ), whence 𝑓𝑖 (𝑥) ≡ 1 (mod 𝑝𝑖 ) and 𝑓 (𝑥) ≢ 0 (mod 𝑚). For the
+space bound: each coefficient of 𝑓 is obtained from the 𝑡 per-prime coefficients by the Chinese remainder
+theorem in space 𝑂(log 𝑚), and the monomial enumeration costs 𝑂(𝛿 log 𝐻 ) as in Lemma B.5.
+
+Claim B.7. Let 𝑁 = (𝐻𝑤 ). There is a space 𝑂(log 𝑁 + log 𝐻 )-computable bijection from [𝑁 ] to sets 𝑇 ⊆ [𝐻 ]
+of size 𝑤.
+Proof. It clearly suffices to build a bijection from [0, 𝑁 − 1] to subsets 𝑇 ⊆ [0, 𝐻 − 1] of size 𝑤. For a
+given combination 𝑇 , denote the elements of 𝑇 in decreasing order as 𝑐𝑤 > … > 𝑐1 ≥ 0. We express this
+combination as the number
+                                            𝑐𝑤      𝑐𝑤−1             𝑐1
+                                    𝐾=           +          +…+         .
+                                          ( 𝑤 ) (𝑤 − 1 )           (1)
+There is a greedy algorithm that prints 𝑐𝑤 , … , 𝑐1 given 𝐾 that runs in space 𝑂(log 𝑁 + log 𝐻 ) as follows.
+We let 𝑆 = 0 and 𝑖 = 𝑤 and choose 𝑐𝑖 maximal such that
+                                         𝑐𝑖                          𝑐𝑖
+                                            ≤ 𝐾 − 𝑆 and set 𝑆 ← 𝑆 +     .
+                                        (𝑖)                         (𝑖)
+We can store 𝑆 using 𝑂(log 𝑁 ) bits, since all its values are bounded by 𝑁 , and each candidate 𝑐𝑖 using
+𝑂(log 𝐻 ) bits, so the algorithm runs in space 𝑂(log 𝑁 + log 𝐻 ).
+
+                                                         38
+Proof of Lemma B.1. We construct a polynomial matching family and apply Lemma B.4.
+     We work with subsets 𝑇 ⊆ [𝐻 ] of size 𝑤, indexed by [𝑁 ] via the space-𝑂(log 𝑁 + log 𝐻 ) bijection
+of Claim B.7. Let 𝑓 be the polynomial of Corollary B.6. For each such 𝑇 , define 𝑓𝑇 as the polynomial
+obtained from 𝑓 by setting 𝑧𝑗 = 0 for 𝑗 ∉ 𝑇 , and let 𝑥𝑇 ∈ {0, 1}𝐻 be the indicator vector of 𝑇 .
+     This is a polynomial 𝑆 ′ -matching family: for size-𝑤 subsets 𝑇 , 𝐿 we have 𝑓𝑇 (𝑥𝐿 ) = 𝑓 (𝑥𝑇 ∩𝐿 ), and
+the weight |𝑇 ∩ 𝐿| is at most 𝑤, with equality if and only if 𝑇 = 𝐿. By Corollary B.6, 𝑓𝑇 (𝑥𝑇 ) = 0 and
+𝑓𝑇 (𝑥𝐿 ) ∈ 𝑆 ′ = 𝑆𝑚∗ ⧵ {0} for 𝑇 ≠ 𝐿.
+     For the uniformity clause: given 𝑖 ∈ [𝑁 ], the algorithm computes 𝑇 via Claim B.7 and prints 𝑥𝑇
+directly; it prints 𝑓𝑇 by enumerating the multilinear monomials of degree < 𝛿 and printing, for each, the
+coefficient given by Corollary B.6 if all of the monomial’s variables lie in 𝑇 , and 0 otherwise. This takes
+space 𝑂(log 𝑁 + 𝛿 log 𝐻 + log 𝑚).
+     Finally, apply Lemma B.4 with  the set of all multilinear monomials of degree < 𝛿 over 𝑧1 , … , 𝑧𝐻 ,
+which can be enumerated in space 𝑂(𝛿 log 𝐻 ). This yields a space-𝑂(log 𝑁 + 𝛿 log 𝐻 + log 𝑚) uniform
+𝑆𝑚∗ -matching-vector family of size 𝑁 and dimension || = ∑𝛿−1        𝐻
+                                                                 𝑗=0 ( 𝑗 ), as claimed.
+
+
+C    Proof of Corollary 3.11
+The parameter calculation in this appendix is essentially that of [GR26, Corollary 3.4], and we claim no
+novelty for it: we apply Theorem 3.10 with the parameter choices made in the proof of that corollary and
+quote its computation of the resulting dimension. What we verify in addition is what the present paper
+needs beyond existence: the uniformity side condition promised by the footnote of Lemma B.1 and the final
+claim of Theorem 3.10, the exact family size, and how the prime factors are given.
+    We first set up the dictionary with [GR26]. Their database size 𝑛 is our 2𝓁 , so their log 𝑛 is our 𝓁; their
+number of primes, which they call 𝓁, is our 𝑡; and their parameter is 𝜂 = 𝓁𝑡−1 /𝑚. The proof of [GR26,
+Corollary 3.4], in its second case, which applies once log 𝜂 ≥ Ω(𝑡 2 ), instantiates the construction with
+
+                                    log 𝜂                     𝓁          𝓁 𝜃
+                                𝜃=Θ       ,             𝑤∼      ,   𝐻∼     ⋅2 ,
+                                   ( 𝑡2 )                     𝜃          𝜃
+
+so that 𝑁 = (𝐻𝑤 ) ≥ (𝐻 /𝑤)𝑤 = 2𝓁 and (𝑚𝑤)1/𝑡 ∼ 𝓁/(𝜂𝜃)1/𝑡 , and computes
+
+                                ⌊(𝑚𝑤)1/𝑡 ⌋
+                                              𝐻            𝓁 (log 𝜂)1−1/𝑡
+                                  ∑               ≤ exp 𝑂                    .                               (8)
+                                   𝑗=0
+                                             (𝑗 )      ( (      𝑡 𝜂1/𝑡    ))
+
+Concretely, we take 𝜃 = max(10, ⌈log 𝜂/𝑡 2 ⌉), 𝑤 = ⌈𝓁/𝜃⌉, and 𝐻 = 𝑤 ⋅ 2𝜃 , all computable from the input
+in space 𝑂(𝓁 + log 𝑚); then 𝑁 = (𝐻𝑤 ) ≥ (𝐻 /𝑤)𝑤 = 2𝜃𝑤 ≥ 2𝓁 and log 𝑁 ≤ 𝑤(𝜃 + log 𝑒) = 𝑂(𝓁), and
+the facts quoted above hold for this choice. By Theorem 3.10 with these choices of 𝐻 and 𝑤, we obtain
+a space-𝑂(log 𝑁 + (𝑚𝑤)1/𝑡 log(𝐻 + 1) + log 𝑚)-uniform 𝑆𝑚∗ -matching-vector family of size 𝑁 ≥ 2𝓁 and
+dimension bounded by (8). Restricting the family to its first 2𝓁 indices under the indexing of Claim B.7
+gives a family of size exactly 2𝓁 ; a restriction changes neither the matching property nor the uniformity. It
+remains to translate (8) and the space bound into the two regimes.
+    For Item 1, 𝑡 ≥ 2 and the primes are fixed, so 𝜂 = Θ𝑚 (𝓁𝑡−1 ) → ∞ and the case condition holds
+once 𝓁 exceeds a constant depending on the fixed primes; for smaller 𝓁 the family has constant size
+and the claims are trivial. We have log 𝜂 = Θ𝑚 (log 𝓁) and 𝜂1/𝑡 = Θ𝑚 (𝓁1−1/𝑡 ), so the right side of (8)
+is exp(𝑂𝑚 (𝓁1/𝑡 (log 𝓁)1−1/𝑡 )) = exp(𝑂𝑚 (𝓁1/𝑡 (log(𝓁 + 2))1−1/𝑡 )), as claimed. For the space bound: 𝜃 =
+
+
+                                                         39
+Θ𝑚 (log 𝓁), so log(𝐻 + 1) = 𝑂(log 𝑤 + 𝜃) = 𝑂(log 𝓁) and (𝑚𝑤)1/𝑡 = Θ𝑚 (𝓁/(𝜂𝜃)1/𝑡 ) = Θ𝑚 (𝓁1/𝑡 (log 𝓁)−1/𝑡 ),
+whence
+
+    (𝑚𝑤)1/𝑡 log(𝐻 + 1) = 𝑂𝑚 (𝓁1/𝑡 (log 𝓁)1−1/𝑡 )
+                          ≤𝓁                            (𝓁 above a constant depending on the fixed primes)
+                          ≤ log 𝑁 .                     (𝑁 ≥ 2𝓁 )
+
+Since 𝛿 ≤ (𝑚𝑤)1/𝑡 (by the choice of exponents in the proof of Theorem 3.10) and log 𝐻 ≤ log(𝐻 + 1), this
+also verifies log 𝑁 ≥ √
+                      𝛿 log 𝐻 , so the family is log-space uniform.
+    For Item 2, 𝑡 = ⌈ log 𝓁 ⌉ and 𝑝1 , … , 𝑝𝑡 are the first 𝑡 odd primes; the uniformity algorithm generates
+them by trial division in space 𝑂(log 𝑚), whereas
+                                               √       in Item 1 the primes are fixed constants. By the prime
+number theorem 𝑚 = 𝑡     𝑡+𝑜(𝑡) , so log 𝑚 = Θ( log 𝓁 log log 𝓁) and
+
+                 log 𝜂 = (𝑡 − 1) log 𝓁 − log 𝑚                      (definition of 𝜂)
+                                                                          √
+                       = Θ((log 𝓁)3/2 ) ,                           (𝑡 = ⌈ log 𝓁 ⌉; bound on log 𝑚)
+
+which is ≥ Ω(𝑡 2 ) = Ω(log 𝓁) for 𝓁 larger than an absolute constant. Then
+
+                                          log 𝑚             √                                           √
+         log(𝜂1/𝑡 ) = (1 − 1𝑡 ) log 𝓁 −         = log 𝓁 − Θ( log 𝓁 ) ,       i.e.,    𝜂1/𝑡 = 𝓁 ⋅ 2−Θ(       log 𝓁)
+                                                                                                                     ,
+                                            𝑡
+so the right side of (8) is
+
+                        𝓁 (log 𝓁)3/2                     √                      √
+              exp 𝑂 √                √          = exp(2𝑂( log 𝓁) ) = exp(exp(𝑂 ( log 𝓁))) ,
+                 ( ( log 𝓁 ⋅ 𝓁 ⋅ 2−Θ( log 𝓁) ))
+                                                        √
+as claimed. For the space bound: 𝜃 = Θ(log 𝜂/𝑡 2 ) = Θ( log 𝓁 ), so log(𝐻 + 1) = 𝑂(log 𝑤 + 𝜃) = 𝑂(log 𝓁) and
+                              √                                           √
+(𝑚𝑤)1/𝑡 = Θ(𝓁/(𝜂𝜃)1/𝑡 ) = 2𝑂( log 𝓁) , whence (𝑚𝑤)1/𝑡 log(𝐻 + 1) = 2𝑂( log 𝓁) ≤ 𝓁 ≤ log 𝑁 for 𝓁 larger than
+an absolute constant; as before this also verifies log 𝑁 ≥ 𝛿 log 𝐻 , so the family is log-space uniform.
+
+
+
+
+                                                         40
+
